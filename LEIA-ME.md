@@ -140,3 +140,28 @@ Na Área de membros, a aba **Atividades** substitui o ClickUp: cada pessoa cria 
 ## 12. Botões de compartilhar
 
 Em **Publicações**, **Na mídia** e **Biblioteca**, cada item tem botões de **WhatsApp**, **Instagram** e **Copiar link**. No celular, o botão do Instagram abre o menu de compartilhar do aparelho (de onde se escolhe Instagram, story etc.). No computador, ele copia o link para colar no Instagram, porque o Instagram não aceita compartilhamento direto pelo navegador.
+
+## 13. Editar o site pela Área de membros — etapa 4
+
+A aba **Editar o site** (Área de membros) permite mudar o site sem mexer no GitHub:
+
+- **Página inicial** (só a coordenação): frase de destaque, Quem somos, Por que UNSEEL, Missão, Visão, Valores, Linhas de pesquisa, contato e links das redes sociais, em português e, se quiser, em inglês.
+- **Fotos do carrossel** (só a coordenação): enviar fotos, escrever título e legenda, mudar a ordem, remover.
+- **Biblioteca** (coordenação ou quem tem a permissão **Biblioteca**): acrescentar, editar e apagar materiais, com arquivo de até 50 MB ou link.
+
+**Ligar no Supabase (uma vez só):** SQL Editor → New query → cole `supabase/etapa4.sql` → Run.
+
+O que é salvo ali fica no Supabase e passa na frente dos arquivos `data/site.json`, `data/galeria.json` e `data/biblioteca.json`. Cada vez que alguém salva, a versão anterior fica guardada (as 30 mais recentes); para desfazer, use **Versões anteriores** no fim da página de edição. Os arquivos enviados ficam na pasta pública **site** do Supabase (o plano gratuito tem 1 GB no total; para vídeos, use links do YouTube).
+
+## 14. Instagram dos projetos — etapa 5
+
+Os posts mais recentes das contas dos projetos (hoje **@projetocope** e **@bricbac**, definidas no campo `instagram` de `data/projetos.json`) aparecem num carrossel na página de cada projeto e na página inicial. O site lê os posts pela API oficial do Instagram, sem custo. As contas precisam ser **profissionais** (comercial ou criador de conteúdo).
+
+**Ligar (uma vez só):**
+
+1. Supabase → **SQL Editor → New query** → cole `supabase/etapa5.sql` → **Run**.
+2. Supabase → **Edge Functions → Deploy a new function → Via Editor**: nome `instagram`, cole `supabase/functions/instagram/index.ts`, **Deploy**. Depois, nos detalhes da função, **desligue a verificação de JWT** e salve.
+3. GitHub → arquivo `.github/workflows/publicar.yml` → lápis (editar) → antes do passo "Buscar compromissos da Agenda Google", cole o passo **"Buscar posts do Instagram dos projetos"** (está no `publicar.yml` desta pasta) → **Commit changes**. Assim o site busca posts novos a cada 3 horas.
+4. Na Área de membros, a coordenação abre **Editar o site → Instagram**, segue o passo a passo para gerar a chave de acesso de cada conta, cola e clica em **Conectar**.
+
+A chave fica guardada só no Supabase (nunca aparece no site) e é renovada sozinha toda semana.

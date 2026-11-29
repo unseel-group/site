@@ -746,3 +746,77 @@ details.atv-grupo summary::before{content:"▸ ";color:var(--suave)}details.atv-
 .guia-item[open] summary::before{content:"－"}
 .guia-item ol{margin:0 0 12px;padding-left:44px;display:grid;gap:6px;line-height:1.55}
 .guia-pagina h2{font-size:1.25rem;margin:26px 0 10px}
+/* ===== editar o site ===== */
+.ed-partes{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.ed-partes button{min-height:44px;padding:0 18px;border:1px solid #C3D0D8;border-radius:4px;background:#fff;font:600 .92rem Inter,sans-serif;color:var(--marinho);cursor:pointer}
+.ed-partes button[aria-selected="true"]{background:var(--marinho);border-color:var(--marinho);color:#fff}
+.ed-bloco{border:1px solid var(--linha);border-radius:var(--raio);padding:16px 18px 18px;margin:0 0 18px;display:grid;gap:14px}
+.ed-bloco legend{font:700 1.05rem Montserrat,sans-serif;color:var(--marinho);padding:0 6px}
+.ed-campo{display:grid;gap:5px;font-size:.88rem;font-weight:700;color:var(--suave)}
+.ed-campo input,.ed-campo textarea,.ed-campo select{min-height:46px;padding:10px 12px;border:1px solid #C3D0D8;border-radius:4px;font:inherit;font-weight:400;font-size:1rem;color:var(--texto);background:#fff;width:100%;box-sizing:border-box}
+.ed-campo textarea{resize:vertical;line-height:1.5}
+.ed-campo input:focus,.ed-campo textarea:focus,.ed-campo select:focus{border-color:var(--petroleo);outline:2px solid var(--agua);outline-offset:0}
+.ed-campo small{font-weight:400;color:var(--suave);font-size:.8rem}
+.ed-par{display:grid;gap:14px}
+.ed-par.com-en{grid-template-columns:1fr 1fr}
+@media (max-width:760px){.ed-par.com-en{grid-template-columns:1fr}}
+.ed-en{display:inline-block;font-size:.68rem;padding:0 5px;border-radius:3px;background:var(--agua-suave);color:var(--profundo);vertical-align:middle}
+.ed-ing{margin-bottom:14px}
+.ed-rot{font-size:.88rem;font-weight:700;color:var(--suave)}
+.ed-item{border-left:3px solid var(--agua);padding:4px 0 4px 14px;display:grid;gap:8px;margin-bottom:6px}
+.ed-item .m-perigo{justify-self:start;margin:0;padding:0}
+.ed-grade{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+.ed-salvar{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:14px 16px;margin:20px -16px 0;background:rgba(255,255,255,.96);border-top:1px solid var(--linha);backdrop-filter:blur(4px)}
+.ed-hist{margin-top:22px;border:1px solid var(--linha);border-radius:var(--raio);padding:10px 14px}
+.ed-hist summary{cursor:pointer;font-weight:700;color:var(--marinho)}
+.ed-hist-lista{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.ed-hist-lista li{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:.92rem}
+.ed-fotos{display:grid;gap:16px;margin:14px 0}
+.ed-foto{display:grid;grid-template-columns:260px 1fr;gap:18px;border:1px solid var(--linha);border-radius:var(--raio);padding:14px}
+@media (max-width:700px){.ed-foto{grid-template-columns:1fr}}
+.ed-foto-img{position:relative}
+.ed-foto-img img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:4px;background:var(--nevoa)}
+.ed-ordem{position:absolute;top:8px;left:8px;background:var(--marinho);color:#fff;font:700 .8rem Montserrat,sans-serif;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.ed-foto-campos{display:grid;gap:12px}
+.ed-foto-acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ed-foto-acoes .botao{min-height:40px;padding:0 14px;font-size:.88rem}
+.ed-foto-acoes .m-perigo{margin:0}
+.ed-en-det summary{cursor:pointer;font-size:.88rem;font-weight:700;color:var(--petroleo);padding:4px 0}
+.ed-en-det[open]{display:grid;gap:10px}
+.ed-nova-foto{margin-bottom:6px}
+.ed-bib-topo{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;margin-bottom:16px}
+.ed-bib{list-style:none;margin:0 0 14px;padding:0;border:1px solid var(--linha);border-radius:var(--raio)}
+.ed-bib li{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:12px 14px}
+.ed-bib li+li{border-top:1px solid var(--linha)}
+.ed-bib li div{display:grid;gap:2px}
+.ed-bib .botao{min-height:38px;padding:0 14px;font-size:.88rem}
+@media (max-width:600px){.ed-bib li{grid-template-columns:1fr}}
+.ed-arquivo{display:grid;gap:8px;justify-items:start}
+.ed-ou{margin:0;font-weight:700;color:var(--suave);font-size:.85rem;text-transform:uppercase;letter-spacing:.05em}
+.ed-capa{max-width:180px;border-radius:4px;border:1px solid var(--linha)}
+/* ===== instagram ===== */
+.ig-trilho-caixa{position:relative}
+.ig-trilho{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 2px 8px}
+.ig-trilho::-webkit-scrollbar{display:none}
+.ig-post{flex:0 0 clamp(200px,24%,250px);scroll-snap-align:start;display:grid;gap:6px;text-decoration:none;color:var(--texto);background:#fff;border:1px solid var(--linha);border-radius:var(--raio);overflow:hidden;transition:box-shadow .2s,transform .2s}
+.ig-post:hover,.ig-post:focus-visible{box-shadow:0 10px 24px rgba(11,26,48,.14);transform:translateY(-2px);outline:none}
+.ig-img{position:relative;display:block;aspect-ratio:1;background:var(--nevoa)}
+.ig-img img{width:100%;height:100%;object-fit:cover;display:block}
+.ig-tipo{position:absolute;top:8px;right:8px;background:rgba(11,26,48,.7);color:#fff;font-size:.8rem;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.ig-leg{padding:0 12px;font-size:.86rem;line-height:1.45;color:var(--texto)}
+.ig-leg b{color:var(--marinho)}
+.ig-data{padding:0 12px 12px;font-size:.76rem;color:var(--suave)}
+.ig-seta{position:absolute;top:calc(50% - 40px);z-index:2;width:42px;height:42px;border-radius:50%;border:1px solid var(--linha);background:#fff;color:var(--marinho);font-size:1.4rem;cursor:pointer;box-shadow:0 4px 12px rgba(11,26,48,.15)}
+.ig-seta.ant{left:-14px}.ig-seta.prox{right:-14px}
+.ig-seta:disabled{opacity:0;pointer-events:none}
+@media (max-width:700px){.ig-seta{display:none}.ig-post{flex-basis:70%}}
+.ig-seguir{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;font-size:.88rem}
+.ig-contas{display:flex;flex-wrap:wrap;gap:8px}
+.ig-bloco .cabeca-secao{align-items:center}
+.ig-passos{border:1px solid #E5D7A5;background:#FFFBEA;border-radius:var(--raio);padding:0 14px;margin:12px 0 18px}
+.ig-conta{border:1px solid var(--linha);border-radius:var(--raio);padding:14px 16px;margin-bottom:12px;display:grid;gap:10px}
+.ig-conta-topo{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.ig-estado{font-size:.8rem;font-weight:700;padding:2px 8px;border-radius:3px}
+.ig-estado.nao{background:var(--nevoa);color:var(--suave)}
+.ig-estado.ok{background:#E3F1EA;color:#1F5A43}
+.ig-estado.erro{background:#FBEAE6;color:#8A3424}

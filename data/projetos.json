@@ -18,7 +18,8 @@
       "cor": "#176F80",
       "nome_completo_en": "[FULL NAME OF THE COPE PROJECT]",
       "resumo_en": "[Summary of the COPE project in 2 or 3 sentences.]",
-      "descricao_en": "[Full description: objectives, methods, partners, funding.]"
+      "descricao_en": "[Full description: objectives, methods, partners, funding.]",
+      "instagram": "projetocope"
     },
     {
       "id": "bricbac",
@@ -38,7 +39,8 @@
       "cor": "#427568",
       "nome_completo_en": "[FULL NAME OF THE BRIC BAC PROJECT]",
       "resumo_en": "[Summary of the Bric Bac project in 2 or 3 sentences.]",
-      "descricao_en": "[Full description: objectives, methods, partners, funding.]"
+      "descricao_en": "[Full description: objectives, methods, partners, funding.]",
+      "instagram": "bricbac"
     },
     {
       "id": "sage",

@@ -568,7 +568,7 @@
       '</div></section>' +
 
       '<section class="faixa"><div class="in"><div class="cabeca-secao"><div><p class="olho">' + t('ag_olho') + '</p><h2>' + t('ag_proximos') + '</h2></div><a class="mais" href="#/agenda">' + t('ag_ver') + '</a></div>' +
-      '<div class="ag-home">' + blocoProximos(4) + '</div></div></section>' +
+      '<div class="ag-home">' + blocoProximos(4) + '</div></div></section>' + blocoIgInicio() +
 
       '<section class="faixa"><div class="in"><p class="olho">' + t('quem_olho') + '</p><h2>' + t('quem_tit') + '</h2><p class="quem">' + txt(loc(s, 'descricao')) + '</p>' +
       '<div class="mvv" style="margin-top:40px">' +
@@ -715,6 +715,7 @@
       '<h1 style="margin-top:14px;font-size:clamp(2.6rem,7vw,4.6rem)">' + esc(loc(p, 'nome')) + '</h1><p class="lead" style="font-weight:600">' + txt(loc(p, 'nome_completo')) + '</p>' +
       '<p class="lead">' + txt(loc(p, 'resumo')) + '</p>' + ficha + '</div></section>' +
       '<section class="secao"><p class="lead" style="max-width:860px">' + txt(loc(p, 'descricao')) + '</p>' + (links ? '<h3>' + t('links') + '</h3><ul>' + links + '</ul>' : '') +
+      blocoIgProjeto(p) +
       '<div class="bloco"><h2>' + t('participantes') + '</h2>' + (membros.length ? '<div class="grade">' + membros.map(cartaoPessoa).join('') + '</div>' : '<p class="vazio">' + t('sem_part') + '</p>') + '</div>' +
       '<div class="bloco grade g2"><div><h2>' + t('publicacoes') + '</h2>' + listaPubs(pubs, t('sem_pubs_proj')) + '</div>' +
       '<div><h2>' + t('noticias') + '</h2>' + listaNoticias(nots, t('sem_not_proj')) + '</div></div>' +
@@ -1758,6 +1759,7 @@
     abas.push(['perfil', tm('meu_perfil')]);
     if (aprovado) abas.push(['membros', tm('membros')]);
     if (posso('equipe')) { abas.push(['gestao', tm('gestao') + ' <span class="m-badge" id="m-qtd"></span>']); abas.push(['externas', tm('externas')]); }
+    if (aprovado && (souCoord() || posso('biblioteca'))) abas.push(['editar', L('Editar o site', 'Edit website')]);
     if (souCoord()) abas.push(['guia', tm('guia')]);
     if (!abas.some(function (a) { return a[0] === abaMembros; })) abaMembros = aprovado ? 'atividades' : 'perfil';
     var perms = (p.permissoes || []).map(function (x) { return tm('perm_' + x); });
@@ -1770,7 +1772,7 @@
     document.getElementById('m-sair').addEventListener('click', sair);
     caixa().querySelectorAll('[data-aba-m]').forEach(function (b) { b.addEventListener('click', function () { abaMembros = b.getAttribute('data-aba-m'); telaPainel(); }); });
     if (posso('equipe')) contarPendentes();
-    ({ atividades: telaAtividades, perfil: telaPerfil, membros: telaMembros, gestao: telaGestao, externas: telaExternas, guia: telaGuia }[abaMembros] || telaPerfil)();
+    ({ atividades: telaAtividades, perfil: telaPerfil, membros: telaMembros, gestao: telaGestao, externas: telaExternas, editar: telaEditar, guia: telaGuia }[abaMembros] || telaPerfil)();
   }
   function sair() { sb.auth.signOut().then(function () { perfilAtual = null; modoEntrar = 'entrar'; iniciarMembros(); }); }
 
@@ -2434,6 +2436,410 @@
     obterToken(false).then(mostrar).catch(function (e) { document.getElementById('sinc-corpo').innerHTML = '<p class="aviso">' + esc(tm('erro') + (e.message || e)) + '</p>'; });
   }
 
+  /* =================== EDITAR O SITE (etapa 4) =================== */
+  function L(pt, en) { return lang === 'en' && en ? en : pt; }
+  var CHAVE_D = { site: 'site', galeria: 'galeria', biblioteca: 'biblioteca', coordenador: 'coordenador', projetos: 'projetos', dados: 'dados', pesquisas: 'pesquisas', 'publicacoes-manuais': 'manuais' };
+  var abaEditar = 'inicio';
+  function copia(o) { return JSON.parse(JSON.stringify(o || {})); }
+  function partesEditaveis() {
+    var p = [];
+    if (souCoord()) { p.push(['inicio', L('Página inicial', 'Home page')]); p.push(['carrossel', L('Fotos do carrossel', 'Carousel photos')]); }
+    if (posso('biblioteca')) p.push(['biblioteca', L('Biblioteca', 'Library')]);
+    if (souCoord()) p.push(['instagram', 'Instagram']);
+    return p;
+  }
+  function salvarConteudo(chave, dados) {
+    return sb.from('conteudo').upsert({ chave: chave, dados: dados }).select().single().then(function (r) {
+      if (r.error) {
+        var m = /conteudo|relation|schema cache/i.test(r.error.message || '') ? L('O banco ainda não está pronto para isso. Rode o arquivo supabase/etapa4.sql no Supabase (LEIA-ME, seção 13).', 'Run supabase/etapa4.sql in Supabase first (README, section 13).') : tm('erro') + r.error.message;
+        avisoRapido(m); throw r.error;
+      }
+      D[CHAVE_D[chave]] = r.data.dados;
+      avisoRapido(L('Salvo! Já está no site.', 'Saved! It is live on the website.'));
+      return r.data;
+    });
+  }
+  function reduzirImagem(arquivo, max) {
+    return new Promise(function (ok, falha) {
+      if (!/^image\/(jpeg|png|webp)$/.test(arquivo.type)) return ok(arquivo);
+      var img = new Image(), u = URL.createObjectURL(arquivo);
+      img.onload = function () {
+        var w = img.naturalWidth, h = img.naturalHeight, f = Math.min(1, max / Math.max(w, h));
+        if (f === 1 && arquivo.size < 500000) { URL.revokeObjectURL(u); return ok(arquivo); }
+        var c = document.createElement('canvas'); c.width = Math.round(w * f); c.height = Math.round(h * f);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(u);
+        c.toBlob(function (b) { b ? ok(b) : falha(new Error('imagem')); }, 'image/jpeg', 0.85);
+      };
+      img.onerror = function () { URL.revokeObjectURL(u); falha(new Error(L('Não consegui ler a imagem.', 'Could not read the image.'))); };
+      img.src = u;
+    });
+  }
+  function enviarArquivoSite(arquivo, pasta, maxImg) {
+    if (arquivo.size > 52428800) return Promise.reject(new Error(L('Arquivo maior que 50 MB. Coloque no Google Drive ou no YouTube e use o link.', 'File larger than 50 MB. Use Google Drive or YouTube and paste the link.')));
+    var ehImg = /^image\//.test(arquivo.type);
+    return (ehImg && maxImg ? reduzirImagem(arquivo, maxImg) : Promise.resolve(arquivo)).then(function (corpo) {
+      var nome = arquivo.name.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w.\-]+/g, '_').toLowerCase();
+      if (corpo !== arquivo) nome = nome.replace(/\.\w+$/, '') + '.jpg';
+      var cam = pasta + '/' + new Date().getFullYear() + '/' + Date.now() + '-' + nome;
+      return sb.storage.from('site').upload(cam, corpo, { contentType: corpo.type || arquivo.type || 'application/octet-stream', cacheControl: '31536000' }).then(function (r) {
+        if (r.error) throw r.error;
+        return sb.storage.from('site').getPublicUrl(cam).data.publicUrl;
+      });
+    });
+  }
+  function campoEd(id, rot, valor, tipo, dica, extra) {
+    var c = tipo === 'area' ? '<textarea id="' + id + '" rows="' + (extra || 3) + '">' + esc(valor || '') + '</textarea>' : '<input id="' + id + '" type="' + (tipo || 'text') + '" value="' + esc(valor || '') + '">';
+    return '<label class="ed-campo">' + rot + c + (dica ? '<small>' + dica + '</small>' : '') + '</label>';
+  }
+  function valorEd(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }
+  function pendente(s) { return /\[[^\]]*\]/.test(String(s || '')); }
+
+  function telaEditar() {
+    var alvo = document.getElementById('m-corpo'), partes = partesEditaveis();
+    if (!partes.some(function (p) { return p[0] === abaEditar; })) abaEditar = partes[0][0];
+    alvo.innerHTML = (souCoord() ? guiaCoord(['editar_site', 'editar_carrossel', 'editar_biblioteca', 'instagram', 'historico']) : '') +
+      '<div class="ed-partes" role="tablist">' + partes.map(function (p) { return '<button type="button" role="tab" data-parte="' + p[0] + '" aria-selected="' + (abaEditar === p[0]) + '">' + p[1] + '</button>'; }).join('') + '</div>' +
+      '<div id="ed-corpo"></div>';
+    alvo.querySelectorAll('[data-parte]').forEach(function (b) { b.addEventListener('click', function () { abaEditar = b.getAttribute('data-parte'); telaEditar(); }); });
+    ({ inicio: edInicio, carrossel: edCarrossel, biblioteca: edBiblioteca, instagram: edInstagram }[abaEditar])();
+  }
+  function rodapeEd(chave, ver) {
+    return '<div class="ed-salvar"><button type="button" class="botao" id="ed-salvar">' + L('Salvar e publicar', 'Save and publish') + '</button>' +
+      '<a class="botao contorno" href="' + ver + '" target="_blank" rel="noopener">' + L('Ver no site', 'View on site') + '</a>' +
+      '<span class="meta">' + L('As mudanças aparecem no site assim que você salva.', 'Changes go live as soon as you save.') + '</span></div>' +
+      '<details class="ed-hist" id="ed-hist" data-chave="' + chave + '"><summary>' + L('Versões anteriores (para desfazer uma mudança)', 'Previous versions (to undo a change)') + '</summary><div class="ed-hist-corpo"><p class="meta">' + t('carregando') + '</p></div></details>';
+  }
+  function ligarHistorico(depois) {
+    var d = document.getElementById('ed-hist'); if (!d) return;
+    d.addEventListener('toggle', function () {
+      if (!d.open) return;
+      var chave = d.getAttribute('data-chave'), corpo = d.querySelector('.ed-hist-corpo');
+      Promise.all([sb.from('conteudo_historico').select('id,dados,salvo_em,salvo_por').eq('chave', chave).order('guardado_em', { ascending: false }).limit(30), sb.from('perfis').select('id,nome')]).then(function (rs) {
+        if (rs[0].error) { corpo.innerHTML = '<p class="aviso">' + esc(rs[0].error.message) + '</p>'; return; }
+        var nomes = {}; (rs[1].data || []).forEach(function (p) { nomes[p.id] = p.nome; });
+        var lista = rs[0].data || [];
+        corpo.innerHTML = lista.length ? '<ul class="ed-hist-lista">' + lista.map(function (h, i) {
+          return '<li><span>' + esc(quandoCom(h.salvo_em)) + (nomes[h.salvo_por] ? ' · ' + esc(nomes[h.salvo_por]) : '') + '</span><button type="button" class="m-link" data-restaurar="' + i + '">' + L('Voltar para esta versão', 'Restore this version') + '</button></li>';
+        }).join('') + '</ul>' : '<p class="meta">' + L('Ainda não há versões anteriores. Elas aparecem aqui depois que você salvar pela segunda vez.', 'No previous versions yet.') + '</p>';
+        corpo.querySelectorAll('[data-restaurar]').forEach(function (b) {
+          var conf = false;
+          b.addEventListener('click', function () {
+            if (!conf) { conf = true; b.textContent = L('Clique de novo para confirmar', 'Click again to confirm'); return; }
+            salvarConteudo(chave, lista[+b.getAttribute('data-restaurar')].dados).then(depois);
+          });
+        });
+      });
+    });
+  }
+
+  /* --- página inicial --- */
+  function edInicio() {
+    var s = copia(D.site), ing = !!edInicio.ing;
+    var par = function (k, rot, tipo, dica, linhas) {
+      return '<div class="ed-par' + (ing ? ' com-en' : '') + '">' + campoEd('ei-' + k, rot, s[k], tipo, dica, linhas) + (ing ? campoEd('ei-' + k + '_en', rot + ' <span class="ed-en">EN</span>', s[k + '_en'], tipo, '', linhas) : '') + '</div>';
+    };
+    var c = document.getElementById('ed-corpo');
+    var avisos = ['chamada', 'descricao', 'missao', 'visao', 'sobre_o_nome'].filter(function (k) { return pendente(s[k]); }).length + (s.valores || []).filter(function (v) { return pendente(v.titulo) || pendente(v.texto); }).length;
+    c.innerHTML = '<label class="m-check ed-ing"><input type="checkbox" id="ei-ing"' + (ing ? ' checked' : '') + '> ' + L('Mostrar também os campos em inglês', 'Also show English fields') + '</label>' +
+      (avisos ? '<p class="aviso">' + L('Os textos entre colchetes [ ] ainda são provisórios. Troque pelo texto definitivo.', 'Texts in square brackets [ ] are placeholders.') + '</p>' : '') +
+      '<fieldset class="ed-bloco"><legend>' + L('Apresentação', 'Introduction') + '</legend>' +
+      par('chamada', L('Frase de destaque (aparece embaixo do nome UNSEEL)', 'Headline'), 'area', '', 2) +
+      par('descricao', L('Quem somos', 'About us'), 'area', '', 6) +
+      par('sobre_o_nome', L('Por que UNSEEL? (origem do nome)', 'Why UNSEEL?'), 'area', '', 4) + '</fieldset>' +
+      '<fieldset class="ed-bloco"><legend>' + L('Missão, visão e valores', 'Mission, vision and values') + '</legend>' +
+      par('missao', L('Missão', 'Mission'), 'area', '', 3) + par('visao', L('Visão', 'Vision'), 'area', '', 3) +
+      '<div class="ed-rot">' + L('Valores', 'Values') + '</div><div id="ei-valores"></div><button type="button" class="botao contorno" id="ei-mais-valor">+ ' + L('Adicionar valor', 'Add value') + '</button></fieldset>' +
+      '<fieldset class="ed-bloco"><legend>' + L('Linhas de pesquisa', 'Research lines') + '</legend><div class="ed-par' + (ing ? ' com-en' : '') + '">' +
+      campoEd('ei-linhas', L('Uma linha de pesquisa por linha', 'One per line'), (s.linhas_de_pesquisa || []).join('\n'), 'area', '', 6) +
+      (ing ? campoEd('ei-linhas_en', L('Uma por linha', 'One per line') + ' <span class="ed-en">EN</span>', (s.linhas_de_pesquisa_en || []).join('\n'), 'area', '', 6) : '') + '</div></fieldset>' +
+      '<fieldset class="ed-bloco"><legend>' + L('Contato e redes sociais', 'Contact and social media') + '</legend><div class="ed-grade">' +
+      campoEd('ei-email', L('E-mail do grupo', 'Group e-mail'), (s.contato || {}).email, 'email') +
+      campoEd('ei-end', L('Endereço / instituição', 'Address'), (s.contato || {}).endereco) + '</div>' +
+      campoEd('ei-faca', L('Texto "Faça parte"', '"Join us" text'), (s.contato || {}).faca_parte, 'area', '', 3) +
+      '<div class="ed-grade">' + ['Instagram', 'LinkedIn', 'YouTube'].map(function (n) {
+        var r = (s.redes || []).find(function (x) { return x.nome === n; }) || {};
+        return campoEd('ei-rede-' + n, n + ' (link)', r.url, 'url');
+      }).join('') + '</div></fieldset>' + rodapeEd('site', '#/');
+    var valores = (s.valores || []).slice();
+    function desenharValores() {
+      document.getElementById('ei-valores').innerHTML = valores.map(function (v, i) {
+        return '<div class="ed-item"><div class="ed-par' + (ing ? ' com-en' : '') + '"><div>' + campoEd('ev-t' + i, L('Nome do valor', 'Value'), v.titulo) + campoEd('ev-x' + i, L('Explicação curta', 'Short description'), v.texto, 'area', '', 2) + '</div>' +
+          (ing ? '<div>' + campoEd('ev-te' + i, 'EN', v.titulo_en) + campoEd('ev-xe' + i, 'EN', v.texto_en, 'area', '', 2) + '</div>' : '') + '</div>' +
+          '<button type="button" class="m-link m-perigo" data-tirar-valor="' + i + '">' + L('Remover este valor', 'Remove') + '</button></div>';
+      }).join('');
+      document.querySelectorAll('[data-tirar-valor]').forEach(function (b) { b.addEventListener('click', function () { lerValores(); valores.splice(+b.getAttribute('data-tirar-valor'), 1); desenharValores(); }); });
+    }
+    function lerValores() {
+      valores = valores.map(function (v, i) {
+        return Object.assign({}, v, { titulo: valorEd('ev-t' + i), texto: valorEd('ev-x' + i) }, ing ? { titulo_en: valorEd('ev-te' + i), texto_en: valorEd('ev-xe' + i) } : {});
+      });
+    }
+    desenharValores();
+    document.getElementById('ei-mais-valor').addEventListener('click', function () { lerValores(); valores.push({ titulo: '', texto: '', titulo_en: '', texto_en: '' }); desenharValores(); });
+    document.getElementById('ei-ing').addEventListener('change', function (e) { edInicio.ing = e.target.checked; edInicio(); });
+    document.getElementById('ed-salvar').addEventListener('click', function () {
+      lerValores();
+      ['chamada', 'descricao', 'sobre_o_nome', 'missao', 'visao'].forEach(function (k) { s[k] = valorEd('ei-' + k); if (ing) s[k + '_en'] = valorEd('ei-' + k + '_en'); });
+      s.valores = valores.filter(function (v) { return v.titulo || v.texto; });
+      s.linhas_de_pesquisa = valorEd('ei-linhas').split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+      if (ing) s.linhas_de_pesquisa_en = valorEd('ei-linhas_en').split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+      s.contato = Object.assign({}, s.contato, { email: valorEd('ei-email'), endereco: valorEd('ei-end'), faca_parte: valorEd('ei-faca') });
+      s.redes = ['Instagram', 'LinkedIn', 'YouTube'].map(function (n) { return { nome: n, url: valorEd('ei-rede-' + n) }; });
+      salvarConteudo('site', s).then(function () { aplicarIdioma(); edInicio(); }).catch(function () {});
+    });
+    ligarHistorico(function () { aplicarIdioma(); edInicio(); });
+  }
+
+  /* --- fotos do carrossel --- */
+  function edCarrossel() {
+    var g = copia(D.galeria); g.itens = (g.itens || []).filter(function (x) { return x.imagem; });
+    var c = document.getElementById('ed-corpo');
+    function desenhar() {
+      c.innerHTML = '<p class="meta">' + L('As fotos aparecem no carrossel da página inicial, nesta ordem. Use as setas para mudar a ordem. Fotos grandes são reduzidas sozinhas.', 'Photos appear in the home carousel in this order.') + '</p>' +
+        '<div class="ed-fotos">' + (g.itens.length ? g.itens.map(function (x, i) {
+          return '<article class="ed-foto"><div class="ed-foto-img"><img src="' + caminho(x.imagem) + '" alt=""><span class="ed-ordem">' + (i + 1) + '</span></div><div class="ed-foto-campos">' +
+            campoEd('ec-t' + i, L('Título', 'Title'), x.titulo) + campoEd('ec-l' + i, L('Legenda', 'Caption'), x.legenda, 'area', '', 2) +
+            '<div class="ed-grade">' + campoEd('ec-d' + i, L('Data', 'Date'), x.data, 'date') + campoEd('ec-k' + i, L('Link (opcional)', 'Link (optional)'), x.link, 'url') + '</div>' +
+            campoEd('ec-a' + i, L('Descrição da foto para pessoas cegas', 'Alt text'), x.alt, 'text', L('Ex.: "Equipe reunida em frente à Defesa Civil de Petrópolis".', '')) +
+            '<details class="ed-en-det"><summary>' + L('Versão em inglês (opcional)', 'English version') + '</summary>' + campoEd('ec-te' + i, L('Título', 'Title') + ' EN', x.titulo_en) + campoEd('ec-le' + i, L('Legenda', 'Caption') + ' EN', x.legenda_en, 'area', '', 2) + '</details>' +
+            '<div class="ed-foto-acoes"><button type="button" class="botao contorno" data-subir="' + i + '"' + (i ? '' : ' disabled') + ' aria-label="' + L('Subir', 'Up') + '">↑</button><button type="button" class="botao contorno" data-descer="' + i + '"' + (i < g.itens.length - 1 ? '' : ' disabled') + ' aria-label="' + L('Descer', 'Down') + '">↓</button>' +
+            '<label class="botao contorno m-arquivo">' + L('Trocar foto', 'Replace photo') + '<input type="file" accept="image/*" data-trocar="' + i + '"></label><button type="button" class="m-link m-perigo" data-tirar="' + i + '">' + L('Remover', 'Remove') + '</button></div>' +
+            '</div></article>';
+        }).join('') : '<p class="atv-vazio">' + L('Nenhuma foto ainda. Enquanto houver menos de 3 fotos, o carrossel mostra as notícias e publicações mais recentes.', 'No photos yet.') + '</p>') + '</div>' +
+        '<label class="botao m-arquivo ed-nova-foto">+ ' + L('Adicionar fotos', 'Add photos') + '<input type="file" accept="image/*" multiple id="ec-nova"></label><p class="m-aviso" hidden></p>' + rodapeEd('galeria', '#/');
+      c.querySelectorAll('[data-subir],[data-descer]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          ler(); var i = +(b.getAttribute('data-subir') || b.getAttribute('data-descer')), j = b.hasAttribute('data-subir') ? i - 1 : i + 1;
+          var tmp = g.itens[i]; g.itens[i] = g.itens[j]; g.itens[j] = tmp; desenhar();
+        });
+      });
+      c.querySelectorAll('[data-tirar]').forEach(function (b) {
+        var conf = false;
+        b.addEventListener('click', function () { if (!conf) { conf = true; b.textContent = L('Clique de novo para remover', 'Click again'); return; } ler(); g.itens.splice(+b.getAttribute('data-tirar'), 1); desenhar(); });
+      });
+      c.querySelectorAll('[data-trocar]').forEach(function (inp) {
+        inp.addEventListener('change', function () {
+          var f = inp.files[0]; if (!f) return; ler(); aviso(L('Enviando a foto…', 'Uploading…'), '', c);
+          enviarArquivoSite(f, 'galeria', 1600).then(function (u) { g.itens[+inp.getAttribute('data-trocar')].imagem = u; desenhar(); aviso(L('Foto trocada. Clique em "Salvar e publicar".', 'Photo replaced. Click "Save and publish".'), 'ok', c); })
+            .catch(function (e) { aviso(tm('erro') + (e.message || e), 'erro', c); });
+        });
+      });
+      document.getElementById('ec-nova').addEventListener('change', function (e) {
+        var fs = Array.prototype.slice.call(e.target.files); if (!fs.length) return; ler();
+        aviso(L('Enviando ', 'Uploading ') + fs.length + L(' foto(s)…', ' photo(s)…'), '', c);
+        fs.reduce(function (p, f) {
+          return p.then(function () { return enviarArquivoSite(f, 'galeria', 1600).then(function (u) { g.itens.unshift({ imagem: u, titulo: '', legenda: '', data: dIso(new Date()), link: '', alt: '', titulo_en: '', legenda_en: '' }); }); });
+        }, Promise.resolve()).then(function () { desenhar(); aviso(L('Fotos enviadas. Escreva título e legenda e clique em "Salvar e publicar".', 'Uploaded. Add titles and click "Save and publish".'), 'ok', c); })
+          .catch(function (er) { desenhar(); aviso(tm('erro') + (er.message || er), 'erro', c); });
+      });
+      document.getElementById('ed-salvar').addEventListener('click', function () { ler(); salvarConteudo('galeria', g).catch(function () {}); });
+      ligarHistorico(function () { edCarrossel(); });
+    }
+    function ler() {
+      g.itens = g.itens.map(function (x, i) {
+        if (!document.getElementById('ec-t' + i)) return x;
+        return Object.assign({}, x, { titulo: valorEd('ec-t' + i), legenda: valorEd('ec-l' + i), data: valorEd('ec-d' + i), link: valorEd('ec-k' + i), alt: valorEd('ec-a' + i), titulo_en: valorEd('ec-te' + i), legenda_en: valorEd('ec-le' + i) });
+      });
+    }
+    desenhar();
+  }
+
+  /* --- biblioteca --- */
+  var CATS_ED = ['publicacao', 'didatico', 'audiovisual', 'foto'];
+  function edBiblioteca() {
+    var b = copia(D.biblioteca); b.itens = (b.itens || []).filter(function (x) { return x.titulo || x.arquivo || x.link; });
+    var c = document.getElementById('ed-corpo'), filtro = edBiblioteca.filtro || '';
+    var lista = b.itens.map(function (x, i) { return [x, i]; }).filter(function (p) { return !filtro || p[0].categoria === filtro; })
+      .sort(function (a, z) { return String(z[0].data || '').localeCompare(String(a[0].data || '')); });
+    c.innerHTML = '<div class="ed-bib-topo"><button type="button" class="botao" id="eb-novo">+ ' + L('Novo item na Biblioteca', 'New library item') + '</button>' +
+      '<label class="atv-filtro">' + L('Mostrar', 'Show') + '<select id="eb-filtro"><option value="">' + t('todos') + '</option>' + CATS_ED.map(function (k) { return '<option value="' + k + '"' + (filtro === k ? ' selected' : '') + '>' + t('c_' + k) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="m-check"><input type="checkbox" id="eb-auto"' + (b.incluir_publicacoes_automaticas !== false ? ' checked' : '') + '> ' + L('Incluir também as publicações que o site busca sozinho no ORCID', 'Also include publications found automatically') + '</label></div>' +
+      (lista.length ? '<ul class="ed-bib">' + lista.map(function (p) {
+        var x = p[0];
+        return '<li><span class="atv-tipo">' + esc(t('c_' + (x.categoria || 'publicacao'))) + '</span><div><strong>' + esc(x.titulo || L('(sem título)', '(untitled)')) + '</strong><span class="meta">' + esc([x.data, x.autores].filter(Boolean).join(' · ')) + (x.arquivo ? ' · 📎 ' + L('arquivo', 'file') : '') + (x.link ? ' · 🔗 link' : '') + '</span></div>' +
+          '<button type="button" class="botao contorno" data-editar-bib="' + p[1] + '">' + L('Editar', 'Edit') + '</button></li>';
+      }).join('') + '</ul>' : '<p class="atv-vazio">' + L('Nenhum item cadastrado ainda. Clique em "+ Novo item na Biblioteca".', 'No items yet.') + '</p>') +
+      '<p class="meta">' + L('Cada item é publicado assim que você clica em Salvar dentro dele.', 'Each item is published as soon as you save it.') + ' <a href="#/biblioteca" target="_blank" rel="noopener">' + L('Ver a Biblioteca no site', 'View the Library') + '</a></p>' +
+      '<details class="ed-hist" id="ed-hist" data-chave="biblioteca"><summary>' + L('Versões anteriores (para desfazer uma mudança)', 'Previous versions (to undo a change)') + '</summary><div class="ed-hist-corpo"></div></details>';
+    document.getElementById('eb-novo').addEventListener('click', function () { formBib(b, -1); });
+    document.getElementById('eb-filtro').addEventListener('change', function (e) { edBiblioteca.filtro = e.target.value; edBiblioteca(); });
+    document.getElementById('eb-auto').addEventListener('change', function (e) { b.incluir_publicacoes_automaticas = e.target.checked; salvarConteudo('biblioteca', b).catch(function () {}); });
+    c.querySelectorAll('[data-editar-bib]').forEach(function (x) { x.addEventListener('click', function () { formBib(b, +x.getAttribute('data-editar-bib')); }); });
+    ligarHistorico(function () { edBiblioteca(); });
+  }
+  function formBib(b, i) {
+    var x = i >= 0 ? copia(b.itens[i]) : { categoria: edBiblioteca.filtro || 'didatico', titulo: '', data: '', autores: '', descricao: '', arquivo: '', link: '', capa: '', projeto: '', tags: [], titulo_en: '', descricao_en: '' };
+    var projs = (D.projetos.projetos || []);
+    var dentro = abrirDlg('<form id="eb-form" class="m-form" novalidate><div class="m-dlg-topo"><h2>' + (i >= 0 ? L('Editar item', 'Edit item') : L('Novo item na Biblioteca', 'New library item')) + '</h2><button type="button" class="visor-x" data-fechar aria-label="' + esc(tm('cancelar')) + '">×</button></div>' +
+      '<div class="ed-grade"><label class="ed-campo">' + L('Tipo', 'Type') + '<select id="eb-cat">' + CATS_ED.map(function (k) { return '<option value="' + k + '"' + (x.categoria === k ? ' selected' : '') + '>' + t('c_' + k) + '</option>'; }).join('') + '</select></label>' +
+      campoEd('eb-data', L('Data (ano, ou dia/mês/ano)', 'Date'), x.data, 'text', L('Ex.: 2025 ou 2025-08-14', 'E.g. 2025 or 2025-08-14')) + '</div>' +
+      campoEd('eb-titulo', L('Título', 'Title') + ' *', x.titulo) + campoEd('eb-autores', L('Autores ou responsáveis', 'Authors'), x.autores) +
+      campoEd('eb-desc', L('Descrição curta', 'Short description'), x.descricao, 'area', '', 3) +
+      '<fieldset class="ed-bloco"><legend>' + L('O material', 'The material') + '</legend>' +
+      '<div class="ed-arquivo"><span class="ed-rot">' + L('Arquivo (PDF, apresentação, foto, áudio, vídeo curto — até 50 MB)', 'File (up to 50 MB)') + '</span><div id="eb-arq-atual">' + (x.arquivo ? '<a href="' + caminho(x.arquivo) + '" target="_blank" rel="noopener">' + L('Arquivo atual', 'Current file') + '</a>' : '<span class="meta">' + L('Nenhum arquivo.', 'No file.') + '</span>') + '</div>' +
+      '<label class="botao contorno m-arquivo">' + (x.arquivo ? L('Trocar arquivo', 'Replace file') : L('Escolher arquivo', 'Choose file')) + '<input type="file" id="eb-arq"></label></div>' +
+      '<p class="ed-ou">' + L('ou', 'or') + '</p>' + campoEd('eb-link', L('Link (YouTube, Google Drive, site da revista…)', 'Link'), x.link, 'url', L('Para vídeos e arquivos grandes, prefira o link.', 'For videos and large files, use a link.')) + '</fieldset>' +
+      '<div class="ed-arquivo"><span class="ed-rot">' + L('Imagem de capa (opcional)', 'Cover image (optional)') + '</span><div id="eb-capa-atual">' + (x.capa ? '<img class="ed-capa" src="' + caminho(x.capa) + '" alt="">' : '') + '</div><label class="botao contorno m-arquivo">' + L('Escolher imagem', 'Choose image') + '<input type="file" accept="image/*" id="eb-capa"></label></div>' +
+      '<div class="ed-grade"><label class="ed-campo">' + L('Projeto (opcional)', 'Project (optional)') + '<select id="eb-proj"><option value="">—</option>' + projs.map(function (p) { return '<option value="' + esc(p.id) + '"' + (x.projeto === p.id ? ' selected' : '') + '>' + esc(p.nome || p.sigla || p.id) + '</option>'; }).join('') + '</select></label>' +
+      campoEd('eb-tags', L('Palavras-chave (separe por vírgula)', 'Keywords (comma separated)'), (x.tags || []).join(', ')) + '</div>' +
+      '<details class="ed-en-det"><summary>' + L('Versão em inglês (opcional)', 'English version') + '</summary>' + campoEd('eb-titulo-en', 'Title', x.titulo_en) + campoEd('eb-desc-en', 'Description', x.descricao_en, 'area', '', 3) + '</details>' +
+      '<p class="m-aviso" hidden></p><div class="m-acoes"><button type="submit" class="botao">' + L('Salvar e publicar', 'Save and publish') + '</button><button type="button" class="botao contorno" data-fechar>' + tm('cancelar') + '</button>' +
+      (i >= 0 ? '<button type="button" class="m-link m-perigo" id="eb-apagar">' + L('Apagar este item', 'Delete this item') + '</button>' : '') + '</div></form>', true);
+    function subir(inp, pasta, maxImg, alvoCampo, mostrar) {
+      inp.addEventListener('change', function () {
+        var f = inp.files[0]; if (!f) return;
+        aviso(L('Enviando… não feche esta janela.', 'Uploading… do not close.'), '', dentro);
+        enviarArquivoSite(f, pasta, maxImg).then(function (u) { x[alvoCampo] = u; mostrar(u, f); aviso(L('Arquivo enviado. Agora clique em "Salvar e publicar".', 'Uploaded. Now click "Save and publish".'), 'ok', dentro); })
+          .catch(function (e) { aviso(tm('erro') + (e.message || e), 'erro', dentro); });
+      });
+    }
+    subir(document.getElementById('eb-arq'), 'biblioteca', document.getElementById('eb-cat').value === 'foto' ? 2000 : 0, 'arquivo', function (u, f) {
+      document.getElementById('eb-arq-atual').innerHTML = '<a href="' + caminho(u) + '" target="_blank" rel="noopener">' + esc(f.name) + '</a>';
+      if (!valorEd('eb-titulo')) document.getElementById('eb-titulo').value = f.name.replace(/\.\w+$/, '').replace(/[_-]+/g, ' ');
+    });
+    subir(document.getElementById('eb-capa'), 'biblioteca', 900, 'capa', function (u) { document.getElementById('eb-capa-atual').innerHTML = '<img class="ed-capa" src="' + caminho(u) + '" alt="">'; });
+    var ap = document.getElementById('eb-apagar'), conf = false;
+    if (ap) ap.addEventListener('click', function () {
+      if (!conf) { conf = true; ap.textContent = L('Clique de novo para apagar', 'Click again to delete'); return; }
+      b.itens.splice(i, 1);
+      salvarConteudo('biblioteca', b).then(function () { dlgAtv().close(); edBiblioteca(); }).catch(function () {});
+    });
+    document.getElementById('eb-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      Object.assign(x, { categoria: valorEd('eb-cat'), titulo: valorEd('eb-titulo'), data: valorEd('eb-data'), autores: valorEd('eb-autores'), descricao: valorEd('eb-desc'),
+        link: valorEd('eb-link'), projeto: valorEd('eb-proj'), tags: valorEd('eb-tags').split(',').map(function (s) { return s.trim(); }).filter(Boolean), titulo_en: valorEd('eb-titulo-en'), descricao_en: valorEd('eb-desc-en') });
+      if (x.link && !/^https?:\/\//.test(x.link)) x.link = 'https://' + x.link;
+      if (!x.titulo) return aviso(L('Escreva o título.', 'Please add a title.'), 'erro', dentro);
+      if (!x.arquivo && !x.link) return aviso(L('Envie um arquivo ou cole um link.', 'Upload a file or paste a link.'), 'erro', dentro);
+      if (i >= 0) b.itens[i] = x; else b.itens.push(x);
+      aviso(tm('salvando'), '', dentro);
+      salvarConteudo('biblioteca', b).then(function () { dlgAtv().close(); edBiblioteca(); }).catch(function (er) { aviso(tm('erro') + (er.message || er), 'erro', dentro); });
+    });
+  }
+  function carregarConteudo() {
+    var cfg = D.membros || {};
+    if (!/^https:\/\//.test(cfg.supabase_url || '') || !cfg.supabase_anon_key || !window.fetch) return Promise.resolve();
+    var tempo = new Promise(function (ok) { setTimeout(function () { ok(null); }, 4000); });
+    var busca = fetch(cfg.supabase_url.replace(/\/$/, '') + '/rest/v1/conteudo?select=chave,dados', { headers: { apikey: cfg.supabase_anon_key } })
+      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    return Promise.race([busca, tempo]).then(function (lista) {
+      (Array.isArray(lista) ? lista : []).forEach(function (x) { if (CHAVE_D[x.chave] && x.dados && typeof x.dados === 'object') D[CHAVE_D[x.chave]] = x.dados; });
+    });
+  }
+
+  /* =================== INSTAGRAM DOS PROJETOS (etapa 5) =================== */
+  var ICO_IG2 = '<svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M12 7.3a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm4.9-8.9a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2zM12 4c2.6 0 2.9 0 3.9.1 2.6.1 3.9 1.4 4 4 .1 1 .1 1.3.1 3.9s0 2.9-.1 3.9c-.1 2.6-1.4 3.9-4 4-1 .1-1.3.1-3.9.1s-2.9 0-3.9-.1c-2.6-.1-3.9-1.4-4-4C4 14.9 4 14.6 4 12s0-2.9.1-3.9c.1-2.6 1.4-3.9 4-4C9.1 4 9.4 4 12 4zm0-1.7c-2.6 0-3 0-4 .1-3.6.2-5.5 2.1-5.7 5.7-.1 1-.1 1.4-.1 4s0 3 .1 4c.2 3.6 2.1 5.5 5.7 5.7 1 .1 1.4.1 4 .1s3 0 4-.1c3.6-.2 5.5-2.1 5.7-5.7.1-1 .1-1.4.1-4s0-3-.1-4c-.2-3.6-2.1-5.5-5.7-5.7-1-.1-1.4-.1-4-.1z"/></svg>';
+  function usuarioIg(u) { return String(u || '').trim().replace(/^@/, '').toLowerCase().replace(/[^a-z0-9._]/g, ''); }
+  function contasIg() {
+    return (D.projetos.projetos || []).filter(function (p) { return usuarioIg(p.instagram); }).map(function (p) { return { usuario: usuarioIg(p.instagram), projeto: p }; });
+  }
+  function carregarInstagram() {
+    var cfg = D.membros || {};
+    D.instagram = {};
+    if (!/^https:\/\//.test(cfg.supabase_url || '') || !cfg.supabase_anon_key || !window.fetch || !contasIg().length) return Promise.resolve();
+    var tempo = new Promise(function (ok) { setTimeout(function () { ok(null); }, 4000); });
+    var busca = fetch(cfg.supabase_url.replace(/\/$/, '') + '/rest/v1/rpc/instagram_publico', { method: 'POST', headers: { apikey: cfg.supabase_anon_key, 'Content-Type': 'application/json' }, body: '{}' })
+      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    return Promise.race([busca, tempo]).then(function (lista) {
+      (Array.isArray(lista) ? lista : []).forEach(function (x) { if (Array.isArray(x.posts)) D.instagram[x.usuario] = x.posts; });
+    });
+  }
+  function cartaoIg(p, usuario) {
+    var leg = String(p.legenda || '').replace(/\s+/g, ' ').trim();
+    if (leg.length > 110) leg = leg.slice(0, 107).replace(/\s\S*$/, '') + '…';
+    return '<a class="ig-post" href="' + url(p.link) + '" target="_blank" rel="noopener">' +
+      '<span class="ig-img"><img src="' + caminho(p.imagem) + '" alt="' + esc(leg || ('Post de @' + usuario)) + '" loading="lazy">' + (p.tipo === 'VIDEO' ? '<span class="ig-tipo">▶</span>' : p.tipo === 'CAROUSEL_ALBUM' ? '<span class="ig-tipo">❐</span>' : '') + '</span>' +
+      '<span class="ig-leg">' + (usuario ? '<b>@' + esc(usuario) + '</b> ' : '') + esc(leg) + '</span>' +
+      (p.data ? '<span class="ig-data">' + esc(dataFmt(String(p.data).slice(0, 10))) + '</span>' : '') + '</a>';
+  }
+  function trilhoIg(posts, comUsuario) {
+    setTimeout(ligarTrilhosIg, 0);
+    return '<div class="ig-trilho-caixa"><button type="button" class="ig-seta ant" aria-label="' + esc(L('Posts anteriores', 'Previous posts')) + '">‹</button>' +
+      '<div class="ig-trilho" tabindex="0">' + posts.map(function (p) { return cartaoIg(p, comUsuario ? p._u : ''); }).join('') + '</div>' +
+      '<button type="button" class="ig-seta prox" aria-label="' + esc(L('Próximos posts', 'Next posts')) + '">›</button></div>';
+  }
+  function ligarTrilhosIg() {
+    document.querySelectorAll('.ig-trilho-caixa:not([data-ok])').forEach(function (cx) {
+      cx.setAttribute('data-ok', '1');
+      var tr = cx.querySelector('.ig-trilho');
+      function passo() { var c = tr.querySelector('.ig-post'); return c ? c.getBoundingClientRect().width + 14 : 260; }
+      function setas() { cx.querySelector('.ant').disabled = tr.scrollLeft < 4; cx.querySelector('.prox').disabled = tr.scrollLeft + tr.clientWidth > tr.scrollWidth - 4; }
+      cx.querySelector('.ant').addEventListener('click', function () { tr.scrollBy({ left: -passo() * 2, behavior: 'smooth' }); });
+      cx.querySelector('.prox').addEventListener('click', function () { tr.scrollBy({ left: passo() * 2, behavior: 'smooth' }); });
+      tr.addEventListener('scroll', setas, { passive: true }); setas();
+    });
+  }
+  function seguirIg(u) { return '<a class="botao contorno ig-seguir" href="https://www.instagram.com/' + esc(u) + '/" target="_blank" rel="noopener">' + ICO_IG2 + L('Seguir', 'Follow') + ' @' + esc(u) + '</a>'; }
+  function blocoIgProjeto(p) {
+    var u = usuarioIg(p.instagram); if (!u) return '';
+    var posts = (D.instagram || {})[u] || [];
+    return '<div class="bloco ig-bloco"><div class="cabeca-secao"><h2>' + L('No Instagram', 'On Instagram') + '</h2>' + seguirIg(u) + '</div>' +
+      (posts.length ? trilhoIg(posts) : '<p class="vazio">' + L('Acompanhe as novidades do projeto no Instagram.', 'Follow the project on Instagram.') + '</p>') + '</div>';
+  }
+  function blocoIgInicio() {
+    var todos = [];
+    contasIg().forEach(function (c) { ((D.instagram || {})[c.usuario] || []).forEach(function (p) { todos.push(Object.assign({ _u: c.usuario }, p)); }); });
+    if (!todos.length) return '';
+    todos.sort(function (a, b) { return String(b.data).localeCompare(String(a.data)); });
+    return '<section class="faixa ig-inicio"><div class="in"><div class="cabeca-secao"><div><p class="olho">' + L('Redes dos projetos', 'Project feeds') + '</p><h2>' + L('No Instagram', 'On Instagram') + '</h2></div>' +
+      '<div class="ig-contas">' + contasIg().map(function (c) { return seguirIg(c.usuario); }).join('') + '</div></div>' + trilhoIg(todos.slice(0, 12), true) + '</div></section>';
+  }
+
+  /* editor: conectar as contas (coordenação) */
+  function edInstagram() {
+    var c = document.getElementById('ed-corpo');
+    var contas = contasIg();
+    c.innerHTML = '<p class="meta">' + L('Os posts mais recentes de cada conta aparecem na página do projeto e na página inicial. O site busca posts novos sozinho a cada 3 horas.', '') + '</p>' +
+      '<details class="guia-item ig-passos"><summary>' + L('Como conseguir a chave de acesso (uma vez por conta)', 'How to get the access key') + '</summary><ol>' +
+      '<li>' + L('No app do Instagram, deixe a conta do projeto como <b>profissional</b>: abra a conta do projeto → Configurações → <b>Tipo de conta e ferramentas</b> → Mudar para conta profissional (grátis).', '') + '</li>' +
+      '<li>' + L('No computador, entre em <a href="https://developers.facebook.com/apps" target="_blank" rel="noopener">developers.facebook.com/apps</a> com o seu Facebook e clique em <b>Criar app</b>. Dê o nome "Site UNSEEL". Faça isso só uma vez; o mesmo app serve para todas as contas.', '') + '</li>' +
+      '<li>' + L('Quando perguntar o caso de uso, escolha a opção do <b>Instagram</b> (gerenciar mensagens e conteúdo no Instagram). Avance até o fim.', '') + '</li>' +
+      '<li>' + L('No painel do app, abra <b>Configuração da API com login do Instagram</b> e, em <b>Gerar tokens de acesso</b>, clique em <b>Adicionar conta</b>. Entre com a conta do projeto (ex.: @projetocope) e aceite.', '') + '</li>' +
+      '<li>' + L('Ao lado da conta, clique em <b>Gerar token</b>, copie o texto comprido que aparece (começa com IG…) e cole aqui embaixo, na conta certa. Clique em <b>Conectar</b>.', '') + '</li>' +
+      '<li>' + L('Pronto. Os posts aparecem em alguns segundos, e a chave se renova sozinha. Se os nomes dos botões estiverem diferentes, mande um print para quem está ajudando com o site.', '') + '</li></ol></details>' +
+      '<div id="ig-contas"><p class="meta">' + t('carregando') + '</p></div>';
+    function desenhar(sit) {
+      var porU = {}; (sit || []).forEach(function (s) { porU[s.usuario] = s; });
+      document.getElementById('ig-contas').innerHTML = contas.length ? contas.map(function (k) {
+        var s = porU[k.usuario];
+        var estado = !s || !s.conectada ? '<span class="ig-estado nao">' + L('Não conectada', 'Not connected') + '</span>'
+          : s.erro ? '<span class="ig-estado erro">' + L('Com problema: ', 'Problem: ') + esc(s.erro) + '</span>'
+          : '<span class="ig-estado ok">' + L('Conectada', 'Connected') + ' · ' + (s.qtd || 0) + ' posts' + (s.posts_em ? ' · ' + L('atualizada em ', 'updated ') + esc(quandoCom(s.posts_em)) : '') + '</span>';
+        return '<article class="ig-conta"><div class="ig-conta-topo"><strong>@' + esc(k.usuario) + '</strong><span class="meta">' + esc(loc(k.projeto, 'nome')) + '</span>' + estado + '</div>' +
+          '<div class="sinc-linha"><input type="password" id="ig-tk-' + esc(k.usuario) + '" placeholder="' + esc(s && s.conectada ? L('Para trocar a chave, cole a nova aqui', 'Paste a new key to replace') : L('Cole aqui a chave de acesso (IG…)', 'Paste the access key (IG…)')) + '" autocomplete="off">' +
+          '<button type="button" class="botao" data-conectar="' + esc(k.usuario) + '">' + L('Conectar', 'Connect') + '</button>' +
+          (s && s.conectada ? '<button type="button" class="botao contorno" data-atualizar="' + esc(k.usuario) + '">' + L('Buscar posts agora', 'Fetch now') + '</button>' : '') + '</div><p class="m-aviso" hidden></p></article>';
+      }).join('') : '<p class="atv-vazio">' + L('Nenhum projeto tem Instagram cadastrado.', 'No project has an Instagram account.') + '</p>';
+      document.querySelectorAll('[data-conectar]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var u = b.getAttribute('data-conectar'), cx = b.closest('.ig-conta'), tk = document.getElementById('ig-tk-' + u).value.trim();
+          if (tk.length < 40) return aviso(L('A chave parece incompleta. Copie o texto inteiro (é bem comprido).', 'The key looks incomplete.'), 'erro', cx);
+          b.disabled = true; aviso(L('Conectando…', 'Connecting…'), '', cx);
+          sb.rpc('salvar_token_instagram', { u: u, tk: tk }).then(function (r) {
+            if (r.error) throw r.error;
+            return buscarAgora(u, cx);
+          }).catch(function (e) { b.disabled = false; aviso(/instagram|function|schema cache/i.test(e.message || '') && !/coordena/i.test(e.message || '') ? L('Rode antes o arquivo supabase/etapa5.sql no Supabase (LEIA-ME, seção 14).', 'Run supabase/etapa5.sql first.') : tm('erro') + (e.message || e), 'erro', cx); });
+        });
+      });
+      document.querySelectorAll('[data-atualizar]').forEach(function (b) {
+        b.addEventListener('click', function () { b.disabled = true; buscarAgora(b.getAttribute('data-atualizar'), b.closest('.ig-conta')); });
+      });
+    }
+    function buscarAgora(u, cx) {
+      var cfg = D.membros || {};
+      aviso(L('Buscando os posts no Instagram…', 'Fetching posts…'), '', cx);
+      return fetch(cfg.supabase_url.replace(/\/$/, '') + '/functions/v1/instagram?conta=' + encodeURIComponent(u), { method: 'POST', headers: { apikey: cfg.supabase_anon_key, Authorization: 'Bearer ' + cfg.supabase_anon_key } })
+        .then(function (r) { if (r.status === 404) throw new Error(L('A função "instagram" ainda não foi instalada no Supabase (LEIA-ME, seção 14).', 'The "instagram" function is not installed yet.')); return r.json(); })
+        .then(function (res) {
+          var msg = res[u] || '';
+          if (/^erro/.test(msg)) throw new Error(msg.replace(/^erro:\s*/, L('O Instagram respondeu: ', 'Instagram said: ')));
+          return carregarInstagram().then(function () { avisoRapido(L('Instagram conectado: ', 'Instagram connected: ') + msg); edInstagram(); });
+        }).catch(function (e) { aviso(e.message || String(e), 'erro', cx); });
+    }
+    sb.rpc('instagram_situacao').then(function (r) { desenhar(r.error ? [] : r.data); });
+  }
+
   /* =================== GUIA DA COORDENAÇÃO (só aparece para a coordenação) =================== */
   var GUIA = {
     aprovar: ['Aprovar quem se cadastrou', [
@@ -2446,7 +2852,7 @@
       'Na aba <b>Equipe e permissões</b>, procure a pessoa na lista <b>Pessoas com conta</b>.',
       'Embaixo do nome aparecem os botões <b>Biblioteca, Agenda, Banco de dados, Equipe, Projetos e Notícias</b>.',
       'Clique num botão para <b>liberar</b> aquela área (ele fica azul). Clique de novo para <b>retirar</b> (ele fica branco). Salva sozinho.',
-      'O que cada um permite: <b>Agenda</b> = publicar atividades na agenda pública do site; <b>Equipe</b> = editar o perfil dos colegas e cadastrar egressos; as outras áreas serão usadas nas próximas etapas.',
+      'O que cada um permite: <b>Biblioteca</b> = acrescentar e editar materiais da Biblioteca (aba Editar o site); <b>Agenda</b> = publicar atividades na agenda pública do site; <b>Equipe</b> = editar o perfil dos colegas e cadastrar egressos. Banco de dados, Projetos e Notícias serão usados nas próximas etapas.',
       'Você, como coordenação, já pode tudo. Não precisa marcar nada para você.'
     ]],
     coord: ['Colocar outra pessoa na coordenação', [
@@ -2497,6 +2903,43 @@
       'Clique em <b>Abrir o Google Agenda</b>, cole o link no campo <b>URL da agenda</b> e clique em <b>Adicionar agenda</b>.',
       'Pronto. O que for criado no site aparece no seu Google Agenda (o Google atualiza sozinho, de algumas em algumas horas). O que está na sua agenda pessoal <b>não</b> vem para o site.'
     ]],
+    editar_site: ['Mudar os textos da página inicial', [
+      'Abra a aba <b>Editar o site</b> e clique em <b>Página inicial</b>.',
+      'Cada caixa é um pedaço do site: frase de destaque, Quem somos, Missão, Visão, Valores, Linhas de pesquisa, contato e links das redes sociais.',
+      'Clique dentro da caixa e escreva, como num documento. Para cada valor há um nome e uma explicação curta; use <b>+ Adicionar valor</b> ou <b>Remover este valor</b>.',
+      'Nas linhas de pesquisa, escreva uma por linha (aperte Enter para passar para a próxima).',
+      'Quer também a versão em inglês? Marque <b>Mostrar também os campos em inglês</b>. Se deixar em branco, o site mostra o texto em português.',
+      'No final da página, clique em <b>Salvar e publicar</b>. Pronto: já está no site. Use <b>Ver no site</b> para conferir.'
+    ]],
+    editar_carrossel: ['Colocar fotos no carrossel da página inicial', [
+      'Abra <b>Editar o site → Fotos do carrossel</b>.',
+      'Clique em <b>+ Adicionar fotos</b> e escolha uma ou várias fotos do computador ou do celular. Elas são reduzidas sozinhas.',
+      'Em cada foto, escreva um <b>título</b> e uma <b>legenda</b> curta. Se a foto tiver a ver com uma notícia ou página, cole o endereço em <b>Link</b>.',
+      'Em <b>Descrição da foto para pessoas cegas</b>, diga o que aparece na imagem. Isso ajuda quem usa leitor de tela.',
+      'Use as setas <b>↑ ↓</b> para mudar a ordem (a primeira aparece primeiro). Para tirar uma foto, clique em <b>Remover</b> duas vezes.',
+      'Clique em <b>Salvar e publicar</b>.'
+    ]],
+    editar_biblioteca: ['Acrescentar material na Biblioteca', [
+      'Abra <b>Editar o site → Biblioteca</b> e clique em <b>+ Novo item na Biblioteca</b>.',
+      'Escolha o <b>tipo</b>: Publicações, Materiais didáticos, Audiovisual ou Fotos de campo.',
+      'Escreva o <b>título</b>, a data (pode ser só o ano), os autores e uma descrição curta.',
+      'Em <b>O material</b>, clique em <b>Escolher arquivo</b> (PDF, apresentação, foto… até 50 MB) <b>ou</b> cole um link do YouTube, do Google Drive ou da revista. Para vídeos, use sempre o link do YouTube.',
+      'Se quiser, escolha uma imagem de capa e o projeto relacionado.',
+      'Clique em <b>Salvar e publicar</b>. O item já aparece na Biblioteca do site, com os botões de compartilhar.',
+      'Para corrigir ou apagar, clique em <b>Editar</b> ao lado do item. Para dar essa tarefa a outra pessoa, libere a permissão <b>Biblioteca</b> para ela em Equipe e permissões.'
+    ]],
+    instagram: ['Mostrar os posts do Instagram dos projetos', [
+      'Abra <b>Editar o site → Instagram</b>. Aparecem as contas dos projetos (por enquanto @projetocope e @bricbac).',
+      'Clique em <b>Como conseguir a chave de acesso</b> e siga os passos. É preciso fazer uma vez para cada conta.',
+      'Cole a chave na conta certa e clique em <b>Conectar</b>. Em alguns segundos os posts aparecem na página do projeto e na página inicial.',
+      'Depois disso não precisa fazer mais nada: o site busca posts novos sozinho a cada 3 horas e renova a chave.',
+      'Se aparecer <b>Com problema</b> ao lado da conta, gere uma chave nova e clique em Conectar de novo.'
+    ]],
+    historico: ['Desfazer uma mudança', [
+      'Toda vez que alguém salva, o site guarda a versão anterior (as 30 mais recentes de cada parte).',
+      'No fim da página que você está editando, clique em <b>Versões anteriores</b>.',
+      'Escolha a data e a hora que quer recuperar e clique em <b>Voltar para esta versão</b>. Clique de novo para confirmar.'
+    ]],
     senha: ['Se alguém esqueceu a senha', [
       'Peça para a pessoa clicar em <b>Esqueci minha senha</b> na tela de entrar.',
       'Ela recebe um e-mail com um link para criar uma senha nova.',
@@ -2513,7 +2956,8 @@
   function telaGuia() {
     document.getElementById('m-corpo').innerHTML = '<div class="guia-pagina"><p class="lead">' + tm('guia_lead') + '</p>' +
       '<h2>' + tm('guia_pessoas') + '</h2>' + guiaCoord(['aprovar', 'permissoes', 'concluir', 'externas', 'editar', 'coord', 'senha']) +
-      '<h2>' + tm('guia_atv') + '</h2>' + guiaCoord(['atividades', 'comentar', 'publicar', 'google']) + '</div>';
+      '<h2>' + tm('guia_atv') + '</h2>' + guiaCoord(['atividades', 'comentar', 'publicar', 'google']) +
+      '<h2>' + L('Editar o site', 'Edit the website') + '</h2>' + guiaCoord(['editar_site', 'editar_carrossel', 'editar_biblioteca', 'instagram', 'historico']) + '</div>';
   }
 
   P.contato = function () {
@@ -2628,7 +3072,8 @@
       .then(function (j) { D[k] = j || {}; });
   })).then(function () {
     aplicarIdioma();
-    Promise.all([carregarEquipePublica(), carregarAgendaSite()]).then(function () {
+    Promise.all([carregarEquipePublica(), carregarAgendaSite(), carregarConteudo()]).then(function () { return carregarInstagram(); }).then(function () {
+      aplicarIdioma();
       window.addEventListener('hashchange', function () { rota(); });
       rota();
       ligarAbertura();
