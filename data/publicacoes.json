@@ -1,6 +1,6 @@
 {
   "_como_editar": "Gerado automaticamente. Para esconder um item, use \"oculto\": true. Para ligar a um projeto à mão, use \"projetos_extra\": [\"id-do-projeto\"]. Esses dois campos são preservados nas próximas atualizações.",
-  "atualizado_em": "2026-11-25",
+  "atualizado_em": "2026-11-29",
   "itens": [
     {
       "id": "doi:10.1016/j.ssci.2026.107569",
@@ -117,7 +117,7 @@
       "tipo": "artigo",
       "veiculo": "Climate Services",
       "url": "https://doi.org/10.1016/j.cliser.2026.100693",
-      "autores_texto": "Marisol Osman, Víctor Marchezini, Steven James Woolnough, Nico Caltabiano, Rachel Lowe, Emma Doyle et al.",
+      "autores_texto": "Marisol Osman, Víctor Marchezini, Steven James Woolnough, Nico Caltabiano, Rachel Lowe, Emma E.H. Doyle et al.",
       "autores": [
         "victor-marchezini"
       ],
@@ -290,6 +290,22 @@
       "autores_texto": "Sérgio Mantovani Paiva Pulice, Víctor Marchezini, Evandro Branco, Camila Guimarães",
       "autores": [
         "victor-marchezini"
+      ],
+      "projetos": [],
+      "origem": "openalex"
+    },
+    {
+      "id": "W7240396708",
+      "titulo": "Aplicação de Análise de Cluster nos Registros de Ocorrências de Desastres nos Municípios Brasileiros",
+      "ano": 2026,
+      "data": "2026-01-01",
+      "tipo": "artigo",
+      "veiculo": "Biblioteca Digital da Memória Científica do INPE (National Institute for Space Research)",
+      "url": "http://urlib.net/sid.inpe.br/mtc-m16c/2026/11.25.17.16",
+      "autores_texto": " Felipe Eduardo Cezarini, Paula Sayeko Souza Oda, Evandro Albiach Branco,  Gustavo Felipe Balué Arcoverde, Víctor Marchezini, Gabriela Spanghero Lotta",
+      "autores": [
+        "victor-marchezini",
+        "4fbebb8e-7542-467b-9867-0fbf900c7c8e"
       ],
       "projetos": [],
       "origem": "openalex"

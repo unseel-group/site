@@ -1,6 +1,6 @@
 {
   "_como_editar": "Atualizado automaticamente toda semana pela busca de notícias. Para esconder uma notícia errada, mude \"oculto\" para true (não apague: senão ela volta na próxima busca). Você também pode acrescentar itens à mão com origem \"manual\".",
-  "atualizado_em": "2026-11-25",
+  "atualizado_em": "2026-11-29",
   "itens": [
     {
       "titulo": "Três em cada dez cidades não têm plano contra desastres climáticos",
@@ -187,6 +187,19 @@
       "oculto": false
     },
     {
+      "titulo": "Inundações no Rio Grande do Sul: 7 erros a evitar na reconstrução do Estado",
+      "fonte": "BBC",
+      "data": "2024-05-29",
+      "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE93UG1uV0NwN2ZxZ2tYY0tJRUhpcXY5RXZ0WkYyQjhpVlRrdU8xOC1DRXdlZkxyQVJZQUVpX19VLUFPeVpNUFQxNW4yeTV3QmhEdjRqUldjMlNPTFM3bm5McVR30gFnQVVfeXFMTnZsN3gwOHNSeFFwcEpaVnRYY0xoMkpqMnhUY2xKY1hVaVNTWnpMSXMzOFRCbUdZc19fYk1JMnlkbFBDaEhHYTRqaEpCV1UyVWJhRS1kTm9INmdFNmprYmtNQ3F2czlWYw?oc=5",
+      "tipo": "noticia",
+      "pessoas": [
+        "victor-marchezini"
+      ],
+      "projetos": [],
+      "origem": "google-noticias",
+      "oculto": false
+    },
+    {
       "titulo": "Las raíces del desastre en Río Grande do Sul",
       "fonte": "OnCubaNews",
       "data": "2024-05-16",
@@ -248,6 +261,34 @@
         "victor-marchezini"
       ],
       "projetos": [],
+      "origem": "google-noticias",
+      "oculto": false
+    },
+    {
+      "titulo": "Estudo desenvolve método para mapear riscos de desastres naturais",
+      "fonte": "Diario de Pernambuco",
+      "data": "2022-03-01",
+      "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxOUTJOSWNfVmxqVXg3TXFBbUlJNGpLcG9LYW1venhwbUNIeVJXeGJraUpqeFByUDhEazhGRVBYOVVEZkE2RmE4SnpXU0dUU2xlTDI4bEx6RHhCRXAxTEt2YmdBbENHYUpiNDdyNndZNk50aGFiMWZaSXNoeVpETUotUU5Lb19VdW12QWxHUzdDSUF3c09aazFWSjA4YmN5bWp5Vjk0RUE0bTFNOVpTTlhPOTJEdjhWcDFrczc2ajdGVE9Ma0l3R1hBa0U0dG8xMmIy0gHQAUFVX3lxTE5RMk5JY19WbGpVeDdNcUFtSUk0aktwb0thbW96eHBtQ0h5Uld4YmtpSmp4UHJQOERrOEZFUFg5VURmQTZGYThKeldTR1RTbGVMMjhsTHpEeEJFcDFMS3ZiZ0FsQ0dhSmI0N3I2d1k2TnRoYWIxZlpJc2h5WkRNSi1RTktvX1V1bXZBbEdTN0NJQXdzT1prMVZKMDhiY3ltanlWOTRFQTRtMU05WlNOWE85MkR2OFZwMWtzNzZqN0ZUT0xrSXdHWEFrRTR0bzEyYjI?oc=5",
+      "tipo": "noticia",
+      "pessoas": [
+        "victor-marchezini"
+      ],
+      "projetos": [],
+      "origem": "google-noticias",
+      "oculto": false
+    },
+    {
+      "titulo": "Equipe do Projeto Elos apresenta propostas para implementação da Política Nacional de Proteção e Defesa Civil",
+      "fonte": "www.gov.br",
+      "data": "2021-12-01",
+      "url": "https://news.google.com/rss/articles/CBMi_AFBVV95cUxPMjhsUlptQ2hRMU8yYW5IT3BlLUNNaUNUejN6RW55czYxXzQ2d19Ca25RcEdsY0dnVzhfOFZOWnhJUjB0STlYQUdva1h2dTdfRl8zRmNETlZreHA4cjR5aUx4Q1BwMGF0d0I4b3U5QjAzOXhQY2MtY2sySWlJRkhUWVp1eWt2V0IwWEFBb0FjSGJUV3ZscHlRY3hIdWEyTUI5YWVLX0VLQmpnUFlrZnh6dlF5S2o4NmQ4OGhTc1hfRTg4Sm02Wk1fWWtTZ1BBSXhGb0JycE9WZVU5UXNMQ3BfS0taQWkzMjlvU05Iay1PREhuM011Q1N3XzBMR2E?oc=5",
+      "tipo": "noticia",
+      "pessoas": [
+        "victor-marchezini"
+      ],
+      "projetos": [
+        "elos"
+      ],
       "origem": "google-noticias",
       "oculto": false
     },
