@@ -257,7 +257,7 @@
       "tipo": "dados",
       "veiculo": "Zenodo (CERN European Organization for Nuclear Research)",
       "url": "https://doi.org/10.5281/zenodo.18175809",
-      "autores_texto": "Elton Vicente Escobar Silva, Rômulo Marques-Carvalho, Cláudia Maria de Almeida, Leonardo Bacelar Lima Santos, Vandoir Bourscheidt, Lucas Mikosz et al.",
+      "autores_texto": "Elton Vicente Escobar-Silva, Rômulo Marques-Carvalho, Cláudia Maria de Almeida, Leonardo Bacelar Lima Santos, Vandoir Bourscheidt, Lucas Mikosz et al.",
       "autores": [
         "victor-marchezini"
       ],
@@ -726,7 +726,7 @@
       "tipo": "preprint",
       "veiculo": "SSRN Electronic Journal",
       "url": "https://doi.org/10.2139/ssrn.5940936",
-      "autores_texto": "Monique  Ribeiro Polera Sampaio, Víctor Marchezini, Adriano  Mota Ferreira, Daniel  Messias dos Santos",
+      "autores_texto": "Monique  Ribeiro Polera Sampaio, Víctor Marchezini, Adriano Mota Ferreira, Daniel  Messias dos Santos",
       "autores": [
         "victor-marchezini"
       ],
@@ -787,7 +787,7 @@
       "tipo": "artigo",
       "veiculo": "Biblioteca Digital da Memória Científica do INPE (National Institute for Space Research)",
       "url": "http://urlib.net/sid.inpe.br/mtc-m16c/2026/02.17.20.03",
-      "autores_texto": "Thais Aparecida Cortez PINTO, Enrique Vieira Mattos,  Diego Oliveira de Souza, Paula Sayeko Souza Oda",
+      "autores_texto": "Thaís Aparecida Cortez Pinto, Enrique Vieira Mattos,  Diego Oliveira de Souza, Paula Sayeko Souza Oda",
       "autores": [
         "4fbebb8e-7542-467b-9867-0fbf900c7c8e"
       ],
@@ -1907,21 +1907,6 @@
       "origem": "openalex"
     },
     {
-      "id": "doi:10.1590/0103-11042020e220",
-      "titulo": "Mudanças na exposição da população à fumaça gerada por incêndios florestais na Amazônia: o que dizem os dados sobre desastres e qualidade do ar?",
-      "ano": 2020,
-      "data": "2020-07-01",
-      "tipo": "artigo",
-      "veiculo": "Saúde em Debate",
-      "url": "https://doi.org/10.1590/0103-11042020e220",
-      "autores_texto": "Liana O. Anderson, Víctor Marchezini",
-      "autores": [
-        "victor-marchezini"
-      ],
-      "projetos": [],
-      "origem": "openalex"
-    },
-    {
       "id": "doi:10.1590/0103-11042020e203",
       "titulo": "Pesquisa transdisciplinar como suporte ao planejamento de ações de gestão de risco de desastres",
       "ano": 2020,
@@ -1930,6 +1915,21 @@
       "veiculo": "Saúde em Debate",
       "url": "https://doi.org/10.1590/0103-11042020e203",
       "autores_texto": "Víctor Marchezini",
+      "autores": [
+        "victor-marchezini"
+      ],
+      "projetos": [],
+      "origem": "openalex"
+    },
+    {
+      "id": "doi:10.1590/0103-11042020e220",
+      "titulo": "Mudanças na exposição da população à fumaça gerada por incêndios florestais na Amazônia: o que dizem os dados sobre desastres e qualidade do ar?",
+      "ano": 2020,
+      "data": "2020-07-01",
+      "tipo": "artigo",
+      "veiculo": "Saúde em Debate",
+      "url": "https://doi.org/10.1590/0103-11042020e220",
+      "autores_texto": "Liana O. Anderson, Víctor Marchezini",
       "autores": [
         "victor-marchezini"
       ],
