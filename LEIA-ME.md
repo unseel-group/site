@@ -165,3 +165,15 @@ Os posts mais recentes das contas dos projetos (hoje **@projetocope** e **@bricb
 4. Na Área de membros, a coordenação abre **Editar o site → Instagram**, segue o passo a passo para gerar a chave de acesso de cada conta, cola e clica em **Conectar**.
 
 A chave fica guardada só no Supabase (nunca aparece no site) e é renovada sozinha toda semana.
+
+## 15. Painel: Capacidade institucional dos municípios
+
+Página `#/capacidade` (aba **Dashboards** da página **Dados**; os arquivos ficam na aba **Biblioteca de dados**). Mapa interativo dos 5.570 municípios com o índice sintético de capacidade institucional (Mudanças Climáticas, Gestão de Riscos e Meio Ambiente; MUNIC/IBGE 2013, 2017, 2020 e 2025), tendências e agrupamentos LISA. Metodologia de Leonardo Rossato.
+
+Arquivos em `dados/capacidade/`:
+
+- `malha.json` e `municipios.json` — gerados a partir do GeoJSON do kit (volume 2), em formato compacto para o site;
+- `capacidade_institucional_municipios.csv` — tabela completa para download;
+- `Shapefile_Capacidade_Institucional.zip` — o arquivo original do kit, para QGIS/ArcGIS.
+
+O mapa é desenhado pelo próprio site (sem serviço externo). Para atualizar com uma nova edição, gere de novo os dois JSON a partir do GeoJSON novo (peça ajuda a quem fez o site).

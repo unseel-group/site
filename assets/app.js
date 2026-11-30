@@ -816,25 +816,384 @@
       '<span class="pesq-etica e-' + et[0] + '">' + et[1] + '</span></span>' +
       '<span class="pesq-num"><b>' + n + '</b>' + (n === 1 ? t('base1') : t('bases_n')) + '</span></a>';
   }
+  /* Dados = Dashboards (ver o dado na hora) + Biblioteca de dados (baixar) */
+  var DASHBOARDS = [
+    { id: 'capacidade', rota: '#/capacidade', img: 'assets/capacidade-mapa.jpg',
+      titulo: ['Capacidade institucional dos municípios brasileiros', 'Institutional capacity of Brazilian municipalities'],
+      desc: ['Mapa dos 5.570 municípios com o índice de Mudanças Climáticas, Gestão de Riscos e Meio Ambiente. Procure seu município, compare edições e veja tendências e agrupamentos.', 'Map of all 5,570 municipalities: climate change, risk management and environment indices, trends and clusters.'],
+      tags: ['MUNIC/IBGE', '2013–2025', ['5.570 municípios', '5,570 municipalities']], autor: 'Leonardo Rossato' }
+  ];
+  var DOWNLOADS_EXTRA = [
+    { titulo: ['Capacidade institucional dos municípios brasileiros (MUNIC 2013–2025)', 'Municipal institutional capacity (MUNIC 2013–2025)'],
+      desc: ['Índice sintético de capacidade institucional em Mudanças Climáticas, Gestão de Riscos e Meio Ambiente para os 5.570 municípios, nas edições 2013, 2017, 2020 e 2025 da MUNIC/IBGE, com tendências e agrupamentos espaciais (LISA).', 'Synthetic institutional capacity index for all 5,570 municipalities, MUNIC/IBGE 2013–2025, with trends and LISA clusters.'],
+      autor: 'Leonardo Rossato', ano: '2025', dashboard: '#/capacidade',
+      arquivos: [['dados/capacidade/capacidade_institucional_municipios.csv', 'Tabela (CSV, abre no Excel)', 'Table (CSV)', '1,1 MB'], ['dados/capacidade/Shapefile_Capacidade_Institucional.zip', 'Shapefile + GeoJSON (QGIS/ArcGIS)', 'Shapefile + GeoJSON (GIS)', '8,8 MB']] }
+  ];
   P.dados = function () {
+    var aba = params().aba === 'biblioteca' ? 'biblioteca' : 'dashboards';
+    var abas = '<nav class="dados-abas" aria-label="' + esc(L('Seções de dados', 'Data sections')) + '">' +
+      '<a href="#/dados"' + (aba === 'dashboards' ? ' aria-current="page"' : '') + '><strong>' + L('Dashboards', 'Dashboards') + '</strong><span>' + L('ver os dados na hora, em mapas e gráficos', 'explore data in maps and charts') + '</span></a>' +
+      '<a href="#/dados?aba=biblioteca"' + (aba === 'biblioteca' ? ' aria-current="page"' : '') + '><strong>' + L('Biblioteca de dados', 'Data library') + '</strong><span>' + L('baixar as bases, com documentação e ética', 'download datasets, docs and ethics') + '</span></a></nav>';
+    var topo = '<section class="secao"><p class="olho">' + t('ciencia') + '</p><h1>' + L('Dados', 'Data') + '</h1>' + abas;
+    if (aba === 'dashboards') {
+      return topo + '<p class="lead">' + L('Painéis interativos para explorar os dados das pesquisas do grupo sem precisar baixar nada: escolha um, procure o seu município ou região e veja o resultado na hora.', 'Interactive panels to explore the group\'s data without downloading anything.') + '</p>' +
+        '<div class="dash-grade">' + DASHBOARDS.map(function (d) {
+          return '<a class="dash-cartao surge" href="' + d.rota + '"><span class="dash-img" style="background-image:url(' + esc(d.img) + ')"></span><span class="dash-corpo"><strong>' + esc(L(d.titulo[0], d.titulo[1])) + '</strong>' +
+            '<span class="meta">' + esc(L(d.desc[0], d.desc[1])) + '</span><span class="dash-tags">' + d.tags.map(function (x) { return '<span class="atv-tipo">' + esc(Array.isArray(x) ? L(x[0], x[1]) : x) + '</span>'; }).join('') + '</span>' +
+            (d.autor ? '<span class="meta">' + L('Autoria: ', 'By ') + esc(d.autor) + '</span>' : '') + '<span class="cap-destaque-bt">' + L('Abrir o dashboard →', 'Open dashboard →') + '</span></span></a>';
+        }).join('') + '</div><p class="meta">' + L('Quer os arquivos? Todos os dados destes painéis estão na ', 'Want the files? They are in the ') + '<a href="#/dados?aba=biblioteca">' + L('Biblioteca de dados', 'Data library') + '</a>.</p></section>';
+    }
     var pqs = (D.pesquisas && D.pesquisas.pesquisas) || [];
     var outras = D.dados.conjuntos || [];
     setTimeout(function () {
       var b = document.getElementById('f-pesq'); if (!b) return;
       b.addEventListener('input', function () {
         var q = b.value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-        document.querySelectorAll('.pesq-linha').forEach(function (el) {
+        document.querySelectorAll('.pesq-linha,.dl-cartao').forEach(function (el) {
           el.hidden = q && el.textContent.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').indexOf(q) < 0;
         });
       });
     }, 0);
-    return '<section class="secao"><p class="olho">' + t('ciencia') + '</p><h1>' + t('banco') + '</h1>' +
-      '<p class="lead">' + t('banco_lead') + '</p>' +
-      '<div class="filtros" role="search"><label>' + t('busca_pesq') + '<input type="search" id="f-pesq"></label></div>' +
+    return topo + '<p class="lead">' + t('banco_lead') + '</p>' +
+      '<div class="filtros" role="search"><label>' + L('Buscar na biblioteca de dados', 'Search the data library') + '<input type="search" id="f-pesq"></label></div>' +
+      DOWNLOADS_EXTRA.map(function (d) {
+        return '<article class="dl-cartao"><div><span class="olho">' + L('Base de dados', 'Dataset') + ' · ' + esc(d.ano) + '</span><h3>' + esc(L(d.titulo[0], d.titulo[1])) + '</h3><p>' + esc(L(d.desc[0], d.desc[1])) + '</p>' +
+          '<p class="meta">' + L('Autoria: ', 'By ') + esc(d.autor) + ' · ' + L('Fonte: MUNIC/IBGE', 'Source: MUNIC/IBGE') + '</p></div><div class="dl-arquivos">' +
+          d.arquivos.map(function (a) { return '<a class="botao contorno" href="' + esc(a[0]) + '" download>↓ ' + esc(L(a[1], a[2])) + ' <small>' + esc(a[3]) + '</small></a>'; }).join('') +
+          (d.dashboard ? '<a class="m-link" href="' + d.dashboard + '">' + L('Ver no dashboard →', 'See in dashboard →') + '</a>' : '') + '</div></article>';
+      }).join('') +
       '<div class="pesq-lista">' + pqs.map(linhaPesquisa).join('') + '</div>' +
       (outras.length ? '<div class="bloco"><h2>' + t('outras') + '</h2><div class="grade g2">' + outras.map(cartaoDados).join('') + '</div></div>' : '') +
       '</section>';
   };
+
+  /* =================== PAINEL: CAPACIDADE INSTITUCIONAL MUNICIPAL =================== */
+  var CAP_DIR = 'dados/capacidade/';
+  var CAP_ANOS = [['3', 2013], ['7', 2017], ['0', 2020], ['5', 2025]];
+  var CAP_TEMAS = [['i', 'Mudanças Climáticas', 'Climate Change', '#176F80'], ['ig', 'Gestão de Riscos', 'Risk Management', '#C27C0E'], ['im', 'Meio Ambiente', 'Environment', '#427568']];
+  var CAP_CLASSES = [[-2, -4 / 3, '#D7301F'], [-4 / 3, -2 / 3, '#FDAE61'], [-2 / 3, 0, '#FEE08B'], [0, 2 / 3, '#A6D96A'], [2 / 3, 4 / 3, '#1A9850'], [4 / 3, 2.0001, '#00552A']];
+  var CAP_TEND = { piora: ['#D7301F', 'Piorou', 'Worsened'], 'estável': ['#BDBDBD', 'Estável', 'Stable'], melhora: ['#1A9850', 'Melhorou', 'Improved'] };
+  var CAP_TEND_PER = [['t', 'd', '2013 → 2025'], ['t0', 'd0', '2013 → 2020'], ['t5', 'd5', '2020 → 2025']];
+  var CAP_LISA = [['#EEEEEE', 'Não significativo', 'Not significant', 'O padrão deste município e dos vizinhos não difere do que se esperaria por acaso.'],
+    ['#D7301F', 'Alto-alto', 'High-high', 'Índice alto, cercado de vizinhos também com índice alto: um polo de capacidade institucional.'],
+    ['#9ECAE1', 'Baixo-alto', 'Low-high', 'Índice baixo, mas cercado de vizinhos com índice alto: fica para trás na própria região.'],
+    ['#2171B5', 'Baixo-baixo', 'Low-low', 'Índice baixo, cercado de vizinhos também com índice baixo: uma região com menor capacidade institucional.'],
+    ['#FDAE61', 'Alto-baixo', 'High-low', 'Índice alto, cercado de vizinhos com índice baixo: destaca-se na própria região.']];
+  var CAP_FAIXAS = ['', 'até 5 mil', '5 a 10 mil', '10 a 20 mil', '20 a 50 mil', '50 a 100 mil', '100 a 500 mil', 'mais de 500 mil'];
+  var CAP_CAB = ['codigo_ibge', 'municipio', 'uf', 'faixa_populacional', 'is_mudancas_climaticas_2013', 'is_mudancas_climaticas_2017', 'is_mudancas_climaticas_2020', 'is_mudancas_climaticas_2025',
+    'is_gestao_riscos_2013', 'is_gestao_riscos_2017', 'is_gestao_riscos_2020', 'is_gestao_riscos_2025', 'is_meio_ambiente_2013', 'is_meio_ambiente_2017', 'is_meio_ambiente_2020', 'is_meio_ambiente_2025',
+    'variacao_2013_2025', 'tendencia_2013_2025', 'variacao_2013_2020', 'tendencia_2013_2020', 'variacao_2020_2025', 'tendencia_2020_2025',
+    'lisa_2013', 'lisa_2017', 'lisa_2020', 'lisa_2025', 'lisa_bv_2013_2020', 'lisa_bv_2017_2020', 'lisa_bv_2013_2025', 'lisa_bv_2020_2025', 'lisa_p_2013', 'lisa_p_2017', 'lisa_p_2020', 'lisa_p_2025'];
+  var cap = { tema: 'i', ano: '5', vista: 'indice', per: 't', lisa: '25', sel: null, m: null, malha: null, mapa: null, camada: null, idx: {} };
+  function capCampo(k) { return cap.m.campos.indexOf(k); }
+  function capVal(r, k) { return r[capCampo(k)]; }
+  function capFmt(v) { return v == null ? '—' : (v > 0 ? '+' : '') + v.toFixed(2).replace('.', lang === 'en' ? '.' : ','); }
+  function capClasse(v) { for (var i = 0; i < CAP_CLASSES.length; i++) if (v >= CAP_CLASSES[i][0] && v < CAP_CLASSES[i][1]) return i; return v < -2 ? 0 : 5; }
+  function capNomeTema(k) { var x = CAP_TEMAS.filter(function (t) { return t[0] === k; })[0]; return L(x[1], x[2]); }
+  function capAno(a) { return CAP_ANOS.filter(function (x) { return x[0] === a; })[0][1]; }
+  function capCor(r) {
+    if (cap.vista === 'tendencia') { var t = capVal(r, cap.per); return (CAP_TEND[t] || ['#ccc'])[0]; }
+    if (cap.vista === 'lisa') { var q = capVal(r, 'lq' + cap.lisa); return (CAP_LISA[q] || CAP_LISA[0])[0]; }
+    var v = capVal(r, cap.tema + cap.ano); return v == null ? '#ccc' : CAP_CLASSES[capClasse(v)][2];
+  }
+  function capCarregar() {
+    if (cap.m && cap.malha) return Promise.resolve();
+    return Promise.all([fetch(CAP_DIR + 'municipios.json').then(function (r) { return r.json(); }), fetch(CAP_DIR + 'malha.json').then(function (r) { return r.json(); })]).then(function (rs) {
+      cap.m = rs[0]; cap.malha = rs[1];
+      cap.m.linhas.forEach(function (r, i) { cap.idx[r[0]] = i; });
+    });
+  }
+
+  P.capacidade = function () {
+    var q = params(); if (q.m) cap.sel = q.m;
+    setTimeout(iniciarCapacidade, 0);
+    var sel = function (id, ops, atual) { return '<select id="' + id + '">' + ops.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === atual ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>'; };
+    return '<section class="faixa topo-cap"><div class="in"><a class="voltar" href="#/dados">← ' + L('Dashboards', 'Dashboards') + '</a>' +
+      '<p class="olho">' + L('Painel de dados', 'Data panel') + '</p><h1>' + L('Capacidade institucional dos municípios brasileiros', 'Institutional capacity of Brazilian municipalities') + '</h1>' +
+      '<p class="lead">' + L('Como cada município está preparado, em estrutura, instrumentos e gestão, para lidar com mudanças climáticas, riscos de desastres e meio ambiente. Índice sintético calculado a partir da Pesquisa de Informações Básicas Municipais (MUNIC) do IBGE, nas edições de 2013, 2017, 2020 e 2025.', 'How prepared each municipality is to deal with climate change, disaster risk and the environment. A synthetic index built from IBGE\'s MUNIC survey, 2013–2025.') + '</p>' +
+      '<p class="meta">' + L('Metodologia: Leonardo Rossato · UNSEEL', 'Methodology: Leonardo Rossato · UNSEEL') + '</p></div></section>' +
+      '<section class="secao cap"><div class="cap-controles" role="group" aria-label="' + esc(L('Opções do mapa', 'Map options')) + '">' +
+      '<label class="cap-busca">' + L('Procure um município', 'Find a municipality') + '<input id="cap-busca" type="search" list="cap-lista" placeholder="' + esc(L('Ex.: São José dos Campos', 'E.g. São José dos Campos')) + '" autocomplete="off"><datalist id="cap-lista"></datalist></label>' +
+      '<label>' + L('O que mostrar', 'Show') + sel('cap-vista', [['indice', L('Índice', 'Index')], ['tendencia', L('Tendência', 'Trend')], ['lisa', L('Agrupamentos (LISA)', 'Clusters (LISA)')]], cap.vista) + '</label>' +
+      '<label id="cap-l-tema">' + L('Tema', 'Theme') + sel('cap-tema', CAP_TEMAS.map(function (x) { return [x[0], L(x[1], x[2])]; }), cap.tema) + '</label>' +
+      '<label id="cap-l-ano">' + L('Edição', 'Edition') + sel('cap-ano', CAP_ANOS.map(function (x) { return [x[0], String(x[1])]; }), cap.ano) + '</label>' +
+      '<label id="cap-l-per" hidden>' + L('Período', 'Period') + sel('cap-per', CAP_TEND_PER.map(function (x) { return [x[0], x[2]]; }), cap.per) + '</label>' +
+      '<label id="cap-l-lisa" hidden>' + L('Edição', 'Edition') + sel('cap-lisa', [['13', '2013'], ['17', '2017'], ['20', '2020'], ['25', '2025']], cap.lisa) + '</label></div>' +
+      '<div class="cap-grade"><div class="cap-mapa-caixa"><div id="cap-mapa" class="cap-mapa" role="img" aria-label="' + esc(L('Mapa dos municípios do Brasil', 'Map of Brazilian municipalities')) + '"><p class="meta cap-carregando">' + L('Carregando o mapa dos 5.570 municípios…', 'Loading 5,570 municipalities…') + '</p></div>' +
+      '<div id="cap-legenda" class="cap-legenda"></div></div>' +
+      '<aside id="cap-painel" class="cap-painel" aria-live="polite"></aside></div>' +
+      capComoLer() + capDownloads() + '</section>';
+  };
+  function capLegenda() {
+    var el = document.getElementById('cap-legenda'); if (!el || !cap.m) return;
+    var conta = function (fn) { var n = 0; cap.m.linhas.forEach(function (r) { if (fn(r)) n++; }); return n.toLocaleString(lang === 'en' ? 'en' : 'pt-BR'); };
+    var h;
+    if (cap.vista === 'tendencia') {
+      h = '<p class="cap-leg-tit">' + L('Variação do índice de Mudanças Climáticas', 'Change in the Climate Change index') + ', ' + CAP_TEND_PER.filter(function (x) { return x[0] === cap.per; })[0][2] + '</p><ul>' +
+        Object.keys(CAP_TEND).map(function (k) { return '<li><i style="background:' + CAP_TEND[k][0] + '"></i>' + L(CAP_TEND[k][1], CAP_TEND[k][2]) + ' <span>' + conta(function (r) { return capVal(r, cap.per) === k; }) + '</span></li>'; }).join('') + '</ul>';
+    } else if (cap.vista === 'lisa') {
+      h = '<p class="cap-leg-tit">' + L('Agrupamentos espaciais (LISA), ', 'Spatial clusters (LISA), ') + '20' + cap.lisa + '</p><ul>' +
+        CAP_LISA.map(function (x, i) { return '<li><i style="background:' + x[0] + '"></i>' + L(x[1], x[2]) + ' <span>' + conta(function (r) { return capVal(r, 'lq' + cap.lisa) === i; }) + '</span></li>'; }).join('') + '</ul>';
+    } else {
+      h = '<p class="cap-leg-tit">' + capNomeTema(cap.tema) + ' · ' + capAno(cap.ano) + ' · ' + L('índice sintético (escala fixa de −2 a +2)', 'synthetic index (fixed scale −2 to +2)') + '</p><ul class="cap-leg-classes">' +
+        CAP_CLASSES.map(function (c, i) {
+          return '<li><i style="background:' + c[2] + '"></i>' + capFmt(c[0]) + ' ' + L('a', 'to') + ' ' + capFmt(Math.min(c[1], 2)) + ' <span>' + conta(function (r) { var v = capVal(r, cap.tema + cap.ano); return v != null && capClasse(v) === i; }) + '</span></li>';
+        }).join('') + '</ul><p class="meta">' + L('Menor capacidade ← → maior capacidade · o número ao lado é a quantidade de municípios', 'Lower ← → higher capacity · number of municipalities') + '</p>';
+    }
+    el.innerHTML = h;
+  }
+  function capComoLer() {
+    var item = function (tit, txt2) { return '<details class="cap-ler"><summary>' + tit + '</summary><p>' + txt2 + '</p></details>'; };
+    return '<div class="bloco"><h2>' + L('Como ler este painel', 'How to read this panel') + '</h2>' +
+      item(L('O que é o índice sintético', 'What the synthetic index is'), L('É um número que resume, para cada município, o que ele declarou ao IBGE na MUNIC sobre estrutura, instrumentos e ações em cada tema. Quanto maior o valor, maior a capacidade institucional; valores abaixo de zero indicam capacidade abaixo da referência do índice. Há três temas: <b>Mudanças Climáticas</b> (o índice principal), <b>Gestão de Riscos</b> e <b>Meio Ambiente</b>.', 'A number that summarises what each municipality reported to IBGE (MUNIC) about structures, instruments and actions on each theme. Higher means more institutional capacity.')) +
+      item(L('Por que a escala vai de −2 a +2', 'Why the scale runs from −2 to +2'), L('Todos os mapas usam a mesma escala fixa, dividida em seis faixas de mesmo tamanho (2/3). Assim, uma mesma cor quer dizer o mesmo valor em qualquer edição e em qualquer tema, e dá para comparar 2013 com 2025 diretamente.', 'All maps share the same fixed scale in six equal classes, so colours are comparable across editions and themes.')) +
+      item(L('O que é a tendência', 'What the trend means'), L('Mostra se o índice de Mudanças Climáticas do município subiu (melhorou), caiu (piorou) ou ficou praticamente igual (estável) entre duas edições da MUNIC. Escolha o período em "Período".', 'Whether the Climate Change index went up, down or stayed about the same between two editions.')) +
+      item(L('O que são os agrupamentos (LISA)', 'What the clusters (LISA) are'), L('O LISA (indicador local de associação espacial) mostra onde há grupos de municípios vizinhos parecidos entre si, mais do que o acaso explicaria: <b>alto-alto</b> (polos de alta capacidade), <b>baixo-baixo</b> (regiões de baixa capacidade) e os casos que destoam dos vizinhos (<b>alto-baixo</b> e <b>baixo-alto</b>). Cinza quer dizer que o padrão não é estatisticamente significativo (p &lt; 0,05). Calculado sobre o índice de Mudanças Climáticas, com os 8 vizinhos mais próximos e 999 permutações.', 'LISA shows statistically significant clusters of similar neighbours (p < 0.05), using 8 nearest neighbours and 999 permutations.')) +
+      item(L('Faixa populacional', 'Population band'), L('As médias por estado ponderam cada município pela faixa populacional do IBGE (de 1, até 5 mil habitantes, a 7, mais de 500 mil), para que municípios grandes pesem mais.', 'State averages weight municipalities by IBGE population band (1 to 7).')) +
+      item(L('Fonte, edição de 2025 e limites', 'Source and limitations'), L('Fonte: MUNIC/IBGE 2013, 2017, 2020 e 2025. A edição de 2025 aplica as regras de cálculo de 2020 aos itens correspondentes da MUNIC 2025. Boa Esperança do Norte (MT), instalado em 2025, não integra a série. A malha municipal foi simplificada para uso em escala nacional e regional; para medir áreas, use a malha original do IBGE.', 'Source: IBGE MUNIC 2013–2025. The municipal mesh is simplified for national and regional use.')) +
+      '</div>';
+  }
+  function capDownloads() {
+    return '<div class="bloco"><h2>' + L('Baixar os dados', 'Download the data') + '</h2><div class="grade g2">' +
+      '<a class="cartao cap-dl" href="' + CAP_DIR + 'capacidade_institucional_municipios.csv" download><strong>' + L('Tabela com todos os municípios (CSV)', 'All municipalities (CSV)') + '</strong><span class="meta">' + L('5.570 municípios · índices dos três temas nas quatro edições, tendências e agrupamentos · abre no Excel', '5,570 rows · opens in Excel') + ' · 1,1 MB</span></a>' +
+      '<a class="cartao cap-dl" href="' + CAP_DIR + 'Shapefile_Capacidade_Institucional.zip" download><strong>' + L('Mapa para QGIS/ArcGIS (Shapefile e GeoJSON)', 'GIS files (Shapefile and GeoJSON)') + '</strong><span class="meta">' + L('Malha municipal com os 32 indicadores · SIRGAS 2000 (EPSG:4674)', 'Municipal mesh with 32 indicators · SIRGAS 2000') + ' · 8,8 MB</span></a>' +
+      '</div><p class="meta">' + L('Ao usar estes dados, cite: Rossato, L. Capacidade Institucional Municipal — Brasil (MUNIC 2013–2025). UNSEEL, 2025.', 'Please cite: Rossato, L. Municipal Institutional Capacity — Brazil (MUNIC 2013–2025). UNSEEL, 2025.') + '</p></div>';
+  }
+  function capControlesVisiveis() {
+    document.getElementById('cap-l-tema').hidden = cap.vista !== 'indice';
+    document.getElementById('cap-l-ano').hidden = cap.vista !== 'indice';
+    document.getElementById('cap-l-per').hidden = cap.vista !== 'tendencia';
+    document.getElementById('cap-l-lisa').hidden = cap.vista !== 'lisa';
+  }
+  function iniciarCapacidade() {
+    var div = document.getElementById('cap-mapa'); if (!div) return;
+    capControlesVisiveis();
+    ['vista', 'tema', 'ano', 'per', 'lisa'].forEach(function (k) {
+      document.getElementById('cap-' + k).addEventListener('change', function (e) { cap[k] = e.target.value; capControlesVisiveis(); capRepintar(); capPainel(); });
+    });
+    capCarregar().then(function () {
+      if (!document.body.contains(div)) return;
+      document.getElementById('cap-lista').innerHTML = cap.m.linhas.map(function (r) { return '<option value="' + esc(r[1] + ' – ' + r[2]) + '">'; }).join('');
+      var busca = document.getElementById('cap-busca');
+      var achar = function () {
+        var v = busca.value.trim().toLowerCase(); if (!v) return;
+        var semAc = function (x) { return x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); };
+        var r = cap.m.linhas.filter(function (x) { return (x[1] + ' – ' + x[2]).toLowerCase() === v; })[0] ||
+          cap.m.linhas.filter(function (x) { return semAc(x[1]) === semAc(v.replace(/\s*[–-]\s*[a-z]{2}$/i, '')); })[0];
+        if (r) { capSelecionar(r[0], true); busca.blur(); }
+      };
+      busca.addEventListener('change', achar);
+      busca.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); achar(); } });
+      cap.mapa = capMapa(div);
+      capLegenda(); capPainel();
+      if (cap.sel && cap.idx[cap.sel] != null) capSelecionar(cap.sel, true);
+    }).catch(function () {
+      div.innerHTML = '<p class="aviso">' + L('Não foi possível carregar o mapa agora. Os dados podem ser baixados mais abaixo.', 'The map could not be loaded. Data can be downloaded below.') + '</p>';
+    });
+  }
+  /* mapa em canvas, sem dependências: arrastar para mover, botões/pinça/Ctrl+rolagem para aproximar */
+  function capMapa(div) {
+    var K = Math.cos(15 * Math.PI / 180), Q = cap.malha.q;
+    var paths = [], caixas = [];
+    cap.malha.geo.forEach(function (polys) {
+      var p = new Path2D(), x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      polys.forEach(function (rs) {
+        rs.forEach(function (fl) {
+          var x = fl[0], y = fl[1];
+          for (var k = 0; k < fl.length; k += 2) {
+            if (k) { x += fl[k]; y += fl[k + 1]; }
+            var X = x * Q * K, Y = -y * Q;
+            if (k) p.lineTo(X, Y); else p.moveTo(X, Y);
+            if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y;
+          }
+          p.closePath();
+        });
+      });
+      paths.push(p); caixas.push([x0, y0, x1, y1]);
+    });
+    div.innerHTML = '<canvas class="cap-canvas" tabindex="0" aria-label="' + esc(L('Mapa interativo. Arraste para mover; use os botões para aproximar.', 'Interactive map. Drag to pan; use the buttons to zoom.')) + '"></canvas>' +
+      '<div class="cap-zoom"><button type="button" data-z="1.6" aria-label="' + esc(L('Aproximar', 'Zoom in')) + '">+</button><button type="button" data-z="0.625" aria-label="' + esc(L('Afastar', 'Zoom out')) + '">−</button><button type="button" data-z="0" title="' + esc(L('Brasil inteiro', 'Whole country')) + '" aria-label="' + esc(L('Brasil inteiro', 'Whole country')) + '">⌂</button></div>' +
+      '<div class="cap-dica">' + L('Arraste para mover · Ctrl + rolagem ou os botões para aproximar', 'Drag to pan · Ctrl + scroll or buttons to zoom') + '</div><div class="cap-tip2" hidden></div>';
+    var cv = div.querySelector('canvas'), ctx = cv.getContext('2d'), tip = div.querySelector('.cap-tip2');
+    var dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1)), W = 0, H = 0;
+    var v = { s: 1, tx: 0, ty: 0 }, cache = null, arrasto = null, pend = false, hover = -1;
+    var BR = [-74 * K, -5.5, -34.5 * K, 34];
+    function tamanho() {
+      var r = div.getBoundingClientRect(); W = r.width; H = r.height;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    }
+    function enquadrar(b, pad) {
+      pad = pad == null ? 20 : pad;
+      var s = Math.min((W - 2 * pad) / (b[2] - b[0]), (H - 2 * pad) / (b[3] - b[1]));
+      v.s = s; v.tx = W / 2 - s * (b[0] + b[2]) / 2; v.ty = H / 2 - s * (b[1] + b[3]) / 2;
+    }
+    function desenhar() {
+      pend = false;
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.setTransform(dpr * v.s, 0, 0, dpr * v.s, dpr * v.tx, dpr * v.ty);
+      var vx0 = -v.tx / v.s, vy0 = -v.ty / v.s, vx1 = (W - v.tx) / v.s, vy1 = (H - v.ty) / v.s;
+      var lw = (v.s > 40 ? 0.7 : 0.35) / v.s, sel = cap.idx[cap.sel];
+      ctx.lineJoin = 'round'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = lw;
+      for (var i = 0; i < paths.length; i++) {
+        var c = caixas[i]; if (c[2] < vx0 || c[0] > vx1 || c[3] < vy0 || c[1] > vy1) continue;
+        ctx.fillStyle = capCor(cap.m.linhas[i]); ctx.fill(paths[i]); if (v.s > 6) ctx.stroke(paths[i]);
+      }
+      if (hover >= 0) { ctx.strokeStyle = '#13294B'; ctx.lineWidth = 1.5 / v.s; ctx.stroke(paths[hover]); }
+      if (sel != null) { ctx.strokeStyle = '#13294B'; ctx.lineWidth = 3 / v.s; ctx.stroke(paths[sel]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1 / v.s; ctx.stroke(paths[sel]); }
+      cache = null;
+    }
+    function pedir() { if (!pend) { pend = true; requestAnimationFrame(desenhar); } }
+    function zoomEm(f, sx, sy) {
+      var ns = Math.max(4, Math.min(3000, v.s * f)); f = ns / v.s;
+      v.tx = sx - (sx - v.tx) * f; v.ty = sy - (sy - v.ty) * f; v.s = ns; pedir();
+    }
+    function achar(sx, sy) {
+      var wx = (sx - v.tx) / v.s, wy = (sy - v.ty) / v.s;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      for (var i = 0; i < paths.length; i++) {
+        var c = caixas[i]; if (wx < c[0] || wx > c[2] || wy < c[1] || wy > c[3]) continue;
+        if (ctx.isPointInPath(paths[i], wx, wy)) return i;
+      }
+      return -1;
+    }
+    function pos(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+    var toques = {};
+    cv.addEventListener('pointerdown', function (e) {
+      cv.setPointerCapture(e.pointerId); toques[e.pointerId] = pos(e);
+      var ids = Object.keys(toques);
+      if (ids.length === 1) arrasto = { p: pos(e), t: [v.tx, v.ty], moveu: false };
+      else if (ids.length === 2) { var a = toques[ids[0]], b = toques[ids[1]]; arrasto = { pinca: Math.hypot(a[0] - b[0], a[1] - b[1]), s: v.s, c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], tx: v.tx, ty: v.ty, moveu: true }; }
+    });
+    cv.addEventListener('pointermove', function (e) {
+      var p = pos(e);
+      if (toques[e.pointerId]) toques[e.pointerId] = p;
+      if (arrasto && arrasto.pinca) {
+        var ids = Object.keys(toques); if (ids.length < 2) return;
+        var a = toques[ids[0]], b = toques[ids[1]], f = Math.hypot(a[0] - b[0], a[1] - b[1]) / arrasto.pinca;
+        var ns = Math.max(4, Math.min(3000, arrasto.s * f)), k = ns / arrasto.s;
+        v.s = ns; v.tx = arrasto.c[0] - (arrasto.c[0] - arrasto.tx) * k; v.ty = arrasto.c[1] - (arrasto.c[1] - arrasto.ty) * k; pedir(); return;
+      }
+      if (arrasto) {
+        var dx = p[0] - arrasto.p[0], dy = p[1] - arrasto.p[1];
+        if (Math.abs(dx) + Math.abs(dy) > 3) arrasto.moveu = true;
+        if (arrasto.moveu) { v.tx = arrasto.t[0] + dx; v.ty = arrasto.t[1] + dy; tip.hidden = true; pedir(); }
+        return;
+      }
+      if (e.pointerType !== 'mouse') return;
+      var i = achar(p[0], p[1]);
+      if (i !== hover) { hover = i; pedir(); }
+      if (i >= 0) {
+        var r = cap.m.linhas[i];
+        tip.innerHTML = '<b>' + esc(r[1]) + ' – ' + esc(r[2]) + '</b><br>' + capResumoTooltip(r);
+        tip.hidden = false; tip.style.left = Math.min(p[0] + 14, W - 230) + 'px'; tip.style.top = Math.max(p[1] - 10, 0) + 'px';
+        cv.style.cursor = 'pointer';
+      } else { tip.hidden = true; cv.style.cursor = 'grab'; }
+    });
+    function fim(e) {
+      var era = arrasto; delete toques[e.pointerId];
+      if (Object.keys(toques).length) { var id = Object.keys(toques)[0]; arrasto = { p: toques[id], t: [v.tx, v.ty], moveu: true }; return; }
+      arrasto = null;
+      if (era && !era.moveu && e.type === 'pointerup') { var p = pos(e), i = achar(p[0], p[1]); if (i >= 0) capSelecionar(cap.m.linhas[i][0], false); }
+    }
+    cv.addEventListener('pointerup', fim); cv.addEventListener('pointercancel', fim);
+    cv.addEventListener('pointerleave', function () { if (hover >= 0) { hover = -1; pedir(); } tip.hidden = true; });
+    cv.addEventListener('wheel', function (e) {
+      if (!(e.ctrlKey || e.metaKey)) { div.classList.add('mostrar-dica'); clearTimeout(div._d); div._d = setTimeout(function () { div.classList.remove('mostrar-dica'); }, 1400); return; }
+      e.preventDefault(); var p = pos(e); zoomEm(Math.exp(-e.deltaY * 0.0025), p[0], p[1]);
+    }, { passive: false });
+    cv.addEventListener('dblclick', function (e) { var p = pos(e); zoomEm(2, p[0], p[1]); });
+    cv.addEventListener('keydown', function (e) {
+      var m = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[e.key];
+      if (m) { e.preventDefault(); v.tx += m[0]; v.ty += m[1]; pedir(); }
+      else if (e.key === '+' || e.key === '=') zoomEm(1.6, W / 2, H / 2);
+      else if (e.key === '-') zoomEm(0.625, W / 2, H / 2);
+    });
+    div.querySelectorAll('[data-z]').forEach(function (b) {
+      b.addEventListener('click', function () { var z = +b.getAttribute('data-z'); if (z) zoomEm(z, W / 2, H / 2); else { enquadrar(BR); pedir(); } });
+    });
+    tamanho(); enquadrar(BR); desenhar();
+    if (window.ResizeObserver) { var ro = new ResizeObserver(function () { var cx = (W / 2 - v.tx) / v.s, cy = (H / 2 - v.ty) / v.s; tamanho(); v.tx = W / 2 - cx * v.s; v.ty = H / 2 - cy * v.s; desenhar(); }); ro.observe(div); limpezas.push(function () { ro.disconnect(); }); }
+    return {
+      redesenhar: pedir,
+      irPara: function (i) { var c = caixas[i], w = c[2] - c[0], h = c[3] - c[1], m = Math.max(w, h, 0.25) * 1.6; enquadrar([c[0] - m, c[1] - m, c[2] + m, c[3] + m], 10); pedir(); }
+    };
+  }
+  function capRepintar() { if (cap.mapa) cap.mapa.redesenhar(); capLegenda(); }
+  function capSelecionar(cod, zoom) {
+    cap.sel = cod;
+    var h = '#/capacidade?m=' + cod;
+    if (location.hash !== h) history.replaceState(null, '', h);
+    capRepintar(); capPainel();
+    if (zoom && cap.mapa && cap.idx[cod] != null) cap.mapa.irPara(cap.idx[cod]);
+    if (zoom && window.innerWidth < 900) { var p = document.getElementById('cap-painel'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  }
+  function capResumoTooltip(r) {
+    if (cap.vista === 'tendencia') { var tt = capVal(r, cap.per); return L((CAP_TEND[tt] || [])[1], (CAP_TEND[tt] || [])[2]) + ' (' + capFmt(capVal(r, CAP_TEND_PER.filter(function (x) { return x[0] === cap.per; })[0][1])) + ')'; }
+    if (cap.vista === 'lisa') { var q = capVal(r, 'lq' + cap.lisa); return L(CAP_LISA[q][1], CAP_LISA[q][2]); }
+    return capNomeTema(cap.tema) + ' ' + capAno(cap.ano) + ': <b>' + capFmt(capVal(r, cap.tema + cap.ano)) + '</b>';
+  }
+  function capPosicao(r, campo, filtroUF) {
+    var v = capVal(r, campo), j = capCampo(campo), n = 0, tot = 0;
+    cap.m.linhas.forEach(function (x) { if (filtroUF && x[2] !== r[2]) return; tot++; if (x[j] > v) n++; });
+    return [n + 1, tot];
+  }
+  function capMedia(campo, uf) {
+    var j = capCampo(campo), fj = capCampo('f'), s = 0, w = 0;
+    cap.m.linhas.forEach(function (x) { if (uf && x[2] !== uf) return; var p = uf ? x[fj] : 1; s += x[j] * p; w += p; });
+    return w ? s / w : null;
+  }
+  function capGrafico(r) {
+    var W = 320, H = 190, pl = 34, pr = 20, pt = 12, pb = 26;
+    var X = function (i) { return pl + i * (W - pl - pr) / 3; }, Y = function (v) { return pt + (2 - v) * (H - pt - pb) / 4; };
+    var g = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="cap-graf" role="img" aria-label="' + esc(L('Evolução do índice nos três temas', 'Index over time, three themes')) + '">';
+    [-2, -1, 0, 1, 2].forEach(function (v) { g += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" class="' + (v === 0 ? 'zero' : 'grade') + '"/><text x="' + (pl - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + (v > 0 ? '+' : '') + v + '</text>'; });
+    CAP_ANOS.forEach(function (a, i) { g += '<text x="' + X(i) + '" y="' + (H - 6) + '" text-anchor="middle">' + a[1] + '</text>'; });
+    var media = CAP_ANOS.map(function (a) { return capMedia(cap.tema + a[0]); });
+    g += '<polyline class="media" points="' + media.map(function (v, i) { return X(i) + ',' + Y(v); }).join(' ') + '"/>';
+    CAP_TEMAS.forEach(function (t2) {
+      var vs = CAP_ANOS.map(function (a) { return capVal(r, t2[0] + a[0]); });
+      var forte = t2[0] === cap.tema;
+      g += '<polyline points="' + vs.map(function (v, i) { return X(i) + ',' + Y(v); }).join(' ') + '" style="stroke:' + t2[3] + '" class="linha' + (forte ? ' forte' : '') + '"/>' +
+        vs.map(function (v, i) { return '<circle cx="' + X(i) + '" cy="' + Y(v) + '" r="' + (forte ? 4 : 3) + '" style="fill:' + t2[3] + '"><title>' + esc(L(t2[1], t2[2])) + ' ' + CAP_ANOS[i][1] + ': ' + capFmt(v) + '</title></circle>'; }).join('');
+    });
+    return g + '</svg><ul class="cap-graf-leg">' + CAP_TEMAS.map(function (t2) { return '<li><i style="background:' + t2[3] + '"></i>' + esc(L(t2[1], t2[2])) + '</li>'; }).join('') +
+      '<li><i class="tracejado"></i>' + L('Média do Brasil', 'Brazil average') + ' (' + esc(capNomeTema(cap.tema)) + ')</li></ul>';
+  }
+  function capPainel() {
+    var el = document.getElementById('cap-painel'); if (!el || !cap.m) return;
+    var i = cap.idx[cap.sel];
+    if (i == null) {
+      el.innerHTML = '<div class="cap-vazio"><h2>' + L('Escolha um município', 'Pick a municipality') + '</h2><p>' + L('Clique no mapa ou procure pelo nome no campo acima para ver os índices, a evolução desde 2013, a tendência e o agrupamento do município, e baixar os dados dele.', 'Click the map or search by name to see the indices, trend and cluster, and download the data.') + '</p>' +
+        '<dl class="cap-br"><dt>' + L('Média do Brasil', 'Brazil average') + ', ' + capNomeTema(cap.tema) + ' ' + capAno(cap.ano) + '</dt><dd>' + capFmt(capMedia(cap.tema + cap.ano)) + '</dd></dl></div>';
+      return;
+    }
+    var r = cap.m.linhas[i], campo = cap.tema + cap.ano, v = capVal(r, campo);
+    var pb = capPosicao(r, campo), pu = capPosicao(r, campo, true);
+    var q = capVal(r, 'lq25'), num = function (n) { return n.toLocaleString(lang === 'en' ? 'en' : 'pt-BR'); };
+    el.innerHTML = '<div class="cap-mun"><p class="olho">' + esc(r[2]) + ' · ' + L('população', 'population') + ' ' + esc(CAP_FAIXAS[r[3]] || '') + '</p><h2>' + esc(r[1]) + '</h2>' +
+      '<div class="cap-valor"><span class="cap-num" style="--cor:' + CAP_CLASSES[capClasse(v)][2] + '">' + capFmt(v) + '</span><span>' + esc(capNomeTema(cap.tema)) + ' · ' + capAno(cap.ano) + '<br><small>' +
+      L('posição ', 'rank ') + num(pb[0]) + L(' de ', ' of ') + num(pb[1]) + L(' no Brasil · ', ' in Brazil · ') + num(pu[0]) + L(' de ', ' of ') + num(pu[1]) + ' ' + L('em', 'in') + ' ' + esc(r[2]) + '</small></span></div>' +
+      '<table class="cap-tab"><thead><tr><th></th>' + CAP_ANOS.map(function (a) { return '<th>' + a[1] + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      CAP_TEMAS.map(function (t2) { return '<tr><th>' + esc(L(t2[1], t2[2])) + '</th>' + CAP_ANOS.map(function (a) { var x = capVal(r, t2[0] + a[0]); return '<td><span class="cap-pt" style="background:' + CAP_CLASSES[capClasse(x)][2] + '"></span>' + capFmt(x) + '</td>'; }).join('') + '</tr>'; }).join('') +
+      '</tbody></table>' + capGrafico(r) +
+      '<h3>' + L('Tendência (Mudanças Climáticas)', 'Trend (Climate Change)') + '</h3><ul class="cap-tend">' + CAP_TEND_PER.map(function (p) {
+        var tt = capVal(r, p[0]), c = CAP_TEND[tt] || ['#ccc', tt, tt];
+        return '<li><span>' + p[2] + '</span><b style="color:' + (tt === 'estável' ? '#666' : c[0]) + '">' + (tt === 'melhora' ? '▲ ' : tt === 'piora' ? '▼ ' : '● ') + esc(L(c[1], c[2])) + '</b> <small>' + capFmt(capVal(r, p[1])) + '</small></li>';
+      }).join('') + '</ul>' +
+      '<h3>' + L('Agrupamento em 2025', 'Cluster in 2025') + '</h3><p class="cap-lisa"><i style="background:' + CAP_LISA[q][0] + '"></i><b>' + esc(L(CAP_LISA[q][1], CAP_LISA[q][2])) + '.</b> ' + esc(CAP_LISA[q][3]) + '</p>' +
+      '<div class="cap-acoes"><button type="button" class="botao" id="cap-csv">' + L('Baixar dados do município (CSV)', 'Download (CSV)') + '</button>' +
+      '<button type="button" class="botao contorno" id="cap-fechar">' + L('Limpar seleção', 'Clear') + '</button></div>' +
+      botoesPartilha(L('Capacidade institucional de ', 'Institutional capacity of ') + r[1] + ' – ' + r[2], location.href.split('#')[0] + '#/capacidade?m=' + r[0]) + '</div>';
+    document.getElementById('cap-csv').addEventListener('click', function () {
+      var cab = CAP_CAB;
+      var linha = r.map(function (x) { return x == null ? '' : /[",;\n]/.test(String(x)) ? '"' + String(x).replace(/"/g, '""') + '"' : String(x); });
+      var blob = new Blob(['﻿' + cab.join(',') + '\n' + linha.join(',') + '\n'], { type: 'text/csv;charset=utf-8' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = 'capacidade_' + r[0] + '_' + r[1].normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\W+/g, '_') + '.csv';
+      document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    });
+    document.getElementById('cap-fechar').addEventListener('click', function () { cap.sel = null; history.replaceState(null, '', '#/capacidade'); capRepintar(); capPainel(); });
+  }
 
   P.pesquisa = function (id) {
     var pq = pesquisa(id), pr = projeto(id);
@@ -3044,7 +3403,7 @@
     if (/access_token=|type=recovery|error_description=/.test(location.hash)) { nome = 'membros'; partes = ['membros']; }  // volta do e-mail de senha
     var fn = P[nome] || P.inicio;
     main.innerHTML = fn(partes[1] ? decodeURIComponent(partes[1]) : undefined);
-    var base = { pessoa: 'equipe', projeto: 'projetos', pesquisa: 'dados' }[nome] || (P[nome] ? nome : 'inicio');
+    var base = { pessoa: 'equipe', projeto: 'projetos', pesquisa: 'dados', capacidade: 'dados' }[nome] || (P[nome] ? nome : 'inicio');
     document.querySelectorAll('nav#nav>a').forEach(function (a) {
       var alvo = a.getAttribute('href').replace(/^#\/?/, '') || 'inicio';
       a.classList.toggle('ativo', alvo === base);
