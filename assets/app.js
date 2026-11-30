@@ -821,12 +821,12 @@
     { id: 'capacidade', rota: '#/capacidade', img: 'assets/capacidade-mapa.jpg',
       titulo: ['Capacidade institucional dos municípios brasileiros', 'Institutional capacity of Brazilian municipalities'],
       desc: ['Mapa dos 5.570 municípios com o índice de Mudanças Climáticas, Gestão de Riscos e Meio Ambiente. Procure seu município, compare edições e veja tendências e agrupamentos.', 'Map of all 5,570 municipalities: climate change, risk management and environment indices, trends and clusters.'],
-      tags: ['MUNIC/IBGE', '2013–2025', ['5.570 municípios', '5,570 municipalities']], autor: 'Leonardo Rossato' }
+      tags: ['MUNIC/IBGE', '2013–2025', ['5.570 municípios', '5,570 municipalities']], autor: 'Leonardo Rossatto Queiroz' }
   ];
   var DOWNLOADS_EXTRA = [
     { titulo: ['Capacidade institucional dos municípios brasileiros (MUNIC 2013–2025)', 'Municipal institutional capacity (MUNIC 2013–2025)'],
       desc: ['Índice sintético de capacidade institucional em Mudanças Climáticas, Gestão de Riscos e Meio Ambiente para os 5.570 municípios, nas edições 2013, 2017, 2020 e 2025 da MUNIC/IBGE, com tendências e agrupamentos espaciais (LISA).', 'Synthetic institutional capacity index for all 5,570 municipalities, MUNIC/IBGE 2013–2025, with trends and LISA clusters.'],
-      autor: 'Leonardo Rossato', ano: '2025', dashboard: '#/capacidade',
+      autor: 'Leonardo Rossatto Queiroz', ano: '2025', dashboard: '#/capacidade', ref: ['Queiroz, Marchezini e Rodriguez (2023), Cadernos Metrópole', 'https://doi.org/10.1590/2236-9996.2023-5803.e'],
       arquivos: [['dados/capacidade/capacidade_institucional_municipios.csv', 'Tabela (CSV, abre no Excel)', 'Table (CSV)', '1,1 MB'], ['dados/capacidade/Shapefile_Capacidade_Institucional.zip', 'Shapefile + GeoJSON (QGIS/ArcGIS)', 'Shapefile + GeoJSON (GIS)', '8,8 MB']] }
   ];
   P.dados = function () {
@@ -858,7 +858,7 @@
       '<div class="filtros" role="search"><label>' + L('Buscar na biblioteca de dados', 'Search the data library') + '<input type="search" id="f-pesq"></label></div>' +
       DOWNLOADS_EXTRA.map(function (d) {
         return '<article class="dl-cartao"><div><span class="olho">' + L('Base de dados', 'Dataset') + ' · ' + esc(d.ano) + '</span><h3>' + esc(L(d.titulo[0], d.titulo[1])) + '</h3><p>' + esc(L(d.desc[0], d.desc[1])) + '</p>' +
-          '<p class="meta">' + L('Autoria: ', 'By ') + esc(d.autor) + ' · ' + L('Fonte: MUNIC/IBGE', 'Source: MUNIC/IBGE') + '</p></div><div class="dl-arquivos">' +
+          '<p class="meta">' + L('Autoria: ', 'By ') + esc(d.autor) + ' · ' + L('Fonte: MUNIC/IBGE', 'Source: MUNIC/IBGE') + (d.ref ? ' · ' + L('Metodologia: ', 'Methodology: ') + '<a href="' + esc(d.ref[1]) + '" target="_blank" rel="noopener">' + esc(d.ref[0]) + '</a>' : '') + '</p></div><div class="dl-arquivos">' +
           d.arquivos.map(function (a) { return '<a class="botao contorno" href="' + esc(a[0]) + '" download>↓ ' + esc(L(a[1], a[2])) + ' <small>' + esc(a[3]) + '</small></a>'; }).join('') +
           (d.dashboard ? '<a class="m-link" href="' + d.dashboard + '">' + L('Ver no dashboard →', 'See in dashboard →') + '</a>' : '') + '</div></article>';
       }).join('') +
@@ -911,7 +911,8 @@
     return '<section class="faixa topo-cap"><div class="in"><a class="voltar" href="#/dados">← ' + L('Dashboards', 'Dashboards') + '</a>' +
       '<p class="olho">' + L('Painel de dados', 'Data panel') + '</p><h1>' + L('Capacidade institucional dos municípios brasileiros', 'Institutional capacity of Brazilian municipalities') + '</h1>' +
       '<p class="lead">' + L('Como cada município está preparado, em estrutura, instrumentos e gestão, para lidar com mudanças climáticas, riscos de desastres e meio ambiente. Índice sintético calculado a partir da Pesquisa de Informações Básicas Municipais (MUNIC) do IBGE, nas edições de 2013, 2017, 2020 e 2025.', 'How prepared each municipality is to deal with climate change, disaster risk and the environment. A synthetic index built from IBGE\'s MUNIC survey, 2013–2025.') + '</p>' +
-      '<p class="meta">' + L('Metodologia: Leonardo Rossato · UNSEEL', 'Methodology: Leonardo Rossato · UNSEEL') + '</p></div></section>' +
+      '<p class="meta cap-autoria">' + L('Elaboração: Leonardo Rossatto Queiroz (UNSEEL). Metodologia de ', 'By Leonardo Rossatto Queiroz (UNSEEL). Methodology from ') +
+      '<a href="#cap-fonte">Queiroz, Marchezini e Rodriguez (2023)</a>.</p></div></section>' +
       '<section class="secao cap"><div class="cap-controles" role="group" aria-label="' + esc(L('Opções do mapa', 'Map options')) + '">' +
       '<label class="cap-busca">' + L('Procure um município', 'Find a municipality') + '<input id="cap-busca" type="search" list="cap-lista" placeholder="' + esc(L('Ex.: São José dos Campos', 'E.g. São José dos Campos')) + '" autocomplete="off"><datalist id="cap-lista"></datalist></label>' +
       '<label>' + L('O que mostrar', 'Show') + sel('cap-vista', [['indice', L('Índice', 'Index')], ['tendencia', L('Tendência', 'Trend')], ['lisa', L('Agrupamentos (LISA)', 'Clusters (LISA)')]], cap.vista) + '</label>' +
@@ -957,7 +958,16 @@
     return '<div class="bloco"><h2>' + L('Baixar os dados', 'Download the data') + '</h2><div class="grade g2">' +
       '<a class="cartao cap-dl" href="' + CAP_DIR + 'capacidade_institucional_municipios.csv" download><strong>' + L('Tabela com todos os municípios (CSV)', 'All municipalities (CSV)') + '</strong><span class="meta">' + L('5.570 municípios · índices dos três temas nas quatro edições, tendências e agrupamentos · abre no Excel', '5,570 rows · opens in Excel') + ' · 1,1 MB</span></a>' +
       '<a class="cartao cap-dl" href="' + CAP_DIR + 'Shapefile_Capacidade_Institucional.zip" download><strong>' + L('Mapa para QGIS/ArcGIS (Shapefile e GeoJSON)', 'GIS files (Shapefile and GeoJSON)') + '</strong><span class="meta">' + L('Malha municipal com os 32 indicadores · SIRGAS 2000 (EPSG:4674)', 'Municipal mesh with 32 indicators · SIRGAS 2000') + ' · 8,8 MB</span></a>' +
-      '</div><p class="meta">' + L('Ao usar estes dados, cite: Rossato, L. Capacidade Institucional Municipal — Brasil (MUNIC 2013–2025). UNSEEL, 2025.', 'Please cite: Rossato, L. Municipal Institutional Capacity — Brazil (MUNIC 2013–2025). UNSEEL, 2025.') + '</p></div>';
+      '</div></div>' + capFonte();
+  }
+  function capFonte() {
+    return '<div class="bloco cap-fonte" id="cap-fonte"><h2>' + L('Fonte e como citar', 'Source and citation') + '</h2>' +
+      '<p>' + L('O índice segue a metodologia proposta no artigo abaixo, que analisou a Região Metropolitana de São Paulo com a MUNIC 2013, 2017 e 2020. Neste painel, ela foi aplicada a todos os municípios do Brasil e estendida à MUNIC 2025.', 'The index follows the methodology proposed in the article below (São Paulo Metropolitan Region, MUNIC 2013–2020), here applied to all Brazilian municipalities and extended to MUNIC 2025.') + '</p>' +
+      '<p class="cap-ref">QUEIROZ, Leonardo Rossatto; MARCHEZINI, Victor; RODRIGUEZ, Daniel Andres. ' + L('Evolução da capacidade institucional da RMSP em relação às mudanças climáticas', 'Evolution of the institutional capacity of the São Paulo Metropolitan Region in relation to climate change') +
+      '. <i>Cadernos Metrópole</i>, São Paulo, v. 25, n. 58, p. 829–852, set./dez. 2023. DOI: <a href="https://doi.org/10.1590/2236-9996.2023-5803.e" target="_blank" rel="noopener">10.1590/2236-9996.2023-5803.e</a></p>' +
+      '<p>' + L('Dados de origem: Pesquisa de Informações Básicas Municipais (MUNIC), IBGE, edições 2013, 2017, 2020 e 2025.', 'Source data: IBGE Municipal Basic Information Survey (MUNIC), 2013, 2017, 2020 and 2025.') + '</p>' +
+      '<p class="meta">' + L('Ao usar o painel ou os dados, cite o artigo acima e indique: “Dados elaborados por Leonardo Rossatto Queiroz, UNSEEL, a partir da MUNIC/IBGE 2013–2025.”', 'When using the panel or data, cite the article above and credit: “Data prepared by Leonardo Rossatto Queiroz, UNSEEL, from IBGE MUNIC 2013–2025.”') + '</p>' +
+      botoesPartilha(L('Artigo: Evolução da capacidade institucional da RMSP em relação às mudanças climáticas', 'Article: institutional capacity and climate change'), 'https://doi.org/10.1590/2236-9996.2023-5803.e') + '</div>';
   }
   function capControlesVisiveis() {
     document.getElementById('cap-l-tema').hidden = cap.vista !== 'indice';

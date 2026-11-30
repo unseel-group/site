@@ -168,7 +168,7 @@ A chave fica guardada só no Supabase (nunca aparece no site) e é renovada sozi
 
 ## 15. Painel: Capacidade institucional dos municípios
 
-Página `#/capacidade` (aba **Dashboards** da página **Dados**; os arquivos ficam na aba **Biblioteca de dados**). Mapa interativo dos 5.570 municípios com o índice sintético de capacidade institucional (Mudanças Climáticas, Gestão de Riscos e Meio Ambiente; MUNIC/IBGE 2013, 2017, 2020 e 2025), tendências e agrupamentos LISA. Metodologia de Leonardo Rossato.
+Página `#/capacidade` (aba **Dashboards** da página **Dados**; os arquivos ficam na aba **Biblioteca de dados**). Mapa interativo dos 5.570 municípios com o índice sintético de capacidade institucional (Mudanças Climáticas, Gestão de Riscos e Meio Ambiente; MUNIC/IBGE 2013, 2017, 2020 e 2025), tendências e agrupamentos LISA. Elaboração de Leonardo Rossatto Queiroz, com a metodologia de Queiroz, Marchezini e Rodriguez (2023), Cadernos Metrópole, DOI 10.1590/2236-9996.2023-5803.e.
 
 Arquivos em `dados/capacidade/`:
 

@@ -920,3 +920,7 @@ details.atv-grupo summary::before{content:"▸ ";color:var(--suave)}details.atv-
 .dl-arquivos .botao{justify-content:space-between;font-size:.9rem}
 .dl-arquivos small{font-weight:400;color:var(--suave);margin-left:8px}
 @media (max-width:760px){.dl-cartao{grid-template-columns:1fr}.dl-arquivos{min-width:0}}
+.cap-autoria a{color:#fff;text-decoration:underline}
+.cap-fonte{border:1px solid var(--linha);border-radius:var(--raio);padding:18px 20px;background:var(--nevoa)}
+.cap-fonte h2{margin-top:0}
+.cap-ref{border-left:3px solid var(--petroleo);padding-left:14px;line-height:1.6}
