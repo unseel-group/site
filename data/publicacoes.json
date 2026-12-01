@@ -1,6 +1,6 @@
 {
   "_como_editar": "Gerado automaticamente. Para esconder um item, use \"oculto\": true. Para ligar a um projeto à mão, use \"projetos_extra\": [\"id-do-projeto\"]. Esses dois campos são preservados nas próximas atualizações.",
-  "atualizado_em": "2026-11-30",
+  "atualizado_em": "2026-12-01",
   "itens": [
     {
       "id": "doi:10.1016/j.ssci.2026.107569",
@@ -726,7 +726,7 @@
       "tipo": "preprint",
       "veiculo": "SSRN Electronic Journal",
       "url": "https://doi.org/10.2139/ssrn.5940936",
-      "autores_texto": "Monique  Ribeiro Polera Sampaio, Víctor Marchezini, Adriano Mota Ferreira, Daniel  Messias dos Santos",
+      "autores_texto": "Monique Ribeiro Polera Sampaio, Víctor Marchezini, Adriano Mota Ferreira, Daniel Messias dos Santos",
       "autores": [
         "victor-marchezini"
       ],
@@ -2312,13 +2312,13 @@
       "origem": "openalex"
     },
     {
-      "id": "doi:10.54399/rbgdr.v13i2.2994",
+      "id": "W2657387392",
       "titulo": "DESENVOLVIMENTO, DESASTRES E RECONSTRUÇÃO: O CASO DE SÃO LUIZ DO PARAITINGA/SP, BRASIL",
       "ano": 2017,
       "data": "2017-06-23",
       "tipo": "artigo",
       "veiculo": "LA Referencia (Red Federada de Repositorios Institucionales de Publicaciones Científicas)",
-      "url": "https://doi.org/10.54399/rbgdr.v13i2.2994",
+      "url": "https://www.rbgdr.net/revista/index.php/rbgdr/article/view/2994",
       "autores_texto": "Víctor Marchezini, Juliana Sartori, Juliano Costa Gonçalves",
       "autores": [
         "victor-marchezini"
