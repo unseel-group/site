@@ -41,7 +41,7 @@ if not fila:
     sys.exit(0)
 
 pessoas = {p["id"]: p for p in api("GET", "perfis?select=id,nome,email,avisos_email&id=" + em({n["para"] for n in fila} | {n["de"] for n in fila if n["de"]}))}
-ativs = {a["id"]: a for a in api("GET", "atividades?select=id,titulo,inicio,fim,hora_inicio,hora_fim,local,link_meet&id=" + em({n["atividade_id"] for n in fila if n["atividade_id"]}))}
+ativs = {a["id"]: a for a in api("GET", "atividades?select=id,titulo,descricao,inicio,fim,hora_inicio,hora_fim,local,link_meet&id=" + em({n["atividade_id"] for n in fila if n["atividade_id"]}))}
 coms_ids = {n["comentario_id"] for n in fila if n["comentario_id"]}
 coms = {c["id"]: c for c in api("GET", "atividade_comentarios?select=id,texto&id=" + em(coms_ids))} if coms_ids else {}
 
@@ -70,7 +70,9 @@ def item(n):
         extra = coms[n["comentario_id"]]["texto"]
     det = quando(a) if a else ""
     if a.get("local"): det += " · " + a["local"]
-    return frase, tit, det, extra, link, a.get("link_meet") or ""
+    sobre = " ".join((a.get("descricao") or "").split())
+    if len(sobre) > 220: sobre = sobre[:217].rsplit(" ", 1)[0] + "…"
+    return frase, tit, det, extra, link, a.get("link_meet") or "", sobre
 
 por_pessoa = {}
 for n in fila:
@@ -91,11 +93,12 @@ with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ctx) as smtp:
             assunto = f"[UNSEEL] Você tem {len(itens)} avisos nas atividades"
         txt = [f"Olá, {p.get('nome', '').split(' ')[0] or 'tudo bem'}!", ""]
         html = [f"<p>Olá, {escape(p.get('nome', '').split(' ')[0])}!</p>"]
-        for frase, tit, det, extra, link, meet in itens:
-            txt += [f"• {frase} “{tit}”", f"  {det}" if det else None, f"  “{extra}”" if extra else None, f"  Abrir: {link}", f"  Meet: {meet}" if meet else None, ""]
+        for frase, tit, det, extra, link, meet, sobre in itens:
+            txt += [f"• {frase} “{tit}”", f"  {det}" if det else None, f"  Sobre: {sobre}" if sobre else None, f"  “{extra}”" if extra else None, f"  Abrir: {link}", f"  Meet: {meet}" if meet else None, ""]
             html.append('<div style="border-left:4px solid #176F80;padding:8px 14px;margin:14px 0;background:#F4F8F9">'
                         f'<p style="margin:0 0 4px">{escape(frase)} <b>“{escape(tit)}”</b></p>'
                         + (f'<p style="margin:0 0 4px;color:#4A5A6A">{escape(det)}</p>' if det else "")
+                        + (f'<p style="margin:0 0 4px"><b>Sobre:</b> {escape(sobre)}</p>' if sobre else "")
                         + (f'<p style="margin:0 0 6px;font-style:italic">“{escape(extra)}”</p>' if extra else "")
                         + f'<p style="margin:6px 0 0"><a href="{escape(link)}" style="color:#13294B;font-weight:bold">Abrir no site</a>'
                         + (f' · <a href="{escape(meet)}">Entrar no Meet</a>' if meet else "") + "</p></div>")
