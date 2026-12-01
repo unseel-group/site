@@ -177,3 +177,24 @@ Arquivos em `dados/capacidade/`:
 - `Shapefile_Capacidade_Institucional.zip` — o arquivo original do kit, para QGIS/ArcGIS.
 
 O mapa é desenhado pelo próprio site (sem serviço externo). Para atualizar com uma nova edição, gere de novo os dois JSON a partir do GeoJSON novo (peça ajuda a quem fez o site).
+
+## 16. Atividades privadas, e-mail público e avisos por e-mail — etapa 6
+
+**Rode antes de subir o site:** Supabase → SQL Editor → New query → cole `supabase/etapa6.sql` → Run.
+
+- **Atividades privadas:** cada membro vê só as atividades em que é responsável, que criou ou em que foi marcado (como participante ou com @ num comentário). A coordenação vê todas.
+- **E-mail de contato público:** novo campo no cadastro e no perfil. Aparece na página da pessoa na Equipe. O e-mail de login nunca aparece.
+- **Avisos por e-mail:** quem é marcado numa atividade, colocado como responsável ou mencionado com @ num comentário recebe um e-mail. Um dia antes de cada atividade, responsável e participantes recebem um lembrete. Cada pessoa pode desligar em Meu perfil.
+
+**Ligar os avisos por e-mail (uma vez só, sem custo):**
+
+1. **Senha de app do Gmail** (na conta unseel.group@gmail.com): ative a Verificação em duas etapas em myaccount.google.com → Segurança. Depois abra myaccount.google.com/apppasswords, crie uma senha de app chamada "Site UNSEEL" e copie as 16 letras.
+2. **Chave secreta do Supabase:** Project Settings → API Keys → Secret keys → copie a chave (começa com `sb_secret_`).
+3. **Segredos no GitHub:** no repositório, Settings → Secrets and variables → Actions → New repository secret. Crie três:
+   - `SUPABASE_SECRET_KEY` = a chave secreta do Supabase
+   - `GMAIL_USER` = unseel.group@gmail.com
+   - `GMAIL_APP_PASSWORD` = as 16 letras da senha de app
+4. **Robô dos avisos:** no repositório, Add file → Create new file → nome `.github/workflows/avisos.yml` → cole o conteúdo do arquivo `avisos.yml` desta pasta → Commit changes.
+5. **Teste:** aba Actions → "Avisos por e-mail" → Run workflow. Depois disso ele roda sozinho a cada 15 minutos.
+
+Nunca cole essas chaves em conversas, e-mails ou no código: só nos segredos do GitHub.

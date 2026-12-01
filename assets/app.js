@@ -308,6 +308,7 @@
     if (url(m.researchgate)) l.push(link(m.researchgate, 'ResearchGate'));
     if (url(m.scholar)) l.push(link(m.scholar, 'Google Acadêmico'));
     if (url(m.linkedin)) l.push(link(m.linkedin, 'LinkedIn'));
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m.email_publico || '')) l.push('<a href="mailto:' + esc(m.email_publico) + '">' + esc(m.email_publico) + '</a>');
     return l.length ? '<div class="links-pessoa">' + l.join('') + '</div>' : '';
   }
   function avatar(m, grande) {
@@ -548,7 +549,7 @@
     setTimeout(function () { ligarCarrossel(); ligarNumeros(); }, 0);
 
     return '<section class="heroi">' +
-      '<img class="falcao" src="assets/logo/UNSEEL_simbolo_negativo.svg" alt="">' +
+      '<img class="falcao" src="assets/logo/carcara/simbolo_colorida_transparente.svg" alt="">' +
       '<div class="heroi-in"><div class="heroi-txt">' +
       '<p class="olho">' + esc(loc(s, 'nome_pt')) + '</p>' +
       '<h1><span class="un">UN</span>SEEL</h1>' +
@@ -829,19 +830,24 @@
       autor: 'Leonardo Rossatto Queiroz', ano: '2025', dashboard: '#/capacidade', ref: ['Queiroz, Marchezini e Rodriguez (2023), Cadernos Metrópole', 'https://doi.org/10.1590/2236-9996.2023-5803.e'],
       arquivos: [['dados/capacidade/capacidade_institucional_municipios.csv', 'Tabela (CSV, abre no Excel)', 'Table (CSV)', '1,1 MB'], ['dados/capacidade/Shapefile_Capacidade_Institucional.zip', 'Shapefile + GeoJSON (QGIS/ArcGIS)', 'Shapefile + GeoJSON (GIS)', '8,8 MB']] }
   ];
+  function abasBiblioteca(atual) {
+    return '<nav class="dados-abas" aria-label="' + esc(L('Seções da Biblioteca', 'Library sections')) + '">' +
+      '<a href="#/biblioteca"' + (atual === 'acervo' ? ' aria-current="page"' : '') + '><strong>' + L('Acervo', 'Collection') + '</strong><span>' + L('publicações, materiais didáticos, audiovisual e fotos de campo', 'publications, teaching materials, audiovisual and field photos') + '</span></a>' +
+      '<a href="#/dados"' + (atual === 'dados' ? ' aria-current="page"' : '') + '><strong>' + L('Dados', 'Data') + '</strong><span>' + L('banco de dados das pesquisas e dashboards interativos', 'research datasets and interactive dashboards') + '</span></a></nav>';
+  }
   P.dados = function () {
-    var aba = params().aba === 'biblioteca' ? 'biblioteca' : 'dashboards';
-    var abas = '<nav class="dados-abas" aria-label="' + esc(L('Seções de dados', 'Data sections')) + '">' +
-      '<a href="#/dados"' + (aba === 'dashboards' ? ' aria-current="page"' : '') + '><strong>' + L('Dashboards', 'Dashboards') + '</strong><span>' + L('ver os dados na hora, em mapas e gráficos', 'explore data in maps and charts') + '</span></a>' +
-      '<a href="#/dados?aba=biblioteca"' + (aba === 'biblioteca' ? ' aria-current="page"' : '') + '><strong>' + L('Biblioteca de dados', 'Data library') + '</strong><span>' + L('baixar as bases, com documentação e ética', 'download datasets, docs and ethics') + '</span></a></nav>';
-    var topo = '<section class="secao"><p class="olho">' + t('ciencia') + '</p><h1>' + L('Dados', 'Data') + '</h1>' + abas;
+    var aba = params().aba === 'dashboards' ? 'dashboards' : 'banco';
+    var sub = '<div class="dados-sub" role="tablist">' +
+      '<a role="tab" href="#/dados"' + (aba === 'banco' ? ' aria-selected="true"' : ' aria-selected="false"') + '>' + L('Banco de dados', 'Datasets') + '</a>' +
+      '<a role="tab" href="#/dados?aba=dashboards"' + (aba === 'dashboards' ? ' aria-selected="true"' : ' aria-selected="false"') + '>' + L('Dashboards', 'Dashboards') + '</a></div>';
+    var topo = '<section class="secao"><p class="olho">' + t('ciencia') + '</p><h1>' + t('biblioteca') + '</h1>' + abasBiblioteca('dados') + sub;
     if (aba === 'dashboards') {
       return topo + '<p class="lead">' + L('Painéis interativos para explorar os dados das pesquisas do grupo sem precisar baixar nada: escolha um, procure o seu município ou região e veja o resultado na hora.', 'Interactive panels to explore the group\'s data without downloading anything.') + '</p>' +
         '<div class="dash-grade">' + DASHBOARDS.map(function (d) {
           return '<a class="dash-cartao surge" href="' + d.rota + '"><span class="dash-img" style="background-image:url(' + esc(d.img) + ')"></span><span class="dash-corpo"><strong>' + esc(L(d.titulo[0], d.titulo[1])) + '</strong>' +
             '<span class="meta">' + esc(L(d.desc[0], d.desc[1])) + '</span><span class="dash-tags">' + d.tags.map(function (x) { return '<span class="atv-tipo">' + esc(Array.isArray(x) ? L(x[0], x[1]) : x) + '</span>'; }).join('') + '</span>' +
             (d.autor ? '<span class="meta">' + L('Autoria: ', 'By ') + esc(d.autor) + '</span>' : '') + '<span class="cap-destaque-bt">' + L('Abrir o dashboard →', 'Open dashboard →') + '</span></span></a>';
-        }).join('') + '</div><p class="meta">' + L('Quer os arquivos? Todos os dados destes painéis estão na ', 'Want the files? They are in the ') + '<a href="#/dados?aba=biblioteca">' + L('Biblioteca de dados', 'Data library') + '</a>.</p></section>';
+        }).join('') + '</div><p class="meta">' + L('Quer os arquivos? Todos os dados destes painéis estão no ', 'Want the files? They are in ') + '<a href="#/dados">' + L('Banco de dados', 'Datasets') + '</a>.</p></section>';
     }
     var pqs = (D.pesquisas && D.pesquisas.pesquisas) || [];
     var outras = D.dados.conjuntos || [];
@@ -855,7 +861,7 @@
       });
     }, 0);
     return topo + '<p class="lead">' + t('banco_lead') + '</p>' +
-      '<div class="filtros" role="search"><label>' + L('Buscar na biblioteca de dados', 'Search the data library') + '<input type="search" id="f-pesq"></label></div>' +
+      '<div class="filtros" role="search"><label>' + L('Buscar no banco de dados', 'Search datasets') + '<input type="search" id="f-pesq"></label></div>' +
       DOWNLOADS_EXTRA.map(function (d) {
         return '<article class="dl-cartao"><div><span class="olho">' + L('Base de dados', 'Dataset') + ' · ' + esc(d.ano) + '</span><h3>' + esc(L(d.titulo[0], d.titulo[1])) + '</h3><p>' + esc(L(d.desc[0], d.desc[1])) + '</p>' +
           '<p class="meta">' + L('Autoria: ', 'By ') + esc(d.autor) + ' · ' + L('Fonte: MUNIC/IBGE', 'Source: MUNIC/IBGE') + (d.ref ? ' · ' + L('Metodologia: ', 'Methodology: ') + '<a href="' + esc(d.ref[1]) + '" target="_blank" rel="noopener">' + esc(d.ref[0]) + '</a>' : '') + '</p></div><div class="dl-arquivos">' +
@@ -908,7 +914,7 @@
     var q = params(); if (q.m) cap.sel = q.m;
     setTimeout(iniciarCapacidade, 0);
     var sel = function (id, ops, atual) { return '<select id="' + id + '">' + ops.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === atual ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>'; };
-    return '<section class="faixa topo-cap"><div class="in"><a class="voltar" href="#/dados">← ' + L('Dashboards', 'Dashboards') + '</a>' +
+    return '<section class="faixa topo-cap"><div class="in"><a class="voltar" href="#/dados?aba=dashboards">← ' + L('Dashboards', 'Dashboards') + '</a>' +
       '<p class="olho">' + L('Painel de dados', 'Data panel') + '</p><h1>' + L('Capacidade institucional dos municípios brasileiros', 'Institutional capacity of Brazilian municipalities') + '</h1>' +
       '<p class="lead">' + L('Como cada município está preparado, em estrutura, instrumentos e gestão, para lidar com mudanças climáticas, riscos de desastres e meio ambiente. Índice sintético calculado a partir da Pesquisa de Informações Básicas Municipais (MUNIC) do IBGE, nas edições de 2013, 2017, 2020 e 2025.', 'How prepared each municipality is to deal with climate change, disaster risk and the environment. A synthetic index built from IBGE\'s MUNIC survey, 2013–2025.') + '</p>' +
       '<p class="meta cap-autoria">' + L('Elaboração: Leonardo Rossatto Queiroz (UNSEEL). Metodologia de ', 'By Leonardo Rossatto Queiroz (UNSEEL). Methodology from ') +
@@ -1493,7 +1499,7 @@
     var q = params();
     estadoBib = { cat: q.categoria || '', q: '', ordem: 'recentes' };
     setTimeout(ligarBiblioteca, 0);
-    return '<section class="secao"><p class="olho">' + t('acervo') + '</p><h1>' + t('biblioteca') + '</h1>' +
+    return '<section class="secao"><p class="olho">' + t('ciencia') + '</p><h1>' + t('biblioteca') + '</h1>' + abasBiblioteca('acervo') +
       '<p class="lead">' + t('bib_lead') + '</p>' +
       '<div class="cats" id="bib-cats" role="group" aria-label="' + esc(t('categoria')) + '"></div>' +
       '<div class="filtros" role="search">' +
@@ -1803,6 +1809,9 @@
   var TM = {
     pt: {
       area: 'Área de membros', entrar: 'Entrar', criar: 'Criar conta', sair: 'Sair', email: 'E-mail', senha: 'Senha', nome: 'Nome completo',
+      email_login: 'E-mail para entrar (login)', email_login_dica: 'Fica guardado só para o login e para os avisos do site. Não aparece para o público.',
+      email_publico: 'E-mail de contato público (opcional)', email_publico_dica: 'Um e-mail profissional que aparece na sua página da Equipe, para quem quiser falar com você. Pode ser o mesmo do login.',
+      avisos_email: 'Receber avisos por e-mail quando me marcarem em uma atividade ou comentário, e um lembrete um dia antes das minhas atividades',
       nivel: 'Nível', vinculo: 'Vínculo (pode marcar mais de um)', outro: 'Outro', qual: 'Qual instituição?', tema: 'Tema de pesquisa',
       lattes: 'Link do Lattes', orcid: 'ORCID (só o número)', researchgate: 'Link do ResearchGate', linkedin: 'Link do LinkedIn', scholar: 'Link do Google Acadêmico',
       ano_entrada: 'Ano de entrada no grupo', prev_curta: 'Defesa prevista', defesa_prevista: 'Defesa prevista (mês/ano) · visível só para você e a coordenação', defesa_data: 'Defesa realizada (mês/ano)',
@@ -1834,7 +1843,7 @@
       st_a_fazer: 'A fazer', st_andamento: 'Em andamento', st_revisao: 'Em revisão', st_concluida: 'Concluída',
       prioridade: 'Prioridade', pr_baixa: 'Baixa', pr_normal: 'Normal', pr_alta: 'Alta', pr_urgente: 'Urgente',
       a_tipo: 'Tipo', ta_tarefa: 'Tarefa', ta_reuniao: 'Reunião', ta_prazo: 'Prazo / entrega', ta_viagem: 'Viagem / campo', ta_organizado: 'Evento que organizamos', ta_participacao: 'Evento em que participamos', ta_outro: 'Outro',
-      responsavel: 'Responsável', resp_dica: 'Para incluir colegas, marque em Participantes.', participantes: 'Participantes', ph_parts: 'Digite @ ou o nome para marcar alguém', dica_parts: 'Quem for marcado vê a atividade em "Minhas atividades".',
+      responsavel: 'Responsável', resp_dica: 'Para incluir colegas, marque em Participantes.', participantes: 'Participantes', ph_parts: 'Digite @ ou o nome para marcar alguém', dica_parts: 'Só você, quem você marcar aqui e a coordenação veem esta atividade. Quem for marcado recebe um aviso por e-mail.',
       ninguem: 'Ninguém marcado ainda.', tirar: 'Tirar',
       a_titulo: 'O que vai ser feito', ph_titulo: 'Ex.: Escrever o capítulo 3', a_inicio: 'Data', a_fim: 'Até (se durar vários dias)', a_hi: 'Começa às', a_hf: 'Termina às',
       a_local: 'Local', ph_local: 'Sala, cidade ou "online"', a_meet: 'Link do Google Meet', criar_meet: 'Criar reunião no Meet', dica_meet: 'O botão abre o Meet numa nova aba com a sua conta Google. Copie o link da reunião e cole no campo ao lado.',
@@ -1857,6 +1866,9 @@
     },
     en: {
       area: 'Members area', entrar: 'Sign in', criar: 'Create account', sair: 'Sign out', email: 'Email', senha: 'Password', nome: 'Full name',
+      email_login: 'Sign-in email', email_login_dica: 'Used only to sign in and for notifications. Never shown publicly.',
+      email_publico: 'Public contact email (optional)', email_publico_dica: 'A professional email shown on your Team page. It can be the same as your sign-in email.',
+      avisos_email: 'Email me when someone tags me in an activity or comment, and remind me one day before my activities',
       nivel: 'Level', vinculo: 'Affiliation (tick all that apply)', outro: 'Other', qual: 'Which institution?', tema: 'Research topic',
       lattes: 'Lattes link', orcid: 'ORCID (number only)', researchgate: 'ResearchGate link', linkedin: 'LinkedIn link', scholar: 'Google Scholar link',
       ano_entrada: 'Year joined the group', prev_curta: 'Expected defence', defesa_prevista: 'Expected defence (month/year) · visible only to you and the coordinator', defesa_data: 'Defence date (month/year)',
@@ -1888,7 +1900,7 @@
       st_a_fazer: 'To do', st_andamento: 'In progress', st_revisao: 'In review', st_concluida: 'Done',
       prioridade: 'Priority', pr_baixa: 'Low', pr_normal: 'Normal', pr_alta: 'High', pr_urgente: 'Urgent',
       a_tipo: 'Type', ta_tarefa: 'Task', ta_reuniao: 'Meeting', ta_prazo: 'Deadline', ta_viagem: 'Trip / fieldwork', ta_organizado: 'Event we organise', ta_participacao: 'Event we attend', ta_outro: 'Other',
-      responsavel: 'Owner', resp_dica: 'To include colleagues, add them as Participants.', participantes: 'Participants', ph_parts: 'Type @ or a name to tag someone', dica_parts: 'Tagged people see the activity under "My activities".',
+      responsavel: 'Owner', resp_dica: 'To include colleagues, add them as Participants.', participantes: 'Participants', ph_parts: 'Type @ or a name to tag someone', dica_parts: 'Only you, the people you tag here and the coordinator can see this activity. Tagged people get an email.',
       ninguem: 'Nobody tagged yet.', tirar: 'Remove',
       a_titulo: 'What will be done', ph_titulo: 'E.g. Write chapter 3', a_inicio: 'Date', a_fim: 'Until (if it lasts several days)', a_hi: 'Starts at', a_hf: 'Ends at',
       a_local: 'Place', ph_local: 'Room, city or "online"', a_meet: 'Google Meet link', criar_meet: 'Create a Meet', dica_meet: 'The button opens Meet in a new tab with your Google account. Copy the meeting link and paste it in the field.',
@@ -2007,14 +2019,17 @@
       (tipo === 'externa' ? '<label>' + tm('situacao') + '<select id="' + px + '-situacao"><option value="egresso"' + (p.situacao !== 'ativo' ? ' selected' : '') + '>' + tm('st_egresso') + '</option><option value="ativo"' + (p.situacao === 'ativo' ? ' selected' : '') + '>' + tm('st_ativo') + '</option></select></label>' : '') +
       campo(px + '-lattes', tm('lattes'), p.lattes, 'url') + campo(px + '-orcid', tm('orcid'), p.orcid) +
       campo(px + '-rg', tm('researchgate'), p.researchgate, 'url') + campo(px + '-li', tm('linkedin'), p.linkedin, 'url') + campo(px + '-gs', tm('scholar'), p.scholar, 'url') +
+      '<label>' + tm('email_publico') + '<input id="' + px + '-emailpub" type="email" value="' + esc(p.email_publico || '') + '"><small>' + tm('email_publico_dica') + '</small></label>' +
+      (tipo === 'proprio' ? '<label class="m-check m-largo"><input type="checkbox" id="' + px + '-avisos"' + (p.avisos_email === false ? '' : ' checked') + '> ' + tm('avisos_email') + '</label>' : '') +
       '<label class="m-check m-largo"><input type="checkbox" id="' + px + '-mostrar"' + (p.mostrar_no_site === false ? '' : ' checked') + '> ' + (tipo === 'proprio' ? tm('mostrar') : tm('mostrar_x')) + '</label>' +
       '</div>';
   }
   function lerPessoa(px, tipo) {
     var v = function (id) { var el = document.getElementById(px + '-' + id); return el ? el.value.trim() : ''; };
     var d = { nome: v('nome'), nivel: v('nivel'), vinculo: lerVinculo(px), tema: v('tema'), ano_entrada: v('entrada') ? +v('entrada') : null,
-      lattes: v('lattes'), orcid: v('orcid').replace('https://orcid.org/', ''), researchgate: v('rg'), linkedin: v('li'), scholar: v('gs'),
+      lattes: v('lattes'), orcid: v('orcid').replace('https://orcid.org/', ''), researchgate: v('rg'), linkedin: v('li'), scholar: v('gs'), email_publico: v('emailpub'),
       mostrar_no_site: document.getElementById(px + '-mostrar').checked };
+    if (document.getElementById(px + '-avisos')) d.avisos_email = document.getElementById(px + '-avisos').checked;
     if (tipo !== 'externa') d.defesa_prevista = v('prevista');
     if (tipo !== 'proprio') d.defesa_data = v('defesa');
     if (tipo === 'externa') d.situacao = v('situacao') || 'egresso';
@@ -2042,7 +2057,9 @@
       (esqueci ? '' : '<div class="abas" role="tablist"><button type="button" role="tab" data-modo="entrar" aria-selected="' + !criar + '">' + tm('entrar') + '</button><button type="button" role="tab" data-modo="criar" aria-selected="' + criar + '">' + tm('criar') + '</button></div>') +
       '<form id="m-form" class="m-form" novalidate>' +
       (criar ? campo('c-nome', tm('nome'), '', 'text', ' autocomplete="name" required') : '') +
-      campo('m-email', tm('email'), '', 'email', ' autocomplete="email" required') +
+      (criar ? '<label>' + tm('email_login') + '<input id="m-email" type="email" autocomplete="email" required><small>' + tm('email_login_dica') + '</small></label>' +
+        '<label>' + tm('email_publico') + '<input id="c-emailpub" type="email" autocomplete="off"><small>' + tm('email_publico_dica') + '</small></label>'
+        : campo('m-email', tm('email'), '', 'email', ' autocomplete="email" required')) +
       (esqueci ? '' : '<label>' + tm('senha') + '<input id="m-senha" type="password" minlength="8" autocomplete="' + (criar ? 'new-password' : 'current-password') + '" required>' + (criar ? '<small>' + tm('senha_regra') + '</small>' : '') + '</label>') +
       (criar ? '<label>' + tm('nivel') + selNivel('c-nivel', '') + '</label>' + campoVinculo('c', '') +
         '<div class="m-dupla"><label>' + tm('ano_entrada') + selAno('c-entrada', '') + '</label>' + campo('c-prevista', tm('defesa_prevista'), '', 'month') + '</div>' +
@@ -2066,8 +2083,8 @@
       if (criar) {
         var nome = document.getElementById('c-nome').value.trim();
         if (!nome || !email || senha.length < 8) { aviso(tm('obrigatorio') + ' ' + tm('senha_regra'), 'erro'); fim(); return; }
-        var extras = { ano_entrada: document.getElementById('c-entrada').value ? +document.getElementById('c-entrada').value : null, defesa_prevista: document.getElementById('c-prevista').value, linkedin: document.getElementById('c-li').value.trim(), scholar: document.getElementById('c-gs').value.trim() };
-        sb.auth.signUp({ email: email, password: senha, options: { data: { nome: nome, nivel: document.getElementById('c-nivel').value, vinculo: lerVinculo('c') }, emailRedirectTo: location.origin + location.pathname + '#/membros' } })
+        var extras = { ano_entrada: document.getElementById('c-entrada').value ? +document.getElementById('c-entrada').value : null, defesa_prevista: document.getElementById('c-prevista').value, linkedin: document.getElementById('c-li').value.trim(), scholar: document.getElementById('c-gs').value.trim(), email_publico: document.getElementById('c-emailpub').value.trim() };
+        sb.auth.signUp({ email: email, password: senha, options: { data: { nome: nome, nivel: document.getElementById('c-nivel').value, vinculo: lerVinculo('c'), email_publico: extras.email_publico }, emailRedirectTo: location.origin + location.pathname + '#/membros' } })
           .then(function (r) {
             fim();
             if (r.error) return aviso(tm('erro') + r.error.message, 'erro');
@@ -2336,7 +2353,7 @@
   function corCal(id) { var k = atv.pessoas.findIndex(function (p) { return p.id === id; }); return k < 0 ? '#6B7A8C' : CORES_CAL[k % CORES_CAL.length]; }
   function pessoaAtv(id) { return atv.pessoas.find(function (p) { return p.id === id; }) || null; }
   function nomeCurto(p) { return p ? String(p.nome || p.email || '').split(' ')[0] : ''; }
-  function minha(a) { return a.responsavel === eu() || (a.participantes || []).indexOf(eu()) >= 0; }
+  function minha(a) { return a.responsavel === eu() || a.criado_por === eu() || (a.participantes || []).indexOf(eu()) >= 0; }
   function podeEditarAtv(a) { return souCoord() || a.responsavel === eu() || a.criado_por === eu() || (a.participantes || []).indexOf(eu()) >= 0; }
   function podeApagarAtv(a) { return souCoord() || a.responsavel === eu() || a.criado_por === eu(); }
   function hhmm(h) { return h ? String(h).slice(0, 5) : ''; }
@@ -2391,16 +2408,18 @@
         '<div class="atv-vistas" role="tablist">' + [['lista', tm('v_lista')], ['quadro', tm('v_quadro')], ['calendario', tm('v_cal')]].map(function (v) {
           return '<button type="button" role="tab" data-vista="' + v[0] + '" aria-selected="' + (atv.vista === v[0]) + '">' + v[1] + '</button>';
         }).join('') + '</div>' +
-        '<label class="atv-filtro">' + tm('mostrar_de') + '<select id="atv-filtro"><option value="minhas"' + (atv.filtro === 'minhas' ? ' selected' : '') + '>' + tm('f_minhas') + '</option><option value="todas"' + (atv.filtro === 'todas' ? ' selected' : '') + '>' + tm('f_todas') + '</option><optgroup label="' + esc(tm('f_pessoa')) + '">' + opcPessoas + '</optgroup></select></label>' +
+        (!souCoord() ? '' : '<label class="atv-filtro">' + tm('mostrar_de') + '<select id="atv-filtro"><option value="minhas"' + (atv.filtro === 'minhas' ? ' selected' : '') + '>' + tm('f_minhas') + '</option><option value="todas"' + (atv.filtro === 'todas' ? ' selected' : '') + '>' + tm('f_todas') + '</option><optgroup label="' + esc(tm('f_pessoa')) + '">' + opcPessoas + '</optgroup></select></label>') +
         '<label class="atv-filtro">' + t('buscar') + '<input type="search" id="atv-busca" value="' + esc(atv.busca) + '" placeholder="' + esc(tm('busca_atv')) + '"></label>' +
         '<button type="button" class="botao contorno atv-sinc-bt" id="atv-sinc">' + ICO_CAL + tm('sinc_bt') + '</button>' +
         '</div><div id="atv-corpo"></div>';
       document.getElementById('atv-nova').addEventListener('click', function () { formAtividade(null, {}); });
       document.getElementById('atv-sinc').addEventListener('click', abrirSincronizacao);
       alvo.querySelectorAll('[data-vista]').forEach(function (b) { b.addEventListener('click', function () { atv.vista = b.getAttribute('data-vista'); telaAtividades(); }); });
-      document.getElementById('atv-filtro').addEventListener('change', function (e) { atv.filtro = e.target.value; desenharAtv(); });
+      if (!souCoord()) atv.filtro = 'minhas';
+      var fsel = document.getElementById('atv-filtro'); if (fsel) fsel.addEventListener('change', function (e) { atv.filtro = e.target.value; desenharAtv(); });
       document.getElementById('atv-busca').addEventListener('input', function (e) { atv.busca = e.target.value; desenharAtv(); });
       desenharAtv();
+      var qa = params().atv; if (qa && atv.lista.some(function (x) { return x.id === qa; })) abrirAtividade(qa);
     }).catch(function (e) {
       alvo.innerHTML = '<div class="aviso">' + esc(/atividades|relation|schema cache/i.test(e.message || '') ? tm('falta_sql3') : tm('erro') + (e.message || e)) + '</div>';
     });
@@ -3250,7 +3269,7 @@
       'O que está no cadastro sempre vale mais do que o que o site busca sozinho no ORCID.'
     ]],
     atividades: ['Acompanhar e criar atividades para a equipe', [
-      'Abra a aba <b>Atividades</b>. Em <b>Mostrar</b>, escolha <b>Todas</b> para ver o grupo inteiro, ou o nome de uma pessoa para ver só as dela.',
+      'Abra a aba <b>Atividades</b>. Em <b>Mostrar</b>, escolha <b>Todas do grupo</b> para ver o grupo inteiro, ou o nome de uma pessoa para ver só as dela. Só a coordenação vê tudo: cada membro vê apenas as atividades em que é responsável, que criou ou em que foi marcado.',
       'Troque a visualização em <b>Lista</b> (por prazo), <b>Quadro</b> (colunas por situação) ou <b>Calendário</b> (mês).',
       'Para criar uma atividade para alguém: clique em <b>+ Nova atividade</b>, preencha o título e a data e, em <b>Responsável</b>, escolha a pessoa. Só a coordenação pode escolher outra pessoa como responsável.',
       'Clique em qualquer atividade para abrir: ali você muda a situação, edita, comenta e vê os anexos de todo mundo.'
@@ -3258,7 +3277,7 @@
     comentar: ['Comentar e marcar pessoas com @', [
       'Abra a atividade e desça até <b>Comentários</b>.',
       'Escreva o comentário. Para marcar alguém, digite <b>@</b> e o começo do nome; escolha a pessoa na lista que aparece.',
-      'Clique em <b>Enviar</b>. O nome marcado fica destacado. (O aviso por e-mail para quem foi marcado é a próxima etapa.)'
+      'Clique em <b>Enviar</b>. O nome marcado fica destacado, a pessoa passa a ver a atividade e recebe um aviso por e-mail (em até 15 minutos).'
     ]],
     publicar: ['Publicar uma atividade na agenda pública do site', [
       'Ao criar ou editar uma atividade, marque <b>Mostrar na agenda pública do site</b>.',
@@ -3413,7 +3432,7 @@
     if (/access_token=|type=recovery|error_description=/.test(location.hash)) { nome = 'membros'; partes = ['membros']; }  // volta do e-mail de senha
     var fn = P[nome] || P.inicio;
     main.innerHTML = fn(partes[1] ? decodeURIComponent(partes[1]) : undefined);
-    var base = { pessoa: 'equipe', projeto: 'projetos', pesquisa: 'dados', capacidade: 'dados' }[nome] || (P[nome] ? nome : 'inicio');
+    var base = { pessoa: 'equipe', coordenacao: 'equipe', projeto: 'projetos', pesquisa: 'biblioteca', capacidade: 'biblioteca', dados: 'biblioteca' }[nome] || (P[nome] ? nome : 'inicio');
     document.querySelectorAll('nav#nav>a').forEach(function (a) {
       var alvo = a.getAttribute('href').replace(/^#\/?/, '') || 'inicio';
       a.classList.toggle('ativo', alvo === base);

@@ -924,3 +924,10 @@ details.atv-grupo summary::before{content:"▸ ";color:var(--suave)}details.atv-
 .cap-fonte{border:1px solid var(--linha);border-radius:var(--raio);padding:18px 20px;background:var(--nevoa)}
 .cap-fonte h2{margin-top:0}
 .cap-ref{border-left:3px solid var(--petroleo);padding-left:14px;line-height:1.6}
+.dados-sub{display:inline-flex;border:1px solid #C3D0D8;border-radius:4px;overflow:hidden;margin:0 0 22px}
+.dados-sub a{min-height:44px;display:flex;align-items:center;padding:0 20px;font:600 .95rem Inter,sans-serif;color:var(--marinho);text-decoration:none;background:#fff}
+.dados-sub a+a{border-left:1px solid #C3D0D8}
+.dados-sub a[aria-selected="true"]{background:var(--marinho);color:#fff}
+.dados-sub a:hover:not([aria-selected="true"]){background:var(--agua-suave)}
+/* logo colorida direto sobre o fundo escuro: contorno claro sutil para as penas escuras aparecerem */
+.marca img,.heroi .falcao{filter:drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 0 1px rgba(255,255,255,.6)) drop-shadow(0 0 10px rgba(143,208,220,.35))}
