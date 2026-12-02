@@ -1,6 +1,6 @@
 {
   "_como_editar": "Gerado automaticamente. Para esconder um item, use \"oculto\": true. Para ligar a um projeto à mão, use \"projetos_extra\": [\"id-do-projeto\"]. Esses dois campos são preservados nas próximas atualizações.",
-  "atualizado_em": "2026-12-01",
+  "atualizado_em": "2026-12-02",
   "itens": [
     {
       "id": "doi:10.1016/j.ssci.2026.107569",
@@ -1080,6 +1080,21 @@
       "origem": "openalex"
     },
     {
+      "id": "doi:10.1016/j.ijdrr.2023.103869",
+      "titulo": "Communication in the Brazilian civil defense system",
+      "ano": 2023,
+      "data": "2023-07-19",
+      "tipo": "artigo",
+      "veiculo": "International Journal of Disaster Risk Reduction",
+      "url": "https://doi.org/10.1016/j.ijdrr.2023.103869",
+      "autores_texto": "Luciana R. Londe, Eloísa Beling Loose, Víctor Marchezini, Silvia Midori Saito",
+      "autores": [
+        "victor-marchezini"
+      ],
+      "projetos": [],
+      "origem": "openalex"
+    },
+    {
       "id": "doi:10.1108/dpm-11-2022-0232",
       "titulo": "Disaster capitalism in times of COVID-19 conversation on disasters: deconstructed on September 15, 2020",
       "ano": 2023,
@@ -1630,21 +1645,6 @@
       "veiculo": "Disaster Prevention and Management An International Journal",
       "url": "https://doi.org/10.1108/dpm-03-2021-0100",
       "autores_texto": "Miguel Angel Trejo-Rangel, Adriano Mota Ferreira, Víctor Marchezini, Daniel Andrés Rodríguez, Melissa da Silva Oliveira, Daniel Messias dos Santos",
-      "autores": [
-        "victor-marchezini"
-      ],
-      "projetos": [],
-      "origem": "openalex"
-    },
-    {
-      "id": "doi:10.1016/j.ijdrr.2023.103869",
-      "titulo": "Communication in the Brazilian Civil Defense System",
-      "ano": 2022,
-      "data": "2022-01-01",
-      "tipo": "artigo",
-      "veiculo": "International Journal of Disaster Risk Reduction",
-      "url": "https://doi.org/10.1016/j.ijdrr.2023.103869",
-      "autores_texto": "Luciana R. Londe, Eloísa Beling Loose, Víctor Marchezini, Silvia Midori Saito",
       "autores": [
         "victor-marchezini"
       ],
