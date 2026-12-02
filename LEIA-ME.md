@@ -198,3 +198,15 @@ O mapa é desenhado pelo próprio site (sem serviço externo). Para atualizar co
 5. **Teste:** aba Actions → "Avisos por e-mail" → Run workflow. Depois disso ele roda sozinho a cada 15 minutos.
 
 Nunca cole essas chaves em conversas, e-mails ou no código: só nos segredos do GitHub.
+
+## 17. O site inteiro editável + Editor do site — etapa 7
+
+**Rode antes de subir o site:** Supabase → SQL Editor → New query → cole `supabase/etapa7.sql` → Run.
+
+Em **Área de membros → Editar o site** aparecem agora: Página inicial (inclusive a logo), Fotos do carrossel, Coordenação, Projetos, Publicações (as que o ORCID não pega), Biblioteca, Banco de dados, Agenda e Instagram.
+
+- A **coordenação** edita tudo.
+- A permissão **Editor do site (tudo)**, dada em Equipe e permissões, deixa a pessoa editar todas essas partes (menos Instagram e Equipe e permissões).
+- As permissões por área (Projetos, Notícias, Biblioteca, Banco de dados, Agenda) liberam só a parte correspondente.
+
+A animação de abertura foi retirada.

@@ -5,38 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UNSEEL – Understanding Socioenvironmental Extremes Lab</title>
 <meta name="description" content="UNSEEL – Grupo de Pesquisa em Desastres (Cemaden, PGCST/INPE, PGDN/Unesp): dimensões sociais dos desastres, sistemas de alerta, capacidades municipais.">
-<link rel="icon" type="image/svg+xml" href="assets/logo/carcara/avatar_colorida_transparente.svg">
-<link rel="apple-touch-icon" href="assets/logo/carcara/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/logo/carcara/icone-32.png">
+<link rel="apple-touch-icon" href="assets/logo/carcara/icone-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=28">
-<script>
-  /* decide antes de desenhar a página se a abertura aparece (só na página inicial, uma vez por sessão) */
-  (function () {
-    var visto = false;
-    try { visto = sessionStorage.getItem('unseel-aberto') === '1'; } catch (e) {}
-    var inicio = !location.hash || location.hash === '#' || location.hash === '#/';
-    if (!visto && inicio) document.documentElement.classList.add('com-abertura');
-  })();
-</script>
+<link rel="stylesheet" href="assets/style.css?v=30">
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
-<!-- ABERTURA: o falcão vendado. Ao escolher o idioma, a venda sai e SEEL vira UNSEEL. -->
-<div class="abertura" id="abertura" role="dialog" aria-modal="true" aria-label="UNSEEL – Understanding Socioenvironmental Extremes Lab">
-  <video class="abertura-video" id="abertura-video" autoplay muted playsinline preload="auto" poster="assets/abertura/final.jpg?v=2" aria-hidden="true">
-    <source src="assets/abertura/unseel.mp4?v=4" type="video/mp4">
-  </video>
-  <button type="button" class="pular-abertura" id="pular-abertura">Pular <span lang="en">· Skip</span> ›</button>
-  <button type="button" class="entrar-abertura" id="entrar-abertura" hidden>Entrar no site <small lang="en">Enter the website</small></button>
-</div>
 
 <header class="topo" id="topo">
   <div class="topo-in">
     <a href="#/" class="marca" aria-label="UNSEEL – página inicial">
-      <img src="assets/logo/carcara/simbolo_colorida_transparente.svg" alt="" width="84" height="58">
+      <img src="assets/logo/carcara/carcara-240.webp" alt="" width="84" height="57">
       <span class="marca-txt">
         <span class="marca-nome"><span class="un">UN</span>SEEL</span>
         <span class="marca-sub">Understanding Socioenvironmental Extremes Lab</span>
@@ -69,7 +52,7 @@
 <footer class="rodape">
   <div class="rodape-in">
     <div class="marca">
-      <img src="assets/logo/carcara/simbolo_colorida_transparente.svg" alt="" width="96" height="66">
+      <img src="assets/logo/carcara/carcara-240.webp" alt="" width="96" height="65">
       <span class="marca-txt">
         <span class="marca-nome"><span class="un">UN</span>SEEL</span>
         <span class="marca-sub">Understanding Socioenvironmental Extremes Lab</span>
@@ -82,6 +65,6 @@
   </div>
 </footer>
 
-<script src="assets/app.js?v=27"></script>
+<script src="assets/app.js?v=30"></script>
 </body>
 </html>

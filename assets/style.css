@@ -929,5 +929,14 @@ details.atv-grupo summary::before{content:"▸ ";color:var(--suave)}details.atv-
 .dados-sub a+a{border-left:1px solid #C3D0D8}
 .dados-sub a[aria-selected="true"]{background:var(--marinho);color:#fff}
 .dados-sub a:hover:not([aria-selected="true"]){background:var(--agua-suave)}
-/* logo colorida direto sobre o fundo escuro: contorno claro sutil para as penas escuras aparecerem */
-.marca img,.heroi .falcao{filter:drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 0 1px rgba(255,255,255,.6)) drop-shadow(0 0 10px rgba(143,208,220,.35))}
+/* logo do carcará: recorte com o rosto branco, direto sobre o fundo escuro */
+.marca img,.heroi .falcao{filter:drop-shadow(0 6px 18px rgba(0,0,0,.35))}
+.heroi .falcao{height:auto}
+.ed-ord{display:flex;gap:6px;align-items:center}
+.ed-ord .botao{min-height:38px;padding:0 12px}
+.ed-bib li{grid-template-columns:auto 1fr auto}
+.ed-arq-linha{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.ed-arq-linha input{flex:1 1 220px;min-height:44px;padding:0 10px;border:1px solid #C3D0D8;border-radius:4px;font:inherit}
+.ed-ficha{display:grid;gap:14px}
+.ed-logo{background:var(--marinho);padding:10px;max-width:220px}
+.ed-campo input[type=color]{padding:4px;height:46px;width:90px}

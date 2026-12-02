@@ -549,7 +549,7 @@
     setTimeout(function () { ligarCarrossel(); ligarNumeros(); }, 0);
 
     return '<section class="heroi">' +
-      '<img class="falcao" src="assets/logo/carcara/simbolo_colorida_transparente.svg" alt="">' +
+      '<img class="falcao" src="' + esc(logoSite()) + '" alt="" width="720" height="488">' +
       '<div class="heroi-in"><div class="heroi-txt">' +
       '<p class="olho">' + esc(loc(s, 'nome_pt')) + '</p>' +
       '<h1><span class="un">UN</span>SEEL</h1>' +
@@ -1832,7 +1832,7 @@
       sem_pendentes: 'Nenhum cadastro aguardando aprovação.', aguardando: 'Aguardando aprovação', aprovar: 'Aprovar', recusar: 'Recusar', todos_membros: 'Pessoas com conta',
       papel: 'Papel', situacao: 'Situação', permissoes: 'Pode cuidar de', membro: 'Membro', coordenacao: 'Coordenação',
       st_pendente: 'Pendente', st_aprovado: 'Ativo', st_recusado: 'Recusado', st_concluido: 'Concluído · acesso encerrado', st_ativo: 'Ativo', st_egresso: 'Egresso',
-      perm_biblioteca: 'Biblioteca', perm_agenda: 'Agenda', perm_dados: 'Banco de dados', perm_equipe: 'Equipe', perm_projetos: 'Projetos', perm_noticias: 'Notícias',
+      perm_site: 'Editor do site (tudo)', perm_biblioteca: 'Biblioteca', perm_agenda: 'Agenda', perm_dados: 'Banco de dados', perm_equipe: 'Equipe', perm_projetos: 'Projetos', perm_noticias: 'Notícias',
       perm_dica: 'Escolha o que cada pessoa pode alterar no site: clique em uma área para liberar e clique de novo para retirar. Quem é da coordenação já tem acesso a tudo. A área "Equipe" também permite editar perfis e cadastrar pessoas sem conta, como egressos.',
       conc_dica: 'Quando alguém defender, mude a situação para "Concluído". A pessoa deixa de editar o site, mas o perfil continua público, entre os egressos. Depois, clique em Editar e informe a data da defesa.',
       desde: 'Cadastro em ', ad_pessoa: 'Adicionar pessoa', ext_intro: 'Egressos e outras pessoas que não têm conta no site. As informações aparecem na página Equipe e na linha do tempo.',
@@ -1889,7 +1889,7 @@
       sem_pendentes: 'No registrations awaiting approval.', aguardando: 'Awaiting approval', aprovar: 'Approve', recusar: 'Decline', todos_membros: 'People with an account',
       papel: 'Role', situacao: 'Status', permissoes: 'Can manage', membro: 'Member', coordenacao: 'Coordinator',
       st_pendente: 'Pending', st_aprovado: 'Active', st_recusado: 'Declined', st_concluido: 'Completed · access closed', st_ativo: 'Active', st_egresso: 'Alumni',
-      perm_biblioteca: 'Library', perm_agenda: 'Calendar', perm_dados: 'Database', perm_equipe: 'Team', perm_projetos: 'Projects', perm_noticias: 'News',
+      perm_site: 'Site editor (everything)', perm_biblioteca: 'Library', perm_agenda: 'Calendar', perm_dados: 'Database', perm_equipe: 'Team', perm_projetos: 'Projects', perm_noticias: 'News',
       perm_dica: 'Choose what each person can change on the site: click an area to grant it and click again to remove it. The coordinator already has access to everything. The "Team" area also allows editing profiles and adding people without an account, such as alumni.',
       conc_dica: 'When someone defends, change their status to "Completed". They can no longer edit the site, but their profile stays public, among the alumni. Then click Edit and enter the defence date.',
       desde: 'Registered on ', ad_pessoa: 'Add person', ext_intro: 'Alumni and other people without an account. Their information appears on the Team page and timeline.',
@@ -1923,7 +1923,7 @@
     }
   };
   function tm(k) { return (TM[lang] && TM[lang][k]) || TM.pt[k] || k; }
-  var PERMS = ['biblioteca', 'agenda', 'dados', 'equipe', 'projetos', 'noticias'];
+  var PERMS = ['site', 'biblioteca', 'agenda', 'dados', 'equipe', 'projetos', 'noticias'];
   var sb = null, sbPromessa = null, perfilAtual = null, abaMembros = 'atividades', modoEntrar = 'entrar', recuperando = false;
 
   function carregarSupabase() {
@@ -2145,7 +2145,7 @@
     abas.push(['perfil', tm('meu_perfil')]);
     if (aprovado) abas.push(['membros', tm('membros')]);
     if (posso('equipe')) { abas.push(['gestao', tm('gestao') + ' <span class="m-badge" id="m-qtd"></span>']); abas.push(['externas', tm('externas')]); }
-    if (aprovado && (souCoord() || posso('biblioteca'))) abas.push(['editar', L('Editar o site', 'Edit website')]);
+    if (aprovado && ['site', 'biblioteca', 'projetos', 'noticias', 'dados', 'agenda'].some(posso)) abas.push(['editar', L('Editar o site', 'Edit website')]);
     if (souCoord()) abas.push(['guia', tm('guia')]);
     if (!abas.some(function (a) { return a[0] === abaMembros; })) abaMembros = aprovado ? 'atividades' : 'perfil';
     var perms = (p.permissoes || []).map(function (x) { return tm('perm_' + x); });
@@ -2826,13 +2826,18 @@
 
   /* =================== EDITAR O SITE (etapa 4) =================== */
   function L(pt, en) { return lang === 'en' && en ? en : pt; }
-  var CHAVE_D = { site: 'site', galeria: 'galeria', biblioteca: 'biblioteca', coordenador: 'coordenador', projetos: 'projetos', dados: 'dados', pesquisas: 'pesquisas', 'publicacoes-manuais': 'manuais' };
+  var CHAVE_D = { site: 'site', galeria: 'galeria', biblioteca: 'biblioteca', coordenador: 'coordenador', projetos: 'projetos', dados: 'dados', pesquisas: 'pesquisas', 'publicacoes-manuais': 'manuais', agenda: 'agenda' };
   var abaEditar = 'inicio';
   function copia(o) { return JSON.parse(JSON.stringify(o || {})); }
+  function editorSite() { return souCoord() || posso('site'); }
   function partesEditaveis() {
-    var p = [];
-    if (souCoord()) { p.push(['inicio', L('Página inicial', 'Home page')]); p.push(['carrossel', L('Fotos do carrossel', 'Carousel photos')]); }
-    if (posso('biblioteca')) p.push(['biblioteca', L('Biblioteca', 'Library')]);
+    var p = [], tudo = editorSite(), pode = function (a) { return tudo || posso(a); };
+    if (tudo) { p.push(['inicio', L('Página inicial', 'Home page')]); p.push(['carrossel', L('Fotos do carrossel', 'Carousel photos')]); p.push(['coordenacao', L('Coordenação', 'Coordinator')]); }
+    if (pode('projetos')) p.push(['projetos', L('Projetos', 'Projects')]);
+    if (pode('noticias')) p.push(['publicacoes', L('Publicações', 'Publications')]);
+    if (pode('biblioteca')) p.push(['biblioteca', L('Biblioteca', 'Library')]);
+    if (pode('dados')) p.push(['banco', L('Banco de dados', 'Datasets')]);
+    if (pode('agenda')) p.push(['agenda', L('Agenda', 'Calendar')]);
     if (souCoord()) p.push(['instagram', 'Instagram']);
     return p;
   }
@@ -2883,14 +2888,16 @@
   function valorEd(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }
   function pendente(s) { return /\[[^\]]*\]/.test(String(s || '')); }
 
+  function logoSite() { return (D.site && caminho(D.site.logo)) || 'assets/logo/carcara/carcara-720.webp'; }
+  function aplicarLogo() { var u = logoSite(); document.querySelectorAll('.marca img, .heroi .falcao').forEach(function (im) { if (im.getAttribute('src') !== u) im.setAttribute('src', u); }); }
   function telaEditar() {
     var alvo = document.getElementById('m-corpo'), partes = partesEditaveis();
     if (!partes.some(function (p) { return p[0] === abaEditar; })) abaEditar = partes[0][0];
-    alvo.innerHTML = (souCoord() ? guiaCoord(['editar_site', 'editar_carrossel', 'editar_biblioteca', 'instagram', 'historico']) : '') +
+    alvo.innerHTML = (souCoord() ? guiaCoord(['editor_site', 'editar_site', 'editar_carrossel', 'editar_biblioteca', 'editar_listas', 'instagram', 'historico']) : '') +
       '<div class="ed-partes" role="tablist">' + partes.map(function (p) { return '<button type="button" role="tab" data-parte="' + p[0] + '" aria-selected="' + (abaEditar === p[0]) + '">' + p[1] + '</button>'; }).join('') + '</div>' +
       '<div id="ed-corpo"></div>';
     alvo.querySelectorAll('[data-parte]').forEach(function (b) { b.addEventListener('click', function () { abaEditar = b.getAttribute('data-parte'); telaEditar(); }); });
-    ({ inicio: edInicio, carrossel: edCarrossel, biblioteca: edBiblioteca, instagram: edInstagram }[abaEditar])();
+    ({ inicio: edInicio, carrossel: edCarrossel, biblioteca: edBiblioteca, instagram: edInstagram, coordenacao: edCoordenacao, projetos: edProjetos, publicacoes: edPublicacoes, banco: edBanco, agenda: edAgenda }[abaEditar])();
   }
   function rodapeEd(chave, ver) {
     return '<div class="ed-salvar"><button type="button" class="botao" id="ed-salvar">' + L('Salvar e publicar', 'Save and publish') + '</button>' +
@@ -2941,6 +2948,10 @@
       '<fieldset class="ed-bloco"><legend>' + L('Linhas de pesquisa', 'Research lines') + '</legend><div class="ed-par' + (ing ? ' com-en' : '') + '">' +
       campoEd('ei-linhas', L('Uma linha de pesquisa por linha', 'One per line'), (s.linhas_de_pesquisa || []).join('\n'), 'area', '', 6) +
       (ing ? campoEd('ei-linhas_en', L('Uma por linha', 'One per line') + ' <span class="ed-en">EN</span>', (s.linhas_de_pesquisa_en || []).join('\n'), 'area', '', 6) : '') + '</div></fieldset>' +
+      '<fieldset class="ed-bloco"><legend>' + L('Logo', 'Logo') + '</legend><div class="ed-arquivo"><div id="ei-logo-atual">' + '<img class="ed-capa ed-logo" src="' + esc(logoSite()) + '" alt="">' + '</div>' +
+      '<label class="botao contorno m-arquivo">' + L('Trocar a logo', 'Replace logo') + '<input type="file" accept="image/png,image/webp,image/svg+xml" id="ei-logo"></label>' +
+      (s.logo ? '<button type="button" class="m-link" id="ei-logo-padrao">' + L('Voltar para a logo padrão', 'Use default logo') + '</button>' : '') +
+      '<small>' + L('Use a imagem do símbolo com fundo transparente (PNG ou WebP). Ela aparece no cabeçalho, no rodapé e no destaque da página inicial.', 'Use a transparent PNG/WebP of the symbol.') + '</small></div></fieldset>' +
       '<fieldset class="ed-bloco"><legend>' + L('Contato e redes sociais', 'Contact and social media') + '</legend><div class="ed-grade">' +
       campoEd('ei-email', L('E-mail do grupo', 'Group e-mail'), (s.contato || {}).email, 'email') +
       campoEd('ei-end', L('Endereço / instituição', 'Address'), (s.contato || {}).endereco) + '</div>' +
@@ -2966,6 +2977,13 @@
     desenharValores();
     document.getElementById('ei-mais-valor').addEventListener('click', function () { lerValores(); valores.push({ titulo: '', texto: '', titulo_en: '', texto_en: '' }); desenharValores(); });
     document.getElementById('ei-ing').addEventListener('change', function (e) { edInicio.ing = e.target.checked; edInicio(); });
+    document.getElementById('ei-logo').addEventListener('change', function (e) {
+      var f = e.target.files[0]; if (!f) return;
+      aviso(L('Enviando a logo…', 'Uploading…'), '', c);
+      enviarArquivoSite(f, 'site', 1200).then(function (u) { s.logo = u; document.getElementById('ei-logo-atual').innerHTML = '<img class="ed-capa ed-logo" src="' + esc(caminho(u)) + '" alt="">'; aviso(L('Logo enviada. Clique em "Salvar e publicar" lá embaixo.', 'Uploaded. Click "Save and publish".'), 'ok', c); })
+        .catch(function (er) { aviso(tm('erro') + (er.message || er), 'erro', c); });
+    });
+    var lp = document.getElementById('ei-logo-padrao'); if (lp) lp.addEventListener('click', function () { s.logo = ''; document.getElementById('ei-logo-atual').innerHTML = '<img class="ed-capa ed-logo" src="assets/logo/carcara/carcara-720.webp" alt="">'; });
     document.getElementById('ed-salvar').addEventListener('click', function () {
       lerValores();
       ['chamada', 'descricao', 'sobre_o_nome', 'missao', 'visao'].forEach(function (k) { s[k] = valorEd('ei-' + k); if (ing) s[k + '_en'] = valorEd('ei-' + k + '_en'); });
@@ -2974,7 +2992,7 @@
       if (ing) s.linhas_de_pesquisa_en = valorEd('ei-linhas_en').split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
       s.contato = Object.assign({}, s.contato, { email: valorEd('ei-email'), endereco: valorEd('ei-end'), faca_parte: valorEd('ei-faca') });
       s.redes = ['Instagram', 'LinkedIn', 'YouTube'].map(function (n) { return { nome: n, url: valorEd('ei-rede-' + n) }; });
-      salvarConteudo('site', s).then(function () { aplicarIdioma(); edInicio(); }).catch(function () {});
+      salvarConteudo('site', s).then(function () { aplicarIdioma(); aplicarLogo(); edInicio(); }).catch(function () {});
     });
     ligarHistorico(function () { aplicarIdioma(); edInicio(); });
   }
@@ -3116,6 +3134,216 @@
     });
   }
 
+  /* =================== EDITOR GENÉRICO (etapa 7): listas e fichas =================== */
+  function pegar(o, k) { return k.split('.').reduce(function (a, p) { return a == null ? undefined : a[p]; }, o); }
+  function por(o, k, v) { var ps = k.split('.'), a = o; ps.slice(0, -1).forEach(function (p) { if (a[p] == null || typeof a[p] !== 'object') a[p] = {}; a = a[p]; }); a[ps[ps.length - 1]] = v; }
+  var edSeq = 0;
+  function campoGen(c, o, pasta) {
+    var id = 'g' + (++edSeq), v = pegar(o, c.k), rot = c.rot + (c.obrig ? ' *' : '');
+    var dica = c.dica ? '<small>' + c.dica + '</small>' : '';
+    var h;
+    if (c.tipo === 'area') h = '<label class="ed-campo">' + rot + '<textarea id="' + id + '" rows="' + (c.linhas || 4) + '">' + esc(v || '') + '</textarea>' + dica + '</label>';
+    else if (c.tipo === 'linhas') h = '<label class="ed-campo">' + rot + '<textarea id="' + id + '" rows="' + (c.linhas || 4) + '">' + esc((v || []).map(function (x) { return typeof x === 'string' ? x : JSON.stringify(x); }).join('\n')) + '</textarea><small>' + L('Um item por linha.', 'One item per line.') + (c.dica ? ' ' + c.dica : '') + '</small></label>';
+    else if (c.tipo === 'select') h = '<label class="ed-campo">' + rot + '<select id="' + id + '">' + (typeof c.opts === 'function' ? c.opts() : c.opts).map(function (x) { return '<option value="' + esc(x[0]) + '"' + (String(v == null ? '' : v) === String(x[0]) ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</select>' + dica + '</label>';
+    else if (c.tipo === 'bool') h = '<label class="m-check m-largo"><input type="checkbox" id="' + id + '"' + (v ? ' checked' : '') + '> ' + c.rot + '</label>';
+    else if (c.tipo === 'imagem' || c.tipo === 'arquivo') {
+      var img = c.tipo === 'imagem';
+      h = '<div class="ed-arquivo" data-gen="' + id + '"><span class="ed-rot">' + rot + '</span><div class="ed-atual">' + (v ? (img ? '<img class="ed-capa" src="' + caminho(v) + '" alt="">' : '<a href="' + caminho(v) + '" target="_blank" rel="noopener">' + L('Arquivo atual', 'Current file') + '</a>') : '<span class="meta">' + L('Nenhum.', 'None.') + '</span>') + '</div>' +
+        '<div class="ed-arq-linha"><label class="botao contorno m-arquivo">' + (img ? L('Escolher imagem', 'Choose image') : L('Escolher arquivo', 'Choose file')) + '<input type="file" id="' + id + '-f"' + (img ? ' accept="image/*"' : '') + '></label>' +
+        '<input id="' + id + '" type="url" value="' + esc(v || '') + '" placeholder="' + esc(L('ou cole um link', 'or paste a link')) + '"></div>' + dica + '</div>';
+    }
+    else h = '<label class="ed-campo">' + rot + '<input id="' + id + '" type="' + (c.tipo || 'text') + '" value="' + esc(v == null ? '' : v) + '">' + dica + '</label>';
+    c._id = id; c._pasta = pasta;
+    return h;
+  }
+  function lerGen(campos, o) {
+    campos.forEach(function (c) {
+      var el = document.getElementById(c._id); if (!el) return;
+      var v;
+      if (c.tipo === 'bool') v = el.checked;
+      else if (c.tipo === 'linhas') v = el.value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+      else if (c.tipo === 'number') v = el.value === '' ? null : +el.value;
+      else v = el.value.trim();
+      if ((c.tipo === 'url' || c.tipo === 'imagem' || c.tipo === 'arquivo') && v && !/^(https?:|mailto:|dados\/|assets\/)/.test(v)) v = 'https://' + v;
+      por(o, c.k, v);
+    });
+  }
+  function ligarUploadsGen(campos, dentro) {
+    campos.forEach(function (c) {
+      if (c.tipo !== 'imagem' && c.tipo !== 'arquivo') return;
+      var f = document.getElementById(c._id + '-f'); if (!f) return;
+      f.addEventListener('change', function () {
+        var arq = f.files[0]; if (!arq) return;
+        aviso(L('Enviando… não feche esta janela.', 'Uploading…'), '', dentro);
+        enviarArquivoSite(arq, c._pasta, c.tipo === 'imagem' ? (c.max || 1600) : 0).then(function (u) {
+          document.getElementById(c._id).value = u;
+          var at = dentro.querySelector('[data-gen="' + c._id + '"] .ed-atual');
+          if (at) at.innerHTML = c.tipo === 'imagem' ? '<img class="ed-capa" src="' + caminho(u) + '" alt="">' : '<a href="' + caminho(u) + '" target="_blank" rel="noopener">' + esc(arq.name) + '</a>';
+          aviso(L('Enviado. Agora clique em "Salvar e publicar".', 'Uploaded. Now click "Save and publish".'), 'ok', dentro);
+        }).catch(function (e) { aviso(tm('erro') + (e.message || e), 'erro', dentro); });
+      });
+    });
+  }
+  function formGen(campos, o, pasta) {
+    var pt = campos.filter(function (c) { return !c.en; }), en = campos.filter(function (c) { return c.en; });
+    var grupos = [], atual = null;
+    pt.forEach(function (c) { if (c.grupo) { atual = { tit: c.grupo, cs: [] }; grupos.push(atual); } if (!atual) { atual = { tit: '', cs: [] }; grupos.push(atual); } atual.cs.push(c); });
+    return grupos.map(function (g) {
+      var corpo = g.cs.map(function (c) { return campoGen(c, o, pasta); }).join('');
+      return g.tit ? '<fieldset class="ed-bloco"><legend>' + g.tit + '</legend>' + corpo + '</fieldset>' : corpo;
+    }).join('') + (en.length ? '<details class="ed-en-det"><summary>' + L('Versão em inglês (opcional)', 'English version (optional)') + '</summary>' + en.map(function (c) { return campoGen(c, o, pasta); }).join('') + '</details>' : '');
+  }
+  /* uma lista de itens (projetos, publicações, eventos…) */
+  function edLista(cfg) {
+    var dados = copia(D[CHAVE_D[cfg.chave]]); if (!Array.isArray(pegar(dados, cfg.raiz))) por(dados, cfg.raiz, []);
+    var lista = pegar(dados, cfg.raiz).filter(function (x) { return !cfg.vazio || !cfg.vazio(x); });
+    por(dados, cfg.raiz, lista);
+    var c = document.getElementById('ed-corpo');
+    c.innerHTML = (cfg.intro ? '<p class="meta">' + cfg.intro + '</p>' : '') +
+      '<div class="ed-bib-topo"><button type="button" class="botao" id="eg-novo">+ ' + cfg.novoRot + '</button>' + (cfg.ver ? '<a class="botao contorno" href="' + cfg.ver + '" target="_blank" rel="noopener">' + L('Ver no site', 'View on site') + '</a>' : '') + '</div>' +
+      (lista.length ? '<ul class="ed-bib">' + lista.map(function (x, i) {
+        return '<li><span class="atv-tipo">' + esc(cfg.etiqueta ? cfg.etiqueta(x) : String(i + 1)) + '</span><div><strong>' + esc(cfg.titulo(x) || L('(sem título)', '(untitled)')) + '</strong><span class="meta">' + esc(cfg.sub ? cfg.sub(x) : '') + '</span></div>' +
+          '<span class="ed-ord">' + (cfg.ordenar === false ? '' : '<button type="button" class="botao contorno" data-sobe="' + i + '"' + (i ? '' : ' disabled') + ' aria-label="' + L('Subir', 'Up') + '">↑</button><button type="button" class="botao contorno" data-desce="' + i + '"' + (i < lista.length - 1 ? '' : ' disabled') + ' aria-label="' + L('Descer', 'Down') + '">↓</button>') +
+          '<button type="button" class="botao contorno" data-editar="' + i + '">' + L('Editar', 'Edit') + '</button></span></li>';
+      }).join('') + '</ul>' : '<p class="atv-vazio">' + L('Nada cadastrado ainda.', 'Nothing yet.') + '</p>') +
+      '<details class="ed-hist" id="ed-hist" data-chave="' + cfg.chave + '"><summary>' + L('Versões anteriores (para desfazer uma mudança)', 'Previous versions (to undo a change)') + '</summary><div class="ed-hist-corpo"></div></details>';
+    var salvar = function () { return salvarConteudo(cfg.chave, dados).then(function () { edLista(cfg); }); };
+    document.getElementById('eg-novo').addEventListener('click', function () { abrirItem(-1); });
+    c.querySelectorAll('[data-editar]').forEach(function (b) { b.addEventListener('click', function () { abrirItem(+b.getAttribute('data-editar')); }); });
+    c.querySelectorAll('[data-sobe],[data-desce]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var i = +(b.getAttribute('data-sobe') || b.getAttribute('data-desce')), j = b.hasAttribute('data-sobe') ? i - 1 : i + 1;
+        var t = lista[i]; lista[i] = lista[j]; lista[j] = t; salvar().catch(function () {});
+      });
+    });
+    ligarHistorico(function () { edLista(cfg); });
+    function abrirItem(i) {
+      var o = i >= 0 ? copia(lista[i]) : copia(cfg.novo || {});
+      if (cfg.preparar) cfg.preparar(o);
+      var campos = cfg.campos.map(function (x) { return Object.assign({}, x); });
+      var dentro = abrirDlg('<form id="eg-form" class="m-form" novalidate><div class="m-dlg-topo"><h2>' + (i >= 0 ? L('Editar', 'Edit') : cfg.novoRot) + '</h2><button type="button" class="visor-x" data-fechar aria-label="' + esc(tm('cancelar')) + '">×</button></div>' +
+        formGen(campos, o, cfg.pasta || cfg.chave) +
+        '<p class="m-aviso" hidden></p><div class="m-acoes"><button type="submit" class="botao">' + L('Salvar e publicar', 'Save and publish') + '</button><button type="button" class="botao contorno" data-fechar>' + tm('cancelar') + '</button>' +
+        (i >= 0 ? '<button type="button" class="m-link m-perigo" id="eg-apagar">' + L('Apagar', 'Delete') + '</button>' : '') + '</div></form>', true);
+      ligarUploadsGen(campos, dentro);
+      var ap = document.getElementById('eg-apagar'), conf = false;
+      if (ap) ap.addEventListener('click', function () {
+        if (!conf) { conf = true; ap.textContent = L('Clique de novo para apagar', 'Click again to delete'); return; }
+        lista.splice(i, 1); salvar().then(function () { dlgAtv().close(); }).catch(function () {});
+      });
+      document.getElementById('eg-form').addEventListener('submit', function (e) {
+        e.preventDefault(); lerGen(campos, o);
+        var falta = campos.filter(function (x) { return x.obrig && !pegar(o, x.k); })[0];
+        if (falta) return aviso(L('Preencha: ', 'Please fill in: ') + falta.rot.replace(/<[^>]+>/g, ''), 'erro', dentro);
+        if (cfg.antesDeSalvar) cfg.antesDeSalvar(o);
+        if (i >= 0) lista[i] = o; else lista.push(o);
+        aviso(tm('salvando'), '', dentro);
+        salvar().then(function () { dlgAtv().close(); }).catch(function (er) { aviso(tm('erro') + (er.message || er), 'erro', dentro); });
+      });
+    }
+  }
+  /* uma ficha única (coordenação) */
+  function edFicha(cfg) {
+    var o = copia(D[CHAVE_D[cfg.chave]]);
+    var campos = cfg.campos.map(function (x) { return Object.assign({}, x); });
+    var c = document.getElementById('ed-corpo');
+    c.innerHTML = (cfg.intro ? '<p class="meta">' + cfg.intro + '</p>' : '') + '<div class="m-form ed-ficha">' + formGen(campos, o, cfg.chave) + '<p class="m-aviso" hidden></p></div>' + rodapeEd(cfg.chave, cfg.ver);
+    ligarUploadsGen(campos, c);
+    document.getElementById('ed-salvar').addEventListener('click', function () {
+      lerGen(campos, o); if (cfg.antesDeSalvar) cfg.antesDeSalvar(o);
+      salvarConteudo(cfg.chave, o).then(function () { if (cfg.depois) cfg.depois(); edFicha(cfg); }).catch(function () {});
+    });
+    ligarHistorico(function () { if (cfg.depois) cfg.depois(); edFicha(cfg); });
+  }
+  function opcoesProjetos() { return [['', '—']].concat((D.projetos.projetos || []).map(function (p) { return [p.id, p.nome || p.id]; })); }
+  function idDe(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || ('item-' + Date.now()); }
+
+  function edCoordenacao() {
+    edFicha({ chave: 'coordenador', ver: '#/pessoa/' + (D.coordenador.id || 'victor-marchezini'),
+      intro: L('Página do coordenador, aberta ao clicar no nome dele na Equipe.', 'Coordinator page.'),
+      campos: [
+        { k: 'nome', rot: L('Nome', 'Name'), obrig: true, grupo: L('Apresentação', 'Introduction') }, { k: 'titulo', rot: L('Cargo / título (aparece embaixo do nome)', 'Title') },
+        { k: 'foto', rot: L('Foto', 'Photo'), tipo: 'imagem', max: 900 }, { k: 'bio', rot: L('Biografia', 'Biography'), tipo: 'area', linhas: 8 },
+        { k: 'formacao', rot: L('Formação', 'Education'), tipo: 'linhas', grupo: L('Trajetória', 'Career') }, { k: 'atuacao', rot: L('Atuação', 'Roles'), tipo: 'linhas' },
+        { k: 'premios', rot: L('Prêmios', 'Awards'), tipo: 'linhas', linhas: 3 }, { k: 'livros', rot: L('Livros', 'Books'), tipo: 'linhas' },
+        { k: 'links.lattes', rot: 'Lattes', tipo: 'url', grupo: L('Links', 'Links') }, { k: 'links.orcid', rot: L('ORCID (só o número)', 'ORCID (number only)') },
+        { k: 'links.researchgate', rot: 'ResearchGate', tipo: 'url' }, { k: 'links.linkedin', rot: 'LinkedIn', tipo: 'url' },
+        { k: 'titulo_en', rot: 'Title', en: true }, { k: 'bio_en', rot: 'Biography', tipo: 'area', linhas: 6, en: true },
+        { k: 'formacao_en', rot: 'Education', tipo: 'linhas', en: true }, { k: 'atuacao_en', rot: 'Roles', tipo: 'linhas', en: true }, { k: 'premios_en', rot: 'Awards', tipo: 'linhas', en: true }, { k: 'livros_en', rot: 'Books', tipo: 'linhas', en: true }
+      ] });
+  }
+  function edProjetos() {
+    edLista({ chave: 'projetos', raiz: 'projetos', novoRot: L('Novo projeto', 'New project'), ver: '#/projetos',
+      intro: L('A ordem aqui é a ordem em que os projetos aparecem no site.', 'Order here = order on the site.'),
+      titulo: function (x) { return x.nome; }, sub: function (x) { return [x.nome_completo, x.periodo].filter(Boolean).join(' · '); },
+      etiqueta: function (x) { return { 'em-andamento': L('Em andamento', 'Ongoing'), concluido: L('Concluído', 'Completed'), 'em-preparacao': L('Em preparação', 'Upcoming') }[x.status] || x.status || ''; },
+      novo: { nome: '', status: 'em-andamento', cor: '#176F80', parceiros: [], links: [], palavras_chave: [] },
+      antesDeSalvar: function (o) { if (!o.id) o.id = idDe(o.nome); },
+      campos: [
+        { k: 'nome', rot: L('Sigla ou nome curto', 'Short name'), obrig: true }, { k: 'nome_completo', rot: L('Nome completo', 'Full name') },
+        { k: 'status', rot: L('Situação', 'Status'), tipo: 'select', opts: [['em-andamento', L('Em andamento', 'Ongoing')], ['concluido', L('Concluído', 'Completed')], ['em-preparacao', L('Em preparação', 'Upcoming')]] },
+        { k: 'periodo', rot: L('Período (ex.: 2022–2026)', 'Period') }, { k: 'resumo', rot: L('Resumo (2 ou 3 frases)', 'Summary'), tipo: 'area', linhas: 3 },
+        { k: 'descricao', rot: L('Descrição completa', 'Full description'), tipo: 'area', linhas: 8 }, { k: 'financiamento', rot: L('Financiamento', 'Funding') },
+        { k: 'parceiros', rot: L('Parceiros', 'Partners'), tipo: 'linhas', linhas: 3 }, { k: 'palavras_chave', rot: L('Palavras-chave', 'Keywords'), tipo: 'linhas', linhas: 3 },
+        { k: 'instagram', rot: L('Instagram do projeto (sem @)', 'Project Instagram (no @)') }, { k: 'cor', rot: L('Cor do projeto', 'Colour'), tipo: 'color' },
+        { k: 'nome_completo_en', rot: 'Full name', en: true }, { k: 'resumo_en', rot: 'Summary', tipo: 'area', linhas: 3, en: true }, { k: 'descricao_en', rot: 'Description', tipo: 'area', linhas: 6, en: true }
+      ] });
+  }
+  function edPublicacoes() {
+    edLista({ chave: 'publicacoes-manuais', raiz: 'publicacoes', novoRot: L('Nova publicação', 'New publication'), ver: '#/publicacoes', ordenar: false,
+      intro: L('Para o que o site não encontra sozinho no ORCID: livros, capítulos, relatórios, artigos antigos. O resto entra automaticamente.', 'For items not found automatically via ORCID.'),
+      titulo: function (x) { return x.titulo; }, sub: function (x) { return [x.ano, x.veiculo, x.autores_texto].filter(Boolean).join(' · '); }, etiqueta: function (x) { return x.tipo || ''; },
+      novo: { tipo: 'artigo', autores: [], projetos: [] },
+      antesDeSalvar: function (o) { o.ano = +o.ano || o.ano; o.projetos = o.projeto ? [o.projeto] : []; delete o.projeto; },
+      campos: [
+        { k: 'titulo', rot: L('Título', 'Title'), obrig: true }, { k: 'autores_texto', rot: L('Autores (como devem aparecer)', 'Authors') },
+        { k: 'ano', rot: L('Ano', 'Year'), tipo: 'number', obrig: true },
+        { k: 'tipo', rot: L('Tipo', 'Type'), tipo: 'select', opts: [['artigo', L('Artigo', 'Article')], ['livro', L('Livro', 'Book')], ['capitulo', L('Capítulo', 'Chapter')], ['relatorio', L('Relatório', 'Report')], ['outro', L('Outro', 'Other')]] },
+        { k: 'veiculo', rot: L('Revista, editora ou evento', 'Journal / publisher') }, { k: 'url', rot: L('Link (DOI ou página)', 'Link (DOI)'), tipo: 'url' },
+        { k: 'projeto', rot: L('Projeto relacionado', 'Related project'), tipo: 'select', opts: opcoesProjetos }
+      ] });
+  }
+  function edAgenda() {
+    edLista({ chave: 'agenda', raiz: 'eventos', novoRot: L('Novo evento', 'New event'), ver: '#/agenda', ordenar: false,
+      intro: L('Eventos que aparecem na Agenda pública. Também entram sozinhos os do Google Agenda do grupo e as atividades marcadas como públicas.', 'Public calendar events (Google Calendar and public activities appear automatically too).'),
+      vazio: function (x) { return !x.titulo && !x.inicio; },
+      titulo: function (x) { return x.titulo; }, sub: function (x) { return [x.inicio, x.hora, x.local].filter(Boolean).join(' · '); }, etiqueta: function (x) { return x.tipo || ''; },
+      novo: { tipo: 'organizado', pular: [] },
+      campos: [
+        { k: 'titulo', rot: L('Título', 'Title'), obrig: true },
+        { k: 'tipo', rot: L('Tipo', 'Type'), tipo: 'select', opts: TIPOS_AG.filter(function (x) { return x !== 'feriado'; }).map(function (x) { return [x, t('ag_' + x) || x]; }) },
+        { k: 'inicio', rot: L('Data', 'Date'), tipo: 'date', obrig: true }, { k: 'fim', rot: L('Até (se durar vários dias)', 'Until'), tipo: 'date' },
+        { k: 'hora', rot: L('Horário (ex.: 14h ou 14:00–16:00)', 'Time') }, { k: 'local', rot: L('Local', 'Place') },
+        { k: 'descricao', rot: L('Descrição', 'Description'), tipo: 'area', linhas: 3 }, { k: 'link', rot: L('Link (inscrição, transmissão…)', 'Link'), tipo: 'url' },
+        { k: 'projeto', rot: L('Projeto relacionado', 'Related project'), tipo: 'select', opts: opcoesProjetos },
+        { k: 'titulo_en', rot: 'Title', en: true }, { k: 'descricao_en', rot: 'Description', tipo: 'area', linhas: 3, en: true }
+      ] });
+  }
+  function edBanco() {
+    edLista({ chave: 'pesquisas', raiz: 'pesquisas', novoRot: L('Nova pesquisa', 'New study'), ver: '#/dados', ordenar: false,
+      intro: L('Cada pesquisa do Banco de dados: metodologia, aprovação ética e o arquivo principal para baixar. Variáveis e gráficos avançados de cada base continuam sendo ajustados por quem cuida do site.', 'Each study in the database.'),
+      titulo: function (x) { var p = (D.projetos.projetos || []).filter(function (y) { return y.id === x.id; })[0]; return p ? (p.nome + (p.nome_completo && !/^\[/.test(p.nome_completo) ? ' — ' + p.nome_completo : '')) : x.id; },
+      preparar: function (o) { var c0 = (o.conjuntos || [])[0]; if (c0 && !c0.exemplo) { o._arq = c0.arquivo || c0.url || ''; o._arq_tit = c0.titulo || ''; o._arq_fmt = c0.formato || ''; o._arq_lic = c0.licenca || ''; } },
+      sub: function (x) { return [x.abrangencia, (x.conjuntos || []).length + ' ' + L('base(s)', 'dataset(s)')].filter(Boolean).join(' · '); },
+      novo: { etica: { aplica: true }, conjuntos: [] },
+      antesDeSalvar: function (o) {
+        var c0 = (o.conjuntos = o.conjuntos || [])[0];
+        if (o._arq || o._arq_tit) { if (!c0) { c0 = { id: o.id + '-dados', variaveis: [] }; o.conjuntos.unshift(c0); } c0.arquivo = o._arq; c0.titulo = o._arq_tit || c0.titulo; c0.formato = o._arq_fmt || c0.formato; c0.licenca = o._arq_lic || c0.licenca; c0.exemplo = false; }
+        delete o._arq; delete o._arq_tit; delete o._arq_fmt; delete o._arq_lic;
+      },
+      campos: [
+        { k: 'id', rot: L('Projeto desta pesquisa', 'Project of this study'), tipo: 'select', opts: function () { return opcoesProjetos().slice(1); }, obrig: true, grupo: L('Pesquisa', 'Study'), dica: L('Cada pesquisa fica ligada a um projeto. Para um projeto novo, cadastre-o antes em Projetos.', 'Each study belongs to a project.') },
+        { k: 'abrangencia', rot: L('Abrangência (ex.: municípios do litoral de SP)', 'Coverage') },
+        { k: 'metodologia', rot: L('Metodologia', 'Methodology'), tipo: 'area', linhas: 5 },
+        { k: 'etica.aplica', rot: L('Passou por comitê de ética', 'Ethics review applies'), tipo: 'bool', grupo: L('Ética em pesquisa', 'Research ethics') },
+        { k: 'etica.comite', rot: L('Comitê de ética', 'Ethics committee') }, { k: 'etica.caae', rot: 'CAAE' }, { k: 'etica.parecer', rot: L('Número do parecer', 'Approval number') },
+        { k: 'etica.data_aprovacao', rot: L('Data da aprovação', 'Approval date'), tipo: 'date' }, { k: 'etica.documento', rot: L('Parecer (PDF)', 'Approval (PDF)'), tipo: 'arquivo' },
+        { k: '_arq_tit', rot: L('Nome da base de dados', 'Dataset name'), grupo: L('Base para baixar', 'Dataset') }, { k: '_arq', rot: L('Arquivo da base (CSV, XLSX…) ou link do repositório', 'Dataset file or link'), tipo: 'arquivo' },
+        { k: '_arq_fmt', rot: L('Formato (ex.: CSV)', 'Format') }, { k: '_arq_lic', rot: L('Licença (ex.: CC BY 4.0)', 'Licence') },
+        { k: 'abrangencia_en', rot: 'Coverage', en: true }, { k: 'metodologia_en', rot: 'Methodology', tipo: 'area', linhas: 4, en: true }
+      ] });
+  }
+
   /* =================== INSTAGRAM DOS PROJETOS (etapa 5) =================== */
   var ICO_IG2 = '<svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M12 7.3a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm4.9-8.9a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2zM12 4c2.6 0 2.9 0 3.9.1 2.6.1 3.9 1.4 4 4 .1 1 .1 1.3.1 3.9s0 2.9-.1 3.9c-.1 2.6-1.4 3.9-4 4-1 .1-1.3.1-3.9.1s-2.9 0-3.9-.1c-2.6-.1-3.9-1.4-4-4C4 14.9 4 14.6 4 12s0-2.9.1-3.9c.1-2.6 1.4-3.9 4-4C9.1 4 9.4 4 12 4zm0-1.7c-2.6 0-3 0-4 .1-3.6.2-5.5 2.1-5.7 5.7-.1 1-.1 1.4-.1 4s0 3 .1 4c.2 3.6 2.1 5.5 5.7 5.7 1 .1 1.4.1 4 .1s3 0 4-.1c3.6-.2 5.5-2.1 5.7-5.7.1-1 .1-1.4.1-4s0-3-.1-4c-.2-3.6-2.1-5.5-5.7-5.7-1-.1-1.4-.1-4-.1z"/></svg>';
   function usuarioIg(u) { return String(u || '').trim().replace(/^@/, '').toLowerCase().replace(/[^a-z0-9._]/g, ''); }
@@ -3240,7 +3468,7 @@
       'Na aba <b>Equipe e permissões</b>, procure a pessoa na lista <b>Pessoas com conta</b>.',
       'Embaixo do nome aparecem os botões <b>Biblioteca, Agenda, Banco de dados, Equipe, Projetos e Notícias</b>.',
       'Clique num botão para <b>liberar</b> aquela área (ele fica azul). Clique de novo para <b>retirar</b> (ele fica branco). Salva sozinho.',
-      'O que cada um permite: <b>Biblioteca</b> = acrescentar e editar materiais da Biblioteca (aba Editar o site); <b>Agenda</b> = publicar atividades na agenda pública do site; <b>Equipe</b> = editar o perfil dos colegas e cadastrar egressos. Banco de dados, Projetos e Notícias serão usados nas próximas etapas.',
+      'O que cada um permite: <b>Biblioteca</b> = acrescentar e editar materiais da Biblioteca (aba Editar o site); <b>Agenda</b> = publicar atividades na agenda pública do site; <b>Equipe</b> = editar o perfil dos colegas e cadastrar egressos. <b>Projetos</b>, <b>Notícias</b> (publicações) e <b>Banco de dados</b> = editar essas partes em Editar o site; <b>Editor do site (tudo)</b> = editar todas as partes do site.',
       'Você, como coordenação, já pode tudo. Não precisa marcar nada para você.'
     ]],
     coord: ['Colocar outra pessoa na coordenação', [
@@ -3290,6 +3518,18 @@
       'Copie o link. Você tem dois: <b>só as minhas</b> e <b>todas do grupo</b>.',
       'Clique em <b>Abrir o Google Agenda</b>, cole o link no campo <b>URL da agenda</b> e clique em <b>Adicionar agenda</b>.',
       'Pronto. O que for criado no site aparece no seu Google Agenda (o Google atualiza sozinho, de algumas em algumas horas). O que está na sua agenda pessoal <b>não</b> vem para o site.'
+    ]],
+    editor_site: ['Dar a alguém a função de Editor do site', [
+      'Abra <b>Equipe e permissões</b> e ache a pessoa na lista <b>Pessoas com conta</b>.',
+      'Clique no botão <b>Editor do site (tudo)</b> para ele ficar azul.',
+      'Pronto: na próxima vez que essa pessoa entrar, ela vê a aba <b>Editar o site</b> com todas as partes (página inicial, carrossel, coordenação, projetos, publicações, Biblioteca, Banco de dados e Agenda).',
+      'Ela não ganha acesso a Equipe e permissões nem ao Instagram: isso continua só com a coordenação. Para tirar a função, clique no botão de novo.'
+    ]],
+    editar_listas: ['Editar projetos, publicações, Banco de dados e agenda', [
+      'Em <b>Editar o site</b>, escolha a parte: <b>Projetos</b>, <b>Publicações</b>, <b>Banco de dados</b> ou <b>Agenda</b>.',
+      'Aparece a lista do que já existe. Clique em <b>Editar</b> ao lado de um item para mudar, ou no botão <b>+ Novo</b> para acrescentar.',
+      'Preencha o formulário. Onde houver arquivo ou imagem, clique em <b>Escolher</b> e selecione no computador, ou cole um link.',
+      'Clique em <b>Salvar e publicar</b>. A mudança aparece no site na hora. Em Projetos, use as setas ↑ ↓ para mudar a ordem.'
     ]],
     editar_site: ['Mudar os textos da página inicial', [
       'Abra a aba <b>Editar o site</b> e clique em <b>Página inicial</b>.',
@@ -3345,7 +3585,7 @@
     document.getElementById('m-corpo').innerHTML = '<div class="guia-pagina"><p class="lead">' + tm('guia_lead') + '</p>' +
       '<h2>' + tm('guia_pessoas') + '</h2>' + guiaCoord(['aprovar', 'permissoes', 'concluir', 'externas', 'editar', 'coord', 'senha']) +
       '<h2>' + tm('guia_atv') + '</h2>' + guiaCoord(['atividades', 'comentar', 'publicar', 'google']) +
-      '<h2>' + L('Editar o site', 'Edit the website') + '</h2>' + guiaCoord(['editar_site', 'editar_carrossel', 'editar_biblioteca', 'instagram', 'historico']) + '</div>';
+      '<h2>' + L('Editar o site', 'Edit the website') + '</h2>' + guiaCoord(['editor_site', 'editar_site', 'editar_carrossel', 'editar_biblioteca', 'editar_listas', 'instagram', 'historico']) + '</div>';
   }
 
   P.contato = function () {
@@ -3460,7 +3700,7 @@
       .then(function (j) { D[k] = j || {}; });
   })).then(function () {
     aplicarIdioma();
-    Promise.all([carregarEquipePublica(), carregarAgendaSite(), carregarConteudo()]).then(function () { return carregarInstagram(); }).then(function () {
+    Promise.all([carregarEquipePublica(), carregarAgendaSite(), carregarConteudo()]).then(function () { aplicarLogo(); return carregarInstagram(); }).then(function () {
       aplicarIdioma();
       window.addEventListener('hashchange', function () { rota(); });
       rota();
