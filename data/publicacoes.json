@@ -1,6 +1,6 @@
 {
   "_como_editar": "Gerado automaticamente. Para esconder um item, use \"oculto\": true. Para ligar a um projeto à mão, use \"projetos_extra\": [\"id-do-projeto\"]. Esses dois campos são preservados nas próximas atualizações.",
-  "atualizado_em": "2026-12-02",
+  "atualizado_em": "2026-12-07",
   "itens": [
     {
       "id": "doi:10.1016/j.ssci.2026.107569",
@@ -1960,6 +1960,21 @@
       "veiculo": "",
       "url": "https://doi.org/10.5194/egusphere-egu2020-6175",
       "autores_texto": "Ana Carolina Moreira Pessôa, Liana O. Anderson, Rafael Suertegaray Rossato, Víctor Marchezini, Bruna Maria Pechini Bento, Sacha M. O. Siani et al.",
+      "autores": [
+        "victor-marchezini"
+      ],
+      "projetos": [],
+      "origem": "openalex"
+    },
+    {
+      "id": "doi:10.1093/acrefore/9780199389407.013.333",
+      "titulo": "Non-Governmental Organizations and Natural Hazard Governance in Latin America and the Caribbean",
+      "ano": 2020,
+      "data": "2020-01-30",
+      "tipo": "outro",
+      "veiculo": "Oxford University Press eBooks",
+      "url": "https://doi.org/10.1093/acrefore/9780199389407.013.333",
+      "autores_texto": "Alonso Brenes, Víctor Marchezini, Ben Wisner",
       "autores": [
         "victor-marchezini"
       ],

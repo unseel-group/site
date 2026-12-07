@@ -1,7 +1,46 @@
 {
   "_como_editar": "Atualizado automaticamente toda semana pela busca de notícias. Para esconder uma notícia errada, mude \"oculto\" para true (não apague: senão ela volta na próxima busca). Você também pode acrescentar itens à mão com origem \"manual\".",
-  "atualizado_em": "2026-12-02",
+  "atualizado_em": "2026-12-07",
   "itens": [
+    {
+      "titulo": "New assessment reveals gaps in Brazil's local disaster planning and warning systems",
+      "fonte": "Phys.org",
+      "data": "2026-12-04",
+      "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE55SS05OEZqcllYelFWMm1SbXZINmVWRldia0N0UU9GX1ZGdXpyd0tpMWdmQXg4UjNiNzBVSnZ3V0dzNVhVWDZBZTQwS3hBTHZZZXBpYnpLNFNrUm1IbGp0eVhqOXZ3TkpjU2FFb1hYbm85Vlc5Mk16eA?oc=5",
+      "tipo": "noticia",
+      "pessoas": [
+        "victor-marchezini"
+      ],
+      "projetos": [],
+      "origem": "google-noticias",
+      "oculto": false
+    },
+    {
+      "titulo": "Tres de cada diez municipios brasileños no tienen un plan de contingencia ante desastres climáticos",
+      "fonte": "EurekAlert!",
+      "data": "2026-12-02",
+      "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE9hMl9ISWJQS2NjRVRyY3NjMjR6Qi15T21KakV4NG9zZUpRWE9xdkpNX28yTzVmbXY5eXRjWlZ2bTRYZ0piUlNKX2Y1bjNjTzFRelNXems2RkFvckNXR1NIRVZ3M2lQaExuNjE4LTE2bWhlNlU?oc=5",
+      "tipo": "noticia",
+      "pessoas": [
+        "victor-marchezini"
+      ],
+      "projetos": [],
+      "origem": "google-noticias",
+      "oculto": false
+    },
+    {
+      "titulo": "São Sebastião recebe workshop internacional sobre resiliência costeira e prevenção climática",
+      "fonte": "REDE BRASIL DE TELEVISÃO",
+      "data": "2026-11-13",
+      "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxQb0IxMHZrMUtZQk1kZWNjRlh5bUNPei1FancyYmp6RFlPSW8zeUVjYzFmUUtEVVdLVndjR0x3eF96cUdBN2c5ZGNfQm50UU9IS1NlWmVTZGxGb1JvNGp2bE9vVWRuU2FFM25qbm1paFRZZTk5NEc0UFZVZ2k3Zy0zYU5uNUVnR21HYXNHYXd6RC1qaElZZzB5V2I5bFZqYVp1dDk1bHlGR0JvUzZVcU9aY2prbzNHdFlBU2VhTWg0X1lMamIt?oc=5",
+      "tipo": "noticia",
+      "pessoas": [
+        "victor-marchezini"
+      ],
+      "projetos": [],
+      "origem": "google-noticias",
+      "oculto": false
+    },
     {
       "titulo": "Três em cada dez cidades não têm plano contra desastres climáticos",
       "fonte": "Agência Brasil",
@@ -323,6 +362,19 @@
       "fonte": "O GLOBO",
       "data": "2020-12-14",
       "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxObm5tQlUzek83SGszc0ViTlBGOW5IaExNRjJRZk9wOHR6MnU5c2QtT3NoN21NVHZSTTBBckprcXFZN0Rqanowd1VzQUR1UkRBRUIyeHoteHUxcGd1cGpkY3pOTjlFZmRnXzFTa0FtY2JJanBzcWZ5dXZxMmxKLUNTMEZ1QUh0T2xTcFAtYnZSQTdDUE1aVV9jNW1VQUdIWWk4NWJ2ZExqYkFHVi1jTEZwZDNxTmhyNGlH0gHHAUFVX3lxTE14Vzh5dEMxN2F1V19mcXlkLVRwZnRiQ290Q1piLUJ2cndRR2JBcE5ZN2UzVnJqLWlmTWVwNTF5YnEtTEpwbTB4bDRnOWJ5ZVpnN2xnYmtwYlE2YkRRZ1pjNXlFYnZZenpKaUU4X1VSaXluOFA2UWFHSi1jUk8taWZrSk5kVkc3Y0kyM3NSVVhpek5zMVYxRndRYXBCai1KX0FycDdZNU5MQ1pxcDlEb2VxcExWS0EzOWJXU0JVR1lKS0ZlUi1OUUU?oc=5",
+      "tipo": "noticia",
+      "pessoas": [
+        "victor-marchezini"
+      ],
+      "projetos": [],
+      "origem": "google-noticias",
+      "oculto": false
+    },
+    {
+      "titulo": "Pesquisa analisa aplicação dos recursos financeiros para socorro e resposta a desastres",
+      "fonte": "GOV.BR",
+      "data": "2020-09-01",
+      "url": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxPM19XdlhRMUZYS1FaZ1l4WlZPSTk4RW1aNnZLbTdhU08yMTVHVTFMNzV3R2otdVNFQlZ1bnBRdzhSTVdvRlBsdFZfMG9JTHhzTkxpaUlaVW5TbFpxckxnU0F5X0MzQUpUU0FmY0F2S2IwV1FRdElNd2pTUTI3dXo0YWMxdzlxRnJGcGVLSVc5amVuclk1NXFPYVA5WnIzQW1XNzB1d0t6ZktMMl91OUZrMFluQ3JWSzZvaHdLdW5nTjBTdnpaMGJpQzRNY3BoelJrcU1ncWpQd1NSOTViUFdV?oc=5",
       "tipo": "noticia",
       "pessoas": [
         "victor-marchezini"
