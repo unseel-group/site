@@ -1,7 +1,33 @@
 {
   "_como_editar": "Atualizado automaticamente toda semana pela busca de notícias. Para esconder uma notícia errada, mude \"oculto\" para true (não apague: senão ela volta na próxima busca). Você também pode acrescentar itens à mão com origem \"manual\".",
-  "atualizado_em": "2026-12-07",
+  "atualizado_em": "2026-12-14",
   "itens": [
+    {
+      "titulo": "Pesquisadores do Brasil e da África do Sul realizam atividades de campo sobre riscos climáticos em São Sebastião",
+      "fonte": "T7news",
+      "data": "2026-12-09",
+      "url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxPN2ZMS285Zk13SUhRUVZHOW9NVzE3Z2VRVF9IeEhkRmZCdUdKOFNnZDBmWER5OTctOVRpYUhPY2Y2NUZYNDUweHZ3Y2MwdHE0VGRyNXZ3Vks2WV9Rd2kwck5NVktNcC1RS3pjWGVUUEtNOGV1Z01KVHhBOXVRT3h5QmdpWmRuYXRCeEk2WG8yT3NJZk5iM2Vicmg1TVlZNllBbkJ4Ry1tbnVGR2J2NkJhT2xXbzRQNFV6T2tpWk5JS0hFNDVhLXctOXg1cmM1RkMtVGNWR3BxR0t1QQ?oc=5",
+      "tipo": "noticia",
+      "pessoas": [
+        "victor-marchezini"
+      ],
+      "projetos": [],
+      "origem": "google-noticias",
+      "oculto": false
+    },
+    {
+      "titulo": "Como funcionam os alertas da Defesa Civil que chegam diretamente aos celulares?",
+      "fonte": "Por Dentro de Tudo",
+      "data": "2026-12-08",
+      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOclEyb1lNeXJSXzREUm9lQVBlZGRwUm9fTjZPN3l3cktyYmZNNTVLRklxUjBaSDFJN3BKc1RBdjhSaHFWWE5CMFN4d21WS0l6SU5EQUtRWDlpVzdXUzVTbkN0TnNSWmJJVndZVE41VGZaZmJkTmJVUWNKT0RwWVhzalotSVUxR0tHSkJrMFRSZk40a21IZlRFejVwNTlZOUladTRRN29RY2lLRi1rc3Aw?oc=5",
+      "tipo": "noticia",
+      "pessoas": [
+        "victor-marchezini"
+      ],
+      "projetos": [],
+      "origem": "google-noticias",
+      "oculto": false
+    },
     {
       "titulo": "New assessment reveals gaps in Brazil's local disaster planning and warning systems",
       "fonte": "Phys.org",
@@ -343,6 +369,19 @@
       "oculto": false
     },
     {
+      "titulo": "As causas pouco lembradas das inundações",
+      "fonte": "Revista Pesquisa FAPESP",
+      "data": "2022-01-21",
+      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQSmZ6dzhlUVl1X2t3YnN6QTh4aHBmb2xWSEpsVUNncV9rVVBzSFlDYWhHUDdkVzk5dFo4UTBtekd0ZndJaVFRZlhNS1AzMnM5ZjZKSkQtcEZOdTN5ekNtNFNKelcyeTFYQTdaYW1XMHZoWDd4RUFqZHZaMlloUWpnbA?oc=5",
+      "tipo": "noticia",
+      "pessoas": [
+        "victor-marchezini"
+      ],
+      "projetos": [],
+      "origem": "google-noticias",
+      "oculto": false
+    },
+    {
       "titulo": "Equipe do Projeto Elos apresenta propostas para implementação da Política Nacional de Proteção e Defesa Civil",
       "fonte": "www.gov.br",
       "data": "2021-12-01",
@@ -375,6 +414,19 @@
       "fonte": "GOV.BR",
       "data": "2020-09-01",
       "url": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxPM19XdlhRMUZYS1FaZ1l4WlZPSTk4RW1aNnZLbTdhU08yMTVHVTFMNzV3R2otdVNFQlZ1bnBRdzhSTVdvRlBsdFZfMG9JTHhzTkxpaUlaVW5TbFpxckxnU0F5X0MzQUpUU0FmY0F2S2IwV1FRdElNd2pTUTI3dXo0YWMxdzlxRnJGcGVLSVc5amVuclk1NXFPYVA5WnIzQW1XNzB1d0t6ZktMMl91OUZrMFluQ3JWSzZvaHdLdW5nTjBTdnpaMGJpQzRNY3BoelJrcU1ncWpQd1NSOTViUFdV?oc=5",
+      "tipo": "noticia",
+      "pessoas": [
+        "victor-marchezini"
+      ],
+      "projetos": [],
+      "origem": "google-noticias",
+      "oculto": false
+    },
+    {
+      "titulo": "Nova Friburgo recebe seminário de prevenção a desastres naturais",
+      "fonte": "Portal Multiplix",
+      "data": "2019-12-17",
+      "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQbTNZYVVJY2d5RmdsRlMzZ0EzTy1KQmp1LXZPUEZJcGlRN0Q2UUVhUHhMbl9NZ3hjemxjWTNlcTRVTFdGc2hOa1MtU1UzeUR6QTNCU2dnT2xNaGxfT3VrcWZpR1c2WmtMcmpBQXBMa1pacmMxRmEtbnZSMFEzdEhNX3gyTkJYM3hGZWJCRnY1UW5keUxSTWc5ZTk5V1NQVF9DLUJRU2tyMVphWkE1dVd2bC10VEN1dGNDVmJj?oc=5",
       "tipo": "noticia",
       "pessoas": [
         "victor-marchezini"

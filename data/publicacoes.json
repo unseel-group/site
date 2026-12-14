@@ -1,6 +1,6 @@
 {
   "_como_editar": "Gerado automaticamente. Para esconder um item, use \"oculto\": true. Para ligar a um projeto à mão, use \"projetos_extra\": [\"id-do-projeto\"]. Esses dois campos são preservados nas próximas atualizações.",
-  "atualizado_em": "2026-12-07",
+  "atualizado_em": "2026-12-14",
   "itens": [
     {
       "id": "doi:10.1016/j.ssci.2026.107569",
@@ -25,7 +25,7 @@
       "tipo": "artigo",
       "veiculo": "Disaster Prevention and Management An International Journal",
       "url": "https://doi.org/10.1108/dpm-02-2026-0072",
-      "autores_texto": " Janaina de Alencar Mota e Silva, Paula Sayeko Souza Oda, Víctor Marchezini",
+      "autores_texto": "Janaina de Alencar Mota e Silva, Paula Sayeko Souza Oda, Víctor Marchezini",
       "autores": [
         "victor-marchezini",
         "4fbebb8e-7542-467b-9867-0fbf900c7c8e"
@@ -166,7 +166,7 @@
       "tipo": "artigo",
       "veiculo": "Geografia (Rio Claro)",
       "url": "https://doi.org/10.5016/geografia.v51i1.18602",
-      "autores_texto": " Janaina de Alencar Mota e Silva, Viviana Aguilar Muñoz, Víctor Marchezini",
+      "autores_texto": "Janaina de Alencar Mota e Silva, Viviana Aguilar Muñoz, Víctor Marchezini",
       "autores": [
         "victor-marchezini"
       ],
@@ -302,7 +302,7 @@
       "tipo": "artigo",
       "veiculo": "Biblioteca Digital da Memória Científica do INPE (National Institute for Space Research)",
       "url": "http://urlib.net/sid.inpe.br/mtc-m16c/2026/11.25.17.16",
-      "autores_texto": " Felipe Eduardo Cezarini, Paula Sayeko Souza Oda, Evandro Albiach Branco,  Gustavo Felipe Balué Arcoverde, Víctor Marchezini, Gabriela Spanghero Lotta",
+      "autores_texto": "Felipe Eduardo Cezarini, Paula Sayeko Souza Oda, Evandro Albiach Branco, Gustavo Felipe Balué Arcoverde, Víctor Marchezini, Gabriela Spanghero Lotta",
       "autores": [
         "victor-marchezini",
         "4fbebb8e-7542-467b-9867-0fbf900c7c8e"
@@ -318,7 +318,7 @@
       "tipo": "artigo",
       "veiculo": "Biblioteca Digital da Memória Científica do INPE (National Institute for Space Research)",
       "url": "http://urlib.net/sid.inpe.br/mtc-m21d/2026/08.19.14.17",
-      "autores_texto": " Felipe Eduardo Cezarini, Paula Sayeko Souza Oda, Evandro Albiach Branco",
+      "autores_texto": "Felipe Eduardo Cezarini, Paula Sayeko Souza Oda, Evandro Albiach Branco",
       "autores": [
         "4fbebb8e-7542-467b-9867-0fbf900c7c8e"
       ],
@@ -772,7 +772,7 @@
       "tipo": "artigo",
       "veiculo": "Biblioteca Digital da Memória Científica do INPE (National Institute for Space Research)",
       "url": "http://urlib.net/sid.inpe.br/mtc-m16c/2026/02.17.14.26",
-      "autores_texto": "Ana Carolina Bichoffe,  Larissa Sant'Anna Fernandes, Mariana Marques Wolf, Yumi Okumura Moliné,  Janaina de Alencar Mota e Silva, Caroline Coura et al.",
+      "autores_texto": "Ana Carolina Bichoffe, Larissa Sant'Anna Fernandes, Mariana Marques Wolf, Yumi Okumura Moliné, Janaina de Alencar Mota e Silva, Caroline Coura et al.",
       "autores": [
         "victor-marchezini"
       ],
@@ -787,7 +787,7 @@
       "tipo": "artigo",
       "veiculo": "Biblioteca Digital da Memória Científica do INPE (National Institute for Space Research)",
       "url": "http://urlib.net/sid.inpe.br/mtc-m16c/2026/02.17.20.03",
-      "autores_texto": "Thaís Aparecida Cortez Pinto, Enrique Vieira Mattos,  Diego Oliveira de Souza, Paula Sayeko Souza Oda",
+      "autores_texto": "Thaís Aparecida Cortez Pinto, Enrique Vieira Mattos, Diego Oliveira de Souza, Paula Sayeko Souza Oda",
       "autores": [
         "4fbebb8e-7542-467b-9867-0fbf900c7c8e"
       ],
@@ -802,7 +802,7 @@
       "tipo": "artigo",
       "veiculo": "Biblioteca Digital da Memória Científica do INPE (National Institute for Space Research)",
       "url": "http://urlib.net/sid.inpe.br/mtc-m16c/2026/02.17.18.59",
-      "autores_texto": "Alexandre Germano Marciano, Elias Zgheib, André Luiz Vieira Barouch,  Pollyana dos Reis Mendes Marciano, Paula Sayeko Souza Oda, Alexandre Augusto Barbosa",
+      "autores_texto": "Alexandre Germano Marciano, Elias Zgheib, André Luiz Vieira Barouch, Pollyana dos Reis Mendes Marciano, Paula Sayeko Souza Oda, Alexandre Augusto Barbosa",
       "autores": [
         "4fbebb8e-7542-467b-9867-0fbf900c7c8e"
       ],
@@ -1907,21 +1907,6 @@
       "origem": "openalex"
     },
     {
-      "id": "doi:10.1590/0103-11042020e203",
-      "titulo": "Pesquisa transdisciplinar como suporte ao planejamento de ações de gestão de risco de desastres",
-      "ano": 2020,
-      "data": "2020-07-01",
-      "tipo": "artigo",
-      "veiculo": "Saúde em Debate",
-      "url": "https://doi.org/10.1590/0103-11042020e203",
-      "autores_texto": "Víctor Marchezini",
-      "autores": [
-        "victor-marchezini"
-      ],
-      "projetos": [],
-      "origem": "openalex"
-    },
-    {
       "id": "doi:10.1590/0103-11042020e220",
       "titulo": "Mudanças na exposição da população à fumaça gerada por incêndios florestais na Amazônia: o que dizem os dados sobre desastres e qualidade do ar?",
       "ano": 2020,
@@ -1930,6 +1915,21 @@
       "veiculo": "Saúde em Debate",
       "url": "https://doi.org/10.1590/0103-11042020e220",
       "autores_texto": "Liana O. Anderson, Víctor Marchezini",
+      "autores": [
+        "victor-marchezini"
+      ],
+      "projetos": [],
+      "origem": "openalex"
+    },
+    {
+      "id": "doi:10.1590/0103-11042020e203",
+      "titulo": "Pesquisa transdisciplinar como suporte ao planejamento de ações de gestão de risco de desastres",
+      "ano": 2020,
+      "data": "2020-07-01",
+      "tipo": "artigo",
+      "veiculo": "Saúde em Debate",
+      "url": "https://doi.org/10.1590/0103-11042020e203",
+      "autores_texto": "Víctor Marchezini",
       "autores": [
         "victor-marchezini"
       ],
@@ -2034,7 +2034,7 @@
       "tipo": "artigo",
       "veiculo": "International Journal of Disaster Risk Reduction",
       "url": "https://doi.org/10.1016/j.ijdrr.2019.101395",
-      "autores_texto": "Viviana Aguilar Muñoz, Barbara E. Carby, Enrique A. Castellanos Abella, Omar Dario Cardona, Tania López-Marrero, Víctor Marchezini et al.",
+      "autores_texto": "Viviana Aguilar Muñoz, Barbara E. Carby, E.A. Castellanos Abella, Omar Dario Cardona, Tania López-Marrero, Víctor Marchezini et al.",
       "autores": [
         "victor-marchezini"
       ],
@@ -2394,7 +2394,7 @@
       "tipo": "capitulo",
       "veiculo": "Biblioteca Digital da Memória Científica do INPE (National Institute for Space Research)",
       "url": "http://urlib.net/8JMKD3MGP3W34P/3Q53NUB",
-      "autores_texto": "Víctor Marchezini, Luciana R. Londe, Tiago Bernardes,  Rodrigo Silva da Conceição,  Elisa Volker dos Santos, Silvia Midori Saito et al.",
+      "autores_texto": "Víctor Marchezini, Luciana R. Londe, Tiago Bernardes, Rodrigo Silva da Conceição, Elisa Volker dos Santos, Silvia Midori Saito et al.",
       "autores": [
         "victor-marchezini"
       ],
