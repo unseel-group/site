@@ -6,7 +6,7 @@
 -- Como funciona:
 --  1. A coordenação (ou quem pode cuidar da "Equipe") clica em "Convidar"
 --     e escreve o e-mail da pessoa.
---  2. O robô do GitHub (o mesmo dos avisos, a cada 15 min) manda o e-mail
+--  2. O robô do GitHub (o mesmo dos avisos, a cada 5 min) manda o e-mail
 --     de convite pelo Gmail do UNSEEL.
 --  3. A pessoa clica no link, faz o cadastro com aquele e-mail e, assim que
 --     confirma o e-mail, já entra aprovada. Se ela estava em "Pessoas sem

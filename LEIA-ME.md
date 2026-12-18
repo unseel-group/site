@@ -195,7 +195,7 @@ O mapa é desenhado pelo próprio site (sem serviço externo). Para atualizar co
    - `GMAIL_USER` = unseel.group@gmail.com
    - `GMAIL_APP_PASSWORD` = as 16 letras da senha de app
 4. **Robô dos avisos:** no repositório, Add file → Create new file → nome `.github/workflows/avisos.yml` → cole o conteúdo do arquivo `avisos.yml` desta pasta → Commit changes.
-5. **Teste:** aba Actions → "Avisos por e-mail" → Run workflow. Depois disso ele roda sozinho a cada 15 minutos.
+5. **Teste:** aba Actions → "Avisos por e-mail" → Run workflow. Depois disso ele roda sozinho a cada 5 minutos.
 
 Nunca cole essas chaves em conversas, e-mails ou no código: só nos segredos do GitHub.
 
@@ -213,7 +213,7 @@ A animação de abertura foi retirada.
 
 ## 18. Etapa 8: convites por e-mail, cores e logo
 
-- **Convites:** em Área de membros → Pessoas sem conta, use **✉ Convidar** (ao lado de alguém da lista) ou **✉ Convidar alguém por e-mail**. O robô dos avisos (`scripts/avisos.py`, a cada 15 min) manda o convite pelo Gmail do UNSEEL. Quando a pessoa cria a conta com aquele e-mail e o confirma, ela entra já aprovada; se estava em Pessoas sem conta, os dados e a foto passam para o perfil novo. Requer rodar `supabase/etapa8.sql`.
+- **Convites:** em Área de membros → Pessoas sem conta, use **✉ Convidar** (ao lado de alguém da lista) ou **✉ Convidar alguém por e-mail**. O robô dos avisos (`scripts/avisos.py`, a cada 5 min) manda o convite pelo Gmail do UNSEEL. Quando a pessoa cria a conta com aquele e-mail e o confirma, ela entra já aprovada; se estava em Pessoas sem conta, os dados e a foto passam para o perfil novo. Requer rodar `supabase/etapa8.sql`.
 - **Cores:** a faixa com as cores da logo (água, petróleo, verde, aço, laranja) aparece no topo, no rodapé e nos títulos de seção; o laranja marca a aba ativa, os destaques e o botão principal.
 - **Logo:** uma logo enviada em JPG (sem transparência) é ignorada e o site usa a logo padrão sem fundo. O editor agora guarda PNG/WebP com transparência.
 - O botão flutuante "Fale conosco" foi retirado (a página Contato continua no menu).

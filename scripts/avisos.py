@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """UNSEEL · envia os avisos por e-mail da Área de membros.
 
-Roda no GitHub a cada 15 minutos (.github/workflows/avisos.yml).
+Roda no GitHub a cada 5 minutos (.github/workflows/avisos.yml).
 Precisa de três segredos no GitHub (Settings → Secrets and variables → Actions):
   SUPABASE_SECRET_KEY  – chave secreta do Supabase (Project Settings → API Keys → Secret keys)
   GMAIL_USER           – unseel.group@gmail.com

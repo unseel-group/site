@@ -2302,7 +2302,7 @@
     if (!c) return '';
     if (c.aceito_em) return '<span class="cv-st cv-ok">' + L('Cadastrou-se em ', 'Joined on ') + dataCurta(c.aceito_em) + '</span>';
     if (c.enviado_em) return '<span class="cv-st cv-env">✉ ' + L('Convite enviado em ', 'Invite sent on ') + dataCurta(c.enviado_em) + '</span>';
-    return '<span class="cv-st cv-fila">⏳ ' + L('Convite saindo (em até 15 min)', 'Invite on its way (within 15 min)') + '</span>';
+    return '<span class="cv-st cv-fila">⏳ ' + L('Convite saindo (em poucos minutos)', 'Invite on its way (in a few minutes)') + '</span>';
   }
   function telaExternas() {
     var alvo = document.getElementById('m-corpo');
@@ -2372,7 +2372,7 @@
           return aviso(m, 'erro', dentro);
         }
         dlg.close(); telaExternas();
-        aviso(L('Convite registrado! O e-mail sai em até 15 minutos.', 'Invite saved! The e-mail goes out within 15 minutes.'), 'ok');
+        aviso(L('Convite registrado! O e-mail sai em até uns 10 minutos.', 'Invite saved! The e-mail goes out within a few minutes.'), 'ok');
       });
     });
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
@@ -3565,7 +3565,7 @@
       'Vá em <b>Área de membros → Pessoas sem conta</b>.',
       'Se a pessoa já está na lista, clique em <b>✉ Convidar</b> ao lado do nome. Se não está, clique em <b>✉ Convidar alguém por e-mail</b> lá em cima.',
       'Escreva o e-mail da pessoa (é com ele que ela vai entrar no site) e, se quiser, um recado. Clique em <b>Enviar convite</b>.',
-      'Em até 15 minutos a pessoa recebe um e-mail do UNSEEL com o botão <b>Criar minha conta</b>.',
+      'Em até uns 10 minutos a pessoa recebe um e-mail do UNSEEL com o botão <b>Criar minha conta</b>.',
       'Quando ela criar a conta e confirmar o e-mail, entra <b>já aprovada</b>: você não precisa aprovar de novo. Se ela estava em Pessoas sem conta, os dados e a foto passam para o perfil novo.',
       'Se a pessoa não achou o e-mail, peça para olhar o spam ou clique em <b>Reenviar convite</b>.'
     ]],
@@ -3591,7 +3591,7 @@
     comentar: ['Comentar e marcar pessoas com @', [
       'Abra a atividade e desça até <b>Comentários</b>.',
       'Escreva o comentário. Para marcar alguém, digite <b>@</b> e o começo do nome; escolha a pessoa na lista que aparece.',
-      'Clique em <b>Enviar</b>. O nome marcado fica destacado, a pessoa passa a ver a atividade e recebe um aviso por e-mail (em até 15 minutos).'
+      'Clique em <b>Enviar</b>. O nome marcado fica destacado, a pessoa passa a ver a atividade e recebe um aviso por e-mail (em até uns 10 minutos).'
     ]],
     publicar: ['Publicar uma atividade na agenda pública do site', [
       'Ao criar ou editar uma atividade, marque <b>Mostrar na agenda pública do site</b>.',
