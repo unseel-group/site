@@ -940,3 +940,60 @@ details.atv-grupo summary::before{content:"▸ ";color:var(--suave)}details.atv-
 .ed-ficha{display:grid;gap:14px}
 .ed-logo{background:var(--marinho);padding:10px;max-width:220px}
 .ed-campo input[type=color]{padding:4px;height:46px;width:90px}
+
+/* =====================================================================
+   Cores da logo espalhadas pelo site (laranja, verde, água, aço, musgo)
+   ===================================================================== */
+:root{--laranja:#EF7A0A; --laranja-escuro:#C2560A; --laranja-suave:#FFF1E4; --verde:#2F6B3D; --verde-suave:#E6F1E8;
+  --aco-suave:#E5EDF5; --musgo-suave:#E7F0ED; --cinza:#8C969F;
+  --faixa-logo:linear-gradient(90deg,var(--agua) 0 20%,var(--petroleo) 20% 40%,var(--verde) 40% 60%,var(--aco) 60% 80%,var(--laranja) 80% 100%)}
+/* faixa colorida embaixo do topo e em cima do rodapé */
+.topo::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--faixa-logo)}
+.rodape{position:relative}
+.rodape::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--faixa-logo)}
+/* menu: a aba ativa ganha sublinhado laranja */
+nav#nav>a.ativo::after{background:var(--laranja)}
+/* "olho" (texto pequeno acima dos títulos) com um traço laranja */
+.olho::before{content:"";display:inline-block;width:22px;height:3px;border-radius:2px;background:var(--laranja);vertical-align:middle;margin:-2px 8px 0 0}
+/* título de seção com a régua colorida da logo */
+.cabeca-secao h2::after,.grupo-nivel::after{content:"";display:block;width:56px;height:4px;border-radius:2px;margin-top:10px;background:var(--faixa-logo)}
+/* números da página inicial, cada um de uma cor */
+.numero:nth-child(1) b{color:var(--petroleo)} .numero:nth-child(2) b{color:var(--verde)}
+.numero:nth-child(3) b{color:var(--aco)} .numero:nth-child(4) b{color:var(--laranja-escuro)}
+/* herói: título com o "UN" em água e o resto branco, botão principal laranja */
+.heroi .botao:not(.claro){background:var(--laranja-escuro);border-color:var(--laranja-escuro)}
+.heroi .botao:not(.claro):hover{background:var(--laranja);border-color:var(--laranja);color:var(--marinho)}
+.heroi::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--faixa-logo);opacity:.9}
+/* tipo da publicação com cor própria */
+.chip.tipo.t-artigo{background:var(--agua-suave);color:var(--profundo);border-color:#BFE3EA}
+.chip.tipo.t-capitulo,.chip.tipo.t-livro{background:var(--laranja-suave);color:#8A3D05;border-color:#F6CFA8}
+.chip.tipo.t-relatorio{background:var(--aco-suave);color:var(--aco);border-color:#C9D8E8}
+.chip.tipo.t-dados{background:var(--verde-suave);color:var(--verde);border-color:#C4DEC9}
+.chip.tipo.t-tese,.chip.tipo.t-dissertacao,.chip.tipo.t-preprint{background:var(--musgo-suave);color:var(--musgo);border-color:#C8DCD5}
+/* cartões com uma borda de cor no alto, alternando as cores da logo */
+.grade>.cartao{border-top:4px solid var(--petroleo)}
+.grade>.cartao:nth-child(5n+2){border-top-color:var(--verde)}
+.grade>.cartao:nth-child(5n+3){border-top-color:var(--aco)}
+.grade>.cartao:nth-child(5n+4){border-top-color:var(--laranja)}
+.grade>.cartao:nth-child(5n+5){border-top-color:var(--agua)}
+.cartao:hover{border-color:var(--agua)}
+/* linha do tempo da equipe: o ano atual em laranja */
+.tl-ano.atual .tl-ponto{background:var(--laranja);border-color:var(--laranja)}
+/* links "Ver todas →" */
+.mais{color:var(--petroleo)} .mais:hover{color:var(--laranja-escuro)}
+.f-marinho .mais{color:var(--agua)} .f-marinho .mais:hover{color:#FFB56B}
+/* foco do teclado e seleção de texto */
+::selection{background:var(--laranja-suave);color:var(--marinho)}
+/* botão laranja (ex.: Convidar) */
+.botao.laranja{background:var(--laranja-escuro);border-color:var(--laranja-escuro);color:#fff}
+.botao.laranja:hover{background:#A84A08;border-color:#A84A08;color:#fff}
+
+/* ---------- convites ---------- */
+.m-botoes{display:flex;gap:10px;flex-wrap:wrap}
+.cv-st{display:inline-block;margin-top:6px;font-size:.8rem;font-weight:600;padding:3px 9px;border-radius:3px;width:fit-content}
+.cv-fila{background:var(--laranja-suave);color:#8A3D05}
+.cv-env{background:var(--aco-suave);color:var(--aco)}
+.cv-ok{background:var(--verde-suave);color:var(--verde)}
+.m-sub{margin:28px 0 10px;font-size:1.1rem}
+.m-convite{border-left:4px solid var(--laranja);background:var(--laranja-suave);padding:12px 16px;border-radius:4px;margin-bottom:18px;font-size:.95rem}
+.m-convite b{color:var(--marinho)}

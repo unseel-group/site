@@ -279,7 +279,7 @@
   function itemPub(p, partilha) {
     var tit = url(p.url) ? '<a class="tit" href="' + url(p.url) + '" target="_blank" rel="noopener">' + esc(p.titulo) + '</a>' : '<span class="tit">' + esc(p.titulo) + '</span>';
     var sub = [autoresDe(p), esc(p.veiculo), esc(p.ano)].filter(Boolean).join(' · ');
-    return '<li>' + tit + '<p class="sub">' + sub + '</p><ul class="chips"><li><span class="chip tipo">' + esc(t('tipos')[p.tipo] || p.tipo || '') + '</span></li>' +
+    return '<li>' + tit + '<p class="sub">' + sub + '</p><ul class="chips"><li><span class="chip tipo t-' + esc(p.tipo || 'outro') + '">' + esc(t('tipos')[p.tipo] || p.tipo || '') + '</span></li>' +
       (p.projetos || []).map(chipProjeto).join('') + '</ul>' + (partilha ? botoesPartilha(p.titulo, p.url) : '') + '</li>';
   }
   function listaPubs(lista, vazio) {
@@ -682,7 +682,7 @@
     var html = '<p class="contagem">' + ms.length + (ms.length === 1 ? t('pessoa1') : t('pessoas')) + '</p>';
     Object.keys(nv).forEach(function (n) {
       var g = ms.filter(function (m) { return m.nivel === n; });
-      if (g.length) html += '<h2 style="font-size:1.3rem;margin-top:30px">' + esc(nv[n]) + '</h2><div class="grade">' + g.map(cartaoPessoa).join('') + '</div>';
+      if (g.length) html += '<h2 class="grupo-nivel" style="font-size:1.3rem;margin-top:30px">' + esc(nv[n]) + '</h2><div class="grade">' + g.map(cartaoPessoa).join('') + '</div>';
     });
     if (!ms.length) html += '<p class="vazio">' + t('ninguem') + '</p>';
     document.getElementById('lista-equipe').innerHTML = html;
@@ -1924,7 +1924,7 @@
   };
   function tm(k) { return (TM[lang] && TM[lang][k]) || TM.pt[k] || k; }
   var PERMS = ['site', 'biblioteca', 'agenda', 'dados', 'equipe', 'projetos', 'noticias'];
-  var sb = null, sbPromessa = null, perfilAtual = null, abaMembros = 'atividades', modoEntrar = 'entrar', recuperando = false;
+  var sb = null, sbPromessa = null, perfilAtual = null, abaMembros = 'atividades', modoEntrar = 'entrar', recuperando = false, conviteInfo = null;
 
   function carregarSupabase() {
     if (sb) return Promise.resolve(sb);
@@ -1968,7 +1968,11 @@
     carregarSupabase().then(function () { return sb.auth.getSession(); }).then(function (r) {
       var sessao = r && r.data && r.data.session;
       if (recuperando && sessao) return telaNovaSenha();
-      if (!sessao) return telaEntrar();
+      if (!sessao) {
+        var cv = params().convite;
+        if (cv && !conviteInfo) return sb.rpc('convite_info', { c: cv }).then(function (x) { conviteInfo = (x && x.data && x.data[0]) || {}; if (conviteInfo.email) modoEntrar = 'criar'; telaEntrar(); });
+        return telaEntrar();
+      }
       return carregarPerfil(sessao.user);
     }).catch(function (e) {
       caixa().innerHTML = '<p class="aviso">' + esc(e && e.message === 'config' ? tm('nao_config') : tm('erro_conexao')) + '</p>';
@@ -2070,6 +2074,12 @@
       '</form></div>';
     caixa().querySelectorAll('[data-modo]').forEach(function (b) { b.addEventListener('click', function () { modoEntrar = b.getAttribute('data-modo'); telaEntrar(); }); });
     if (criar) ligarVinculo('c');
+    if (criar && conviteInfo && conviteInfo.email) {
+      var cx = caixa().querySelector('.m-cartao');
+      cx.insertAdjacentHTML('afterbegin', '<div class="m-convite"><b>' + L('Que bom ter você por aqui!', 'Great to have you here!') + '</b> ' + L('Você foi convidado(a) para a Área de membros do UNSEEL. Crie sua senha, complete os dados e confirme o e-mail que vamos mandar: você já entra aprovado(a).', 'You were invited to the UNSEEL members area. Choose a password, fill in your details and confirm the e-mail we will send: you will be approved right away.') + '</div>');
+      document.getElementById('m-email').value = conviteInfo.email;
+      if (conviteInfo.nome) document.getElementById('c-nome').value = conviteInfo.nome;
+    }
     document.getElementById('m-form').addEventListener('submit', function (e) {
       e.preventDefault();
       var email = document.getElementById('m-email').value.trim();
@@ -2084,13 +2094,14 @@
         var nome = document.getElementById('c-nome').value.trim();
         if (!nome || !email || senha.length < 8) { aviso(tm('obrigatorio') + ' ' + tm('senha_regra'), 'erro'); fim(); return; }
         var extras = { ano_entrada: document.getElementById('c-entrada').value ? +document.getElementById('c-entrada').value : null, defesa_prevista: document.getElementById('c-prevista').value, linkedin: document.getElementById('c-li').value.trim(), scholar: document.getElementById('c-gs').value.trim(), email_publico: document.getElementById('c-emailpub').value.trim() };
+        Object.keys(extras).forEach(function (k) { if (extras[k] === null || extras[k] === '') delete extras[k]; });   // não apaga o que veio do convite
         sb.auth.signUp({ email: email, password: senha, options: { data: { nome: nome, nivel: document.getElementById('c-nivel').value, vinculo: lerVinculo('c'), email_publico: extras.email_publico }, emailRedirectTo: location.origin + location.pathname + '#/membros' } })
           .then(function (r) {
             fim();
             if (r.error) return aviso(tm('erro') + r.error.message, 'erro');
             if (r.data && r.data.session) {
               aviso(tm('conta_criada'), 'ok');
-              sb.from('perfis').update(extras).eq('id', r.data.user.id).then(function () { setTimeout(iniciarMembros, 700); });
+              (Object.keys(extras).length ? sb.from('perfis').update(extras).eq('id', r.data.user.id) : Promise.resolve()).then(function () { setTimeout(iniciarMembros, 700); });
             } else aviso(tm('confira_email'), 'ok');
           });
       } else {
@@ -2285,23 +2296,86 @@
   }
 
   /* ---- pessoas sem conta ---- */
-  var listaExternas = [];
+  var listaExternas = [], listaConvites = [];
+  function dataCurta(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString(lang === 'en' ? 'en-GB' : 'pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }); }
+  function situacaoConvite(c) {
+    if (!c) return '';
+    if (c.aceito_em) return '<span class="cv-st cv-ok">' + L('Cadastrou-se em ', 'Joined on ') + dataCurta(c.aceito_em) + '</span>';
+    if (c.enviado_em) return '<span class="cv-st cv-env">✉ ' + L('Convite enviado em ', 'Invite sent on ') + dataCurta(c.enviado_em) + '</span>';
+    return '<span class="cv-st cv-fila">⏳ ' + L('Convite saindo (em até 15 min)', 'Invite on its way (within 15 min)') + '</span>';
+  }
   function telaExternas() {
     var alvo = document.getElementById('m-corpo');
     alvo.innerHTML = '<p class="meta">' + t('carregando') + '</p>';
-    sb.from('pessoas_externas').select('*').order('nome').then(function (r) {
+    Promise.all([
+      sb.from('pessoas_externas').select('*').order('nome'),
+      sb.from('convites').select('*').order('criado_em', { ascending: false }).then(function (r) { return r; }, function () { return { data: [] }; })
+    ]).then(function (rs) {
+      var r = rs[0];
       if (r.error) { alvo.innerHTML = '<p class="aviso">' + esc(tm('erro') + r.error.message) + '</p>'; return; }
-      listaExternas = r.data;
-      alvo.innerHTML = (souCoord() ? guiaCoord(['externas']) : '') + '<p class="meta">' + tm('ext_intro') + '</p><p><button type="button" class="botao" id="m-nova">+ ' + tm('ad_pessoa') + '</button></p>' +
+      listaExternas = r.data; listaConvites = (rs[1] && !rs[1].error && rs[1].data) || [];
+      var convDe = function (id) { return listaConvites.find(function (c) { return c.externa_id === id && !c.aceito_em; }); };
+      var avulsos = listaConvites.filter(function (c) { return !c.externa_id || c.aceito_em; }).slice(0, 30);
+      alvo.innerHTML = (souCoord() ? guiaCoord(['externas', 'convidar']) : '') + '<p class="meta">' + tm('ext_intro') + '</p>' +
+        '<p class="m-botoes"><button type="button" class="botao" id="m-nova">+ ' + tm('ad_pessoa') + '</button> <button type="button" class="botao laranja" id="m-convidar">✉ ' + L('Convidar alguém por e-mail', 'Invite someone by e-mail') + '</button></p>' +
         '<ul class="m-lista">' + r.data.map(function (m) {
+          var cv = convDe(m.id);
           return '<li class="m-pend">' + fotoPerfil(m) + '<div class="m-pend-info"><strong>' + esc(m.nome) + '</strong>' +
             '<span class="meta">' + esc([t('nivel1')[m.nivel] || '', tm('st_' + m.situacao), m.ano_entrada ? '↳ ' + m.ano_entrada : '', m.defesa_data ? '🎓 ' + String(m.defesa_data).slice(0, 4) : ''].filter(Boolean).join(' · ')) + '</span>' +
-            (m.vinculo ? '<span class="meta">' + esc(m.vinculo) + '</span>' : '') + '</div>' +
-            '<div class="m-acoes"><button type="button" class="botao contorno" data-editar-x="' + esc(m.id) + '">' + tm('editar') + '</button></div></li>';
-        }).join('') + '</ul>';
+            (m.vinculo ? '<span class="meta">' + esc(m.vinculo) + '</span>' : '') + situacaoConvite(cv) + '</div>' +
+            '<div class="m-acoes">' +
+            (cv ? '<button type="button" class="botao contorno" data-reenviar="' + esc(cv.id) + '">' + L('Reenviar convite', 'Resend') + '</button><button type="button" class="m-link m-perigo" data-cancelar="' + esc(cv.id) + '">' + L('Cancelar convite', 'Cancel invite') + '</button>'
+                : '<button type="button" class="botao laranja" data-convidar-x="' + esc(m.id) + '">✉ ' + L('Convidar', 'Invite') + '</button>') +
+            '<button type="button" class="botao contorno" data-editar-x="' + esc(m.id) + '">' + tm('editar') + '</button></div></li>';
+        }).join('') + '</ul>' +
+        (avulsos.length ? '<h3 class="m-sub">' + L('Convites enviados', 'Invitations') + '</h3><ul class="m-lista">' + avulsos.map(function (c) {
+          return '<li class="m-pend"><div class="m-pend-info"><strong>' + esc(c.nome || c.email) + '</strong><span class="meta">' + esc(c.email) + '</span>' + situacaoConvite(c) + '</div>' +
+            (c.aceito_em ? '' : '<div class="m-acoes"><button type="button" class="botao contorno" data-reenviar="' + esc(c.id) + '">' + L('Reenviar convite', 'Resend') + '</button><button type="button" class="m-link m-perigo" data-cancelar="' + esc(c.id) + '">' + L('Cancelar convite', 'Cancel invite') + '</button></div>') + '</li>';
+        }).join('') + '</ul>' : '');
       document.getElementById('m-nova').addEventListener('click', function () { editarPessoa('pessoas_externas', { nome: '', situacao: 'egresso', mostrar_no_site: true }); });
+      document.getElementById('m-convidar').addEventListener('click', function () { convidar(null); });
       alvo.querySelectorAll('[data-editar-x]').forEach(function (b) { b.addEventListener('click', function () { editarPessoa('pessoas_externas', listaExternas.find(function (x) { return x.id === b.getAttribute('data-editar-x'); })); }); });
+      alvo.querySelectorAll('[data-convidar-x]').forEach(function (b) { b.addEventListener('click', function () { convidar(listaExternas.find(function (x) { return x.id === b.getAttribute('data-convidar-x'); })); }); });
+      alvo.querySelectorAll('[data-reenviar]').forEach(function (b) { b.addEventListener('click', function () {
+        b.disabled = true;
+        sb.from('convites').update({ enviado_em: null }).eq('id', b.getAttribute('data-reenviar')).then(function (x) { if (x.error) { b.disabled = false; return aviso(tm('erro') + x.error.message, 'erro'); } telaExternas(); });
+      }); });
+      alvo.querySelectorAll('[data-cancelar]').forEach(function (b) { var conf = false; b.addEventListener('click', function () {
+        if (!conf) { conf = true; b.textContent = L('Clique de novo para cancelar', 'Click again to cancel'); return; }
+        sb.from('convites').delete().eq('id', b.getAttribute('data-cancelar')).then(function (x) { if (x.error) return aviso(tm('erro') + x.error.message, 'erro'); telaExternas(); });
+      }); });
     });
+  }
+
+  /* ---- janela de convite por e-mail ---- */
+  function convidar(pessoa) {
+    var dlg = document.getElementById('m-dialogo'), dentro = document.getElementById('m-dialogo-in');
+    var p = pessoa || {};
+    dentro.innerHTML = '<form id="cv-form" class="m-form"><div class="m-dlg-topo"><h2>✉ ' + esc(pessoa ? L('Convidar ', 'Invite ') + p.nome : L('Convidar alguém', 'Invite someone')) + '</h2><button type="button" class="visor-x" data-fechar aria-label="' + esc(tm('cancelar')) + '">×</button></div>' +
+      '<p class="meta">' + L('A pessoa recebe um e-mail do UNSEEL com um botão para criar a conta. Quando ela confirmar o e-mail, já entra aprovada', 'The person gets an e-mail from UNSEEL with a button to create an account. Once the e-mail is confirmed, they are approved automatically') +
+      (pessoa ? L(', e os dados e a foto que estão aqui passam para o perfil dela.', ', and the details and photo kept here move to their profile.') : '.') + '</p>' +
+      (pessoa ? '' : campo('cv-nome', L('Nome', 'Name'), '', 'text', ' required')) +
+      '<label>' + L('E-mail da pessoa', "Person's e-mail") + '<input id="cv-email" type="email" required value="' + esc(p.email_publico || '') + '"><small>' + L('É com este e-mail que ela vai entrar no site.', 'This will be their login e-mail.') + '</small></label>' +
+      '<label>' + L('Recado (opcional)', 'Personal note (optional)') + '<textarea id="cv-msg" rows="3" placeholder="' + esc(L('Ex.: Oi! Cadastre-se para manter seu perfil atualizado na página da equipe.', 'e.g. Hi! Sign up to keep your profile up to date.')) + '"></textarea></label>' +
+      '<p class="m-aviso" hidden></p><div class="m-acoes"><button type="submit" class="botao laranja">' + L('Enviar convite', 'Send invite') + '</button><button type="button" class="botao contorno" data-fechar>' + tm('cancelar') + '</button></div></form>';
+    dentro.querySelectorAll('[data-fechar]').forEach(function (b) { b.addEventListener('click', function () { dlg.close(); }); });
+    document.getElementById('cv-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = document.getElementById('cv-email').value.trim();
+      var nome = pessoa ? p.nome : document.getElementById('cv-nome').value.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return aviso(L('Confira o e-mail.', 'Check the e-mail.'), 'erro', dentro);
+      if (!nome) return aviso(tm('nome_obrig'), 'erro', dentro);
+      aviso(tm('salvando'), '', dentro);
+      sb.from('convites').insert({ email: email, nome: nome, mensagem: document.getElementById('cv-msg').value.trim(), externa_id: pessoa ? p.id : null }).then(function (r) {
+        if (r.error) {
+          var m = /duplicate|convites_email_aberto/.test(r.error.message) ? L('Já existe um convite em aberto para este e-mail. Use "Reenviar convite" na lista.', 'There is already an open invite for this e-mail. Use "Resend" in the list.') : tm('erro') + r.error.message;
+          return aviso(m, 'erro', dentro);
+        }
+        dlg.close(); telaExternas();
+        aviso(L('Convite registrado! O e-mail sai em até 15 minutos.', 'Invite saved! The e-mail goes out within 15 minutes.'), 'ok');
+      });
+    });
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
   }
 
   /* ---- janela de edição (perfil de outra pessoa ou pessoa sem conta) ---- */
@@ -2862,7 +2936,8 @@
         var c = document.createElement('canvas'); c.width = Math.round(w * f); c.height = Math.round(h * f);
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
         URL.revokeObjectURL(u);
-        c.toBlob(function (b) { b ? ok(b) : falha(new Error('imagem')); }, 'image/jpeg', 0.85);
+        var transp = /png|webp/.test(arquivo.type);   // PNG e WebP guardam transparência: não vira JPG
+        c.toBlob(function (b) { b ? ok(b) : falha(new Error('imagem')); }, transp ? 'image/webp' : 'image/jpeg', transp ? 0.92 : 0.85);
       };
       img.onerror = function () { URL.revokeObjectURL(u); falha(new Error(L('Não consegui ler a imagem.', 'Could not read the image.'))); };
       img.src = u;
@@ -2873,7 +2948,7 @@
     var ehImg = /^image\//.test(arquivo.type);
     return (ehImg && maxImg ? reduzirImagem(arquivo, maxImg) : Promise.resolve(arquivo)).then(function (corpo) {
       var nome = arquivo.name.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w.\-]+/g, '_').toLowerCase();
-      if (corpo !== arquivo) nome = nome.replace(/\.\w+$/, '') + '.jpg';
+      if (corpo !== arquivo) nome = nome.replace(/\.\w+$/, '') + ({ 'image/webp': '.webp', 'image/png': '.png' }[corpo.type] || '.jpg');
       var cam = pasta + '/' + new Date().getFullYear() + '/' + Date.now() + '-' + nome;
       return sb.storage.from('site').upload(cam, corpo, { contentType: corpo.type || arquivo.type || 'application/octet-stream', cacheControl: '31536000' }).then(function (r) {
         if (r.error) throw r.error;
@@ -2888,7 +2963,8 @@
   function valorEd(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }
   function pendente(s) { return /\[[^\]]*\]/.test(String(s || '')); }
 
-  function logoSite() { return (D.site && caminho(D.site.logo)) || 'assets/logo/carcara/carcara-720.webp'; }
+  function logoJpg(u) { return /\.jpe?g(\?|$)/i.test(String(u || '')); }   // JPG não tem fundo transparente: não serve de logo
+  function logoSite() { var u = D.site && D.site.logo; return (u && !logoJpg(u) && caminho(u)) || 'assets/logo/carcara/carcara-720.webp'; }
   function aplicarLogo() { var u = logoSite(); document.querySelectorAll('.marca img, .heroi .falcao').forEach(function (im) { if (im.getAttribute('src') !== u) im.setAttribute('src', u); }); }
   function telaEditar() {
     var alvo = document.getElementById('m-corpo'), partes = partesEditaveis();
@@ -2949,6 +3025,8 @@
       campoEd('ei-linhas', L('Uma linha de pesquisa por linha', 'One per line'), (s.linhas_de_pesquisa || []).join('\n'), 'area', '', 6) +
       (ing ? campoEd('ei-linhas_en', L('Uma por linha', 'One per line') + ' <span class="ed-en">EN</span>', (s.linhas_de_pesquisa_en || []).join('\n'), 'area', '', 6) : '') + '</div></fieldset>' +
       '<fieldset class="ed-bloco"><legend>' + L('Logo', 'Logo') + '</legend><div class="ed-arquivo"><div id="ei-logo-atual">' + '<img class="ed-capa ed-logo" src="' + esc(logoSite()) + '" alt="">' + '</div>' +
+      (logoJpg(s.logo) ? '<p class="m-aviso erro">' + L('A logo enviada antes estava em JPG (com fundo branco), então o site está usando a logo padrão, sem fundo. Para trocar, envie um PNG com fundo transparente.', 'The logo uploaded before was a JPG (white background), so the site uses the default one. To replace it, upload a transparent PNG.') + '</p>' : '') +
+      '<p class="meta">' + L('Use um PNG com fundo transparente. Se a imagem tiver fundo branco, ele vai aparecer no site.', 'Use a PNG with a transparent background.') + '</p>' +
       '<label class="botao contorno m-arquivo">' + L('Trocar a logo', 'Replace logo') + '<input type="file" accept="image/png,image/webp,image/svg+xml" id="ei-logo"></label>' +
       (s.logo ? '<button type="button" class="m-link" id="ei-logo-padrao">' + L('Voltar para a logo padrão', 'Use default logo') + '</button>' : '') +
       '<small>' + L('Use a imagem do símbolo com fundo transparente (PNG ou WebP). Ela aparece no cabeçalho, no rodapé e no destaque da página inicial.', 'Use a transparent PNG/WebP of the symbol.') + '</small></div></fieldset>' +
@@ -3483,6 +3561,14 @@
       'Depois, clique em <b>Editar</b> ao lado do nome e preencha <b>Defesa realizada (mês/ano)</b>. Clique em <b>Salvar</b>. A defesa passa a aparecer na linha do tempo.',
       'A <b>defesa prevista</b> só você e a própria pessoa veem. Ela nunca aparece no site nem na linha do tempo.'
     ]],
+    convidar: ['Convidar alguém para criar conta', [
+      'Vá em <b>Área de membros → Pessoas sem conta</b>.',
+      'Se a pessoa já está na lista, clique em <b>✉ Convidar</b> ao lado do nome. Se não está, clique em <b>✉ Convidar alguém por e-mail</b> lá em cima.',
+      'Escreva o e-mail da pessoa (é com ele que ela vai entrar no site) e, se quiser, um recado. Clique em <b>Enviar convite</b>.',
+      'Em até 15 minutos a pessoa recebe um e-mail do UNSEEL com o botão <b>Criar minha conta</b>.',
+      'Quando ela criar a conta e confirmar o e-mail, entra <b>já aprovada</b>: você não precisa aprovar de novo. Se ela estava em Pessoas sem conta, os dados e a foto passam para o perfil novo.',
+      'Se a pessoa não achou o e-mail, peça para olhar o spam ou clique em <b>Reenviar convite</b>.'
+    ]],
     externas: ['Cadastrar egressos e pessoas sem conta', [
       'Abra a aba <b>Pessoas sem conta</b>.',
       'Clique em <b>+ Adicionar pessoa</b>.',
@@ -3583,7 +3669,7 @@
   var ICO_GUIA = '<svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>';
   function telaGuia() {
     document.getElementById('m-corpo').innerHTML = '<div class="guia-pagina"><p class="lead">' + tm('guia_lead') + '</p>' +
-      '<h2>' + tm('guia_pessoas') + '</h2>' + guiaCoord(['aprovar', 'permissoes', 'concluir', 'externas', 'editar', 'coord', 'senha']) +
+      '<h2>' + tm('guia_pessoas') + '</h2>' + guiaCoord(['aprovar', 'permissoes', 'concluir', 'externas', 'convidar', 'editar', 'coord', 'senha']) +
       '<h2>' + tm('guia_atv') + '</h2>' + guiaCoord(['atividades', 'comentar', 'publicar', 'google']) +
       '<h2>' + L('Editar o site', 'Edit the website') + '</h2>' + guiaCoord(['editor_site', 'editar_site', 'editar_carrossel', 'editar_biblioteca', 'editar_listas', 'instagram', 'historico']) + '</div>';
   }

@@ -210,3 +210,10 @@ Em **Área de membros → Editar o site** aparecem agora: Página inicial (inclu
 - As permissões por área (Projetos, Notícias, Biblioteca, Banco de dados, Agenda) liberam só a parte correspondente.
 
 A animação de abertura foi retirada.
+
+## 18. Etapa 8: convites por e-mail, cores e logo
+
+- **Convites:** em Área de membros → Pessoas sem conta, use **✉ Convidar** (ao lado de alguém da lista) ou **✉ Convidar alguém por e-mail**. O robô dos avisos (`scripts/avisos.py`, a cada 15 min) manda o convite pelo Gmail do UNSEEL. Quando a pessoa cria a conta com aquele e-mail e o confirma, ela entra já aprovada; se estava em Pessoas sem conta, os dados e a foto passam para o perfil novo. Requer rodar `supabase/etapa8.sql`.
+- **Cores:** a faixa com as cores da logo (água, petróleo, verde, aço, laranja) aparece no topo, no rodapé e nos títulos de seção; o laranja marca a aba ativa, os destaques e o botão principal.
+- **Logo:** uma logo enviada em JPG (sem transparência) é ignorada e o site usa a logo padrão sem fundo. O editor agora guarda PNG/WebP com transparência.
+- O botão flutuante "Fale conosco" foi retirado (a página Contato continua no menu).

@@ -34,6 +34,65 @@ def api(metodo, caminho, corpo=None):
 def em(ids):
     return "in.(" + ",".join(str(i) for i in ids) + ")"
 
+# ---------- convites para quem ainda não tem conta ----------
+def enviar_convites():
+    try:
+        convites = api("GET", "convites?enviado_em=is.null&aceito_em=is.null&order=criado_em&limit=50&select=*")
+    except Exception as e:
+        print("convites: tabela ainda não existe (rode o etapa8.sql)", e); return
+    if not convites:
+        print("Nenhum convite pendente."); return
+    autores = {p["id"]: p for p in api("GET", "perfis?select=id,nome&id=" + em({c["criado_por"] for c in convites if c["criado_por"]}))} if any(c["criado_por"] for c in convites) else {}
+    logo = SITE + "assets/logo/carcara/carcara-240.png"
+    ok, ctx2 = [], ssl.create_default_context()
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ctx2) as smtp:
+        smtp.login(GUSER, GSENHA)
+        for c in convites:
+            primeiro = (c.get("nome") or "").split(" ")[0]
+            quem = (autores.get(c.get("criado_por")) or {}).get("nome") or "A coordenação do UNSEEL"
+            link = SITE + "#/membros?convite=" + c["id"]
+            recado = " ".join((c.get("mensagem") or "").split())
+            txt = [f"Olá{', ' + primeiro if primeiro else ''}!", "",
+                   f"{quem} convidou você para fazer parte da Área de membros do site do UNSEEL – Understanding Socioenvironmental Extremes Lab (Cemaden/INPE/Unesp).",
+                   "", f"Recado: “{recado}”" if recado else None, "" if recado else None,
+                   "Com a sua conta você mantém o seu perfil atualizado na página da Equipe (foto, tema de pesquisa, Lattes, ORCID), acompanha as atividades e a agenda do grupo e recebe avisos quando for marcado(a).",
+                   "", "Para criar a sua conta, abra o link abaixo e use este mesmo e-mail (" + c["email"] + "):", link, "",
+                   "Depois de criar a conta, confirme o e-mail que o site vai mandar. Pronto: você já entra aprovado(a).", "", "Até já!", "Equipe UNSEEL",
+                   "", "—", "Se você não esperava este convite, é só ignorar este e-mail."]
+            html = (
+                '<div style="background:#EEF3F4;padding:24px 0;font-family:Arial,Helvetica,sans-serif">'
+                '<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:8px;overflow:hidden;border:1px solid #D9E2E6">'
+                '<div style="background:#13294B;padding:22px 28px;text-align:left">'
+                f'<img src="{escape(logo)}" alt="UNSEEL" width="96" style="display:inline-block;vertical-align:middle;border:0">'
+                '<span style="display:inline-block;vertical-align:middle;margin-left:14px;color:#ffffff;font-size:22px;font-weight:bold;letter-spacing:1px">'
+                '<span style="color:#8FD0DC">UN</span>SEEL</span></div>'
+                '<div style="height:4px;background:linear-gradient(90deg,#8FD0DC 0 20%,#176F80 20% 40%,#427568 40% 60%,#2F5E86 60% 80%,#EF7A0A 80%)"></div>'
+                '<div style="padding:28px;color:#16202E;font-size:15px;line-height:1.6">'
+                f'<p style="margin:0 0 14px;font-size:18px;color:#13294B"><b>Olá{", " + escape(primeiro) if primeiro else ""}!</b></p>'
+                f'<p style="margin:0 0 14px"><b>{escape(quem)}</b> convidou você para fazer parte da <b>Área de membros</b> do site do UNSEEL – Understanding Socioenvironmental Extremes Lab (Cemaden/INPE/Unesp).</p>'
+                + (f'<div style="border-left:4px solid #EF7A0A;background:#FFF6EE;padding:10px 14px;margin:0 0 16px;font-style:italic">“{escape(recado)}”</div>' if recado else "")
+                + '<p style="margin:0 0 18px">Com a sua conta você mantém o seu perfil atualizado na página da Equipe (foto, tema de pesquisa, Lattes, ORCID), acompanha as atividades e a agenda do grupo e recebe avisos quando for marcado(a).</p>'
+                f'<p style="text-align:center;margin:26px 0"><a href="{escape(link)}" style="background:#176F80;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 28px;border-radius:6px;display:inline-block">Criar minha conta</a></p>'
+                f'<p style="margin:0 0 8px;font-size:14px;color:#4A5568">Use este mesmo e-mail no cadastro: <b>{escape(c["email"])}</b>. Depois, confirme o e-mail que o site vai mandar e pronto: você já entra aprovado(a).</p>'
+                f'<p style="margin:0;font-size:12px;color:#6B7A8C">Se o botão não abrir, copie este link: {escape(link)}</p>'
+                '</div><div style="padding:14px 28px;background:#F4F8F9;color:#6B7A8C;font-size:12px">Se você não esperava este convite, é só ignorar este e-mail.</div>'
+                '</div></div>')
+            msg = EmailMessage()
+            msg["Subject"] = "Convite para a Área de membros do UNSEEL"
+            msg["From"] = formataddr(("UNSEEL", GUSER))
+            msg["To"] = c["email"]
+            msg.set_content("\n".join(x for x in txt if x is not None))
+            msg.add_alternative(html, subtype="html")
+            try:
+                smtp.send_message(msg); ok.append(c["id"]); print("convite enviado para", c["email"])
+            except Exception as e:
+                print("convite falhou para", c["email"], e)
+    if ok:
+        api("PATCH", "convites?id=in.(" + ",".join(ok) + ")", {"enviado_em": datetime.now(timezone.utc).isoformat()})
+
+enviar_convites()
+
+# ---------- avisos das atividades ----------
 print("lembretes novos:", api("POST", "rpc/gerar_lembretes", {}))
 fila = api("GET", "notificacoes?enviado_em=is.null&order=id&limit=300&select=*")
 if not fila:
