@@ -1,6 +1,6 @@
 {
   "_como_editar": "Atualizado automaticamente toda semana pela busca de notícias. Para esconder uma notícia errada, mude \"oculto\" para true (não apague: senão ela volta na próxima busca). Você também pode acrescentar itens à mão com origem \"manual\".",
-  "atualizado_em": "2026-12-14",
+  "atualizado_em": "2026-12-18",
   "itens": [
     {
       "titulo": "Pesquisadores do Brasil e da África do Sul realizam atividades de campo sobre riscos climáticos em São Sebastião",
@@ -20,6 +20,19 @@
       "fonte": "Por Dentro de Tudo",
       "data": "2026-12-08",
       "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOclEyb1lNeXJSXzREUm9lQVBlZGRwUm9fTjZPN3l3cktyYmZNNTVLRklxUjBaSDFJN3BKc1RBdjhSaHFWWE5CMFN4d21WS0l6SU5EQUtRWDlpVzdXUzVTbkN0TnNSWmJJVndZVE41VGZaZmJkTmJVUWNKT0RwWVhzalotSVUxR0tHSkJrMFRSZk40a21IZlRFejVwNTlZOUladTRRN29RY2lLRi1rc3Aw?oc=5",
+      "tipo": "noticia",
+      "pessoas": [
+        "victor-marchezini"
+      ],
+      "projetos": [],
+      "origem": "google-noticias",
+      "oculto": false
+    },
+    {
+      "titulo": "Projetos BRIC-BAC e CLIMARES reúnem pesquisadores do Brasil e da África do Sul em atividades de campo em São Sebastião (SP)",
+      "fonte": "www.gov.br",
+      "data": "2026-12-08",
+      "url": "https://news.google.com/rss/articles/CBMijAJBVV95cUxNRUJIdzZYN3NGZkYyRzVjX3lLY3k0aEx0cmFDTkppVW5CRl9aYUE5UXFjeVVBdHJyUjAyM0pwcW1KVFd0bGl1M05UcjByNkpaZl92NHNuQkFYMDlsZUU0WHBLam5qeUh4djU2UnlnU0lsamdoZHZ6dGpzdjhha2p2S2xaSGxkck1LRWo3MWZfUl80M2hwOEs0bExHMm1lVWF2UEFkQlVOTHFESHNSWFNLSzRDVHFzVzhWRm8yaUZmUGw2UTNvSnJNZGNCcDRkV2lyMFota0xTM0pMMExnZy1QenZ0Y09kZ0lsNkdrTEx4eXU4ZXRUZU5aN1l1R29SLUhJdkJpSTh3RDRVMmdk?oc=5",
       "tipo": "noticia",
       "pessoas": [
         "victor-marchezini"
@@ -142,6 +155,21 @@
         "victor-marchezini"
       ],
       "projetos": [],
+      "origem": "google-noticias",
+      "oculto": false
+    },
+    {
+      "titulo": "Estudo inédito mostra como as mudanças climáticas são percebidas pelos profissionais de Proteção e Defesa Civil",
+      "fonte": "www.gov.br",
+      "data": "2026-07-08",
+      "url": "https://news.google.com/rss/articles/CBMi_wFBVV95cUxQb2xfbjU4ODM5MzFLbzRwYnREQnNLRldnandLaEF0VkZ3SDFCVUc2T01yQ3hOck9UWHl1YjIybFExRUx1NG41V1I3elBRdjkwbTA4Tmtkbkl0MXF0dXl6Z04wNXZHdzFXNzI0czdMNmVjLUNkdUVpZ0c4MXIzLU5LZXliTGlFNzBkZHhMbk5fSEQweTZZaFRPeHNHYms2WjVrZ0tpSUl5V3VUdWRJYUt6SHhXZnNYTExmdnpWU3ZNUXNQQkREUUtiZU5uZE5hNWkwZHJIM1NWYlhnX18zY19nVl9qTjBLc0s2WThLNUl5akxGUVgwNUt1OFM1R2FreHc?oc=5",
+      "tipo": "noticia",
+      "pessoas": [
+        "victor-marchezini"
+      ],
+      "projetos": [
+        "elos"
+      ],
       "origem": "google-noticias",
       "oculto": false
     },
@@ -278,6 +306,19 @@
       "oculto": false
     },
     {
+      "titulo": "Projeto busca detectar lacunas e fortalecer políticas públicas de enfrentamento a desastres ambientais",
+      "fonte": "Agência FAPESP",
+      "data": "2024-05-24",
+      "url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxPbS1MWUowTUl3RENvOVNYOUJHcXJIYlotcWZtbkpMeG1oVTJiV2hjTG43c3RvMlNrQ1h2UU5WY3lseVJEejlKWTNOUXN4bVg3aUMtQ0lNR1lpb1l5YnpMMmVOaFdwNVB1VEdzRzJreU9JTjB5bmhEWW5xZXktQXc2OFFzX3JRR19GdEsyRnYwNFpQLTE2cGJoYm5BZUx1RzYwQXVhN3Jwa0pEaXZBQVdlZTN4MDNUYTlMeHpnenB3Z3RLWHBUSFJ1dkpwZWEwN1U?oc=5",
+      "tipo": "noticia",
+      "pessoas": [
+        "victor-marchezini"
+      ],
+      "projetos": [],
+      "origem": "google-noticias",
+      "oculto": false
+    },
+    {
       "titulo": "Las raíces del desastre en Río Grande do Sul",
       "fonte": "OnCubaNews",
       "data": "2024-05-16",
@@ -295,6 +336,19 @@
       "fonte": "Revista Pesquisa FAPESP",
       "data": "2024-05-10",
       "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTFBRbFc3anJKaHBkN3dMSUZPUV9mOGJ4cXgzanJSWC0tWWhDWTdaYk96ZjFNTXd6cFZJT0tWWEVaNlVCdlo3VEJxMElwR1p1T1RQVnVaN2YxZ0FHQUl3Z0JHU1g1QkxPUQ?oc=5",
+      "tipo": "noticia",
+      "pessoas": [
+        "victor-marchezini"
+      ],
+      "projetos": [],
+      "origem": "google-noticias",
+      "oculto": false
+    },
+    {
+      "titulo": "Method involving citizen participation is effective to address risks of environmental disaster",
+      "fonte": "Agência FAPESP",
+      "data": "2023-10-25",
+      "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxPREhFandENDlPVHBxRnRENnJqc1NiaXBhNl9QSG95dkc0X0V3Mm1ud1RrUktBQjF1Wlp4Y2pzelNBZ3pwbHA0TWFHWjhXU1dUSUdzRk9qLVdOSU1RdjhOZFpYYlhXdHRtVWRpbWRLRjQ0ZHRsd2VmQjJvb2JiU3ctZ0ptZFpsTDl0bXNHSmVBOE5XOGY0UXlJQjRDSnpWTkpHT2FtRmo4TW1feTJyNjJjNFM3X3pxcHoxUFI4bWNOaDBvb0p3?oc=5",
       "tipo": "noticia",
       "pessoas": [
         "victor-marchezini"

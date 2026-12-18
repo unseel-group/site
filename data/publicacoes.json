@@ -1,6 +1,6 @@
 {
   "_como_editar": "Gerado automaticamente. Para esconder um item, use \"oculto\": true. Para ligar a um projeto à mão, use \"projetos_extra\": [\"id-do-projeto\"]. Esses dois campos são preservados nas próximas atualizações.",
-  "atualizado_em": "2026-12-14",
+  "atualizado_em": "2026-12-18",
   "itens": [
     {
       "id": "doi:10.1016/j.ssci.2026.107569",
@@ -23,7 +23,7 @@
       "ano": 2026,
       "data": "2026-11-03",
       "tipo": "artigo",
-      "veiculo": "Disaster Prevention and Management An International Journal",
+      "veiculo": "Disaster Prevention and Management: An International Journal",
       "url": "https://doi.org/10.1108/dpm-02-2026-0072",
       "autores_texto": "Janaina de Alencar Mota e Silva, Paula Sayeko Souza Oda, Víctor Marchezini",
       "autores": [
@@ -225,7 +225,7 @@
       "ano": 2026,
       "data": "2026-03-02",
       "tipo": "artigo",
-      "veiculo": "Disaster Prevention and Management An International Journal",
+      "veiculo": "Disaster Prevention and Management: An International Journal",
       "url": "https://doi.org/10.1108/dpm-06-2025-0182",
       "autores_texto": "Adriano Mota Ferreira, Víctor Marchezini, Tatiana Sussel Gonçalves Mendes, Alan dos Santos Pimentel",
       "autores": [
@@ -772,7 +772,7 @@
       "tipo": "artigo",
       "veiculo": "Biblioteca Digital da Memória Científica do INPE (National Institute for Space Research)",
       "url": "http://urlib.net/sid.inpe.br/mtc-m16c/2026/02.17.14.26",
-      "autores_texto": "Ana Carolina Bichoffe, Larissa Sant'Anna Fernandes, Mariana Marques Wolf, Yumi Okumura Moliné, Janaina de Alencar Mota e Silva, Caroline Coura et al.",
+      "autores_texto": "Ana Carolina Bichoffe, Larissa Sant'Anna Fernandes, Mariana Marques Wolf, Yumi Okumura Moliné, Janaina de Alencar Mota e Silva, Caroline Martins Coura et al.",
       "autores": [
         "victor-marchezini"
       ],
@@ -965,7 +965,7 @@
       "ano": 2023,
       "data": "2023-11-29",
       "tipo": "artigo",
-      "veiculo": "Disaster Prevention and Management An International Journal",
+      "veiculo": "Disaster Prevention and Management: An International Journal",
       "url": "https://doi.org/10.1108/dpm-06-2023-0142",
       "autores_texto": "Philipp Ulbrich, André Vinicius Leal Sobral, Luis Alejandro Rivera Flórez, Edna Margarita Rodríguez Gaviria, Jon Coaffee, Víctor Marchezini et al.",
       "autores": [
@@ -980,7 +980,7 @@
       "ano": 2023,
       "data": "2023-11-21",
       "tipo": "artigo",
-      "veiculo": "Disaster Prevention and Management An International Journal",
+      "veiculo": "Disaster Prevention and Management: An International Journal",
       "url": "https://doi.org/10.1108/dpm-06-2023-0150",
       "autores_texto": "Víctor Marchezini",
       "autores": [
@@ -1072,7 +1072,7 @@
       "tipo": "artigo",
       "veiculo": "Global Environmental Change",
       "url": "https://doi.org/10.1016/j.gloenvcha.2023.102730",
-      "autores_texto": "João Porto de Albuquerque, Liana O. Anderson, Nerea Calvillo, Massimo Cattino, Andrew Clarke, Maria Alexandra Cunha et al.",
+      "autores_texto": "João Porto de Albuquerque, Liana Oighenstein Anderson, Nerea Calvillo, Massimo Cattino, Andrew Clarke, Maria Alexandra Cunha et al.",
       "autores": [
         "victor-marchezini"
       ],
@@ -1100,7 +1100,7 @@
       "ano": 2023,
       "data": "2023-03-10",
       "tipo": "artigo",
-      "veiculo": "Disaster Prevention and Management An International Journal",
+      "veiculo": "Disaster Prevention and Management: An International Journal",
       "url": "https://doi.org/10.1108/dpm-11-2022-0232",
       "autores_texto": "Wesley Cheek, Claudia González‐Muzzio, Víctor Marchezini, Holmes Páez, Mittul Vahanvati, Dewald van Niekerk",
       "autores": [
@@ -1132,7 +1132,7 @@
       "tipo": "artigo",
       "veiculo": "International Journal of Disaster Risk Reduction",
       "url": "https://doi.org/10.1016/j.ijdrr.2023.103529",
-      "autores_texto": "Gleiciane de Oliveira Pismel, Víctor Marchezini, Galia Selaya Garvizu, Yara Araújo Pereira de Paula, Eddy Mendoza, Liana O. Anderson",
+      "autores_texto": "Gleiciane de Oliveira Pismel, Víctor Marchezini, Galia Selaya Garvizu, Yara Araújo Pereira de Paula, Eddy Mendoza, Liana Oighenstein Anderson",
       "autores": [
         "victor-marchezini"
       ],
@@ -1252,7 +1252,7 @@
       "ano": 2022,
       "data": "2022-08-05",
       "tipo": "artigo",
-      "veiculo": "Disaster Prevention and Management An International Journal",
+      "veiculo": "Disaster Prevention and Management: An International Journal",
       "url": "https://doi.org/10.1108/dpm-03-2022-0057",
       "autores_texto": "Maria da Glória Bonelli, Fernanda Dalla Libera Damacena, Aline Silveira Viana, Alice Dianezi Gambardella, Víctor Marchezini",
       "autores": [
@@ -1552,7 +1552,7 @@
       "ano": 2022,
       "data": "2022-07-11",
       "tipo": "artigo",
-      "veiculo": "Disaster Prevention and Management An International Journal",
+      "veiculo": "Disaster Prevention and Management: An International Journal",
       "url": "https://doi.org/10.1108/dpm-01-2022-0016",
       "autores_texto": "Víctor Marchezini, João Porto de Albuquerque, Vangelis Pitidis, Conrado M. Rudorff, Fernanda Lima‐Silva, Carolin Klonner et al.",
       "autores": [
@@ -1567,7 +1567,7 @@
       "ano": 2022,
       "data": "2022-06-02",
       "tipo": "artigo",
-      "veiculo": "Disaster Prevention and Management An International Journal",
+      "veiculo": "Disaster Prevention and Management: An International Journal",
       "url": "https://doi.org/10.1108/dpm-06-2022-418",
       "autores_texto": "Punam Kumari Yadav, Jonatan Anderias Lassa, Víctor Marchezini, Dewald van Niekerk",
       "autores": [
@@ -1584,7 +1584,7 @@
       "tipo": "artigo",
       "veiculo": "Atmospheric Research",
       "url": "https://doi.org/10.1016/j.atmosres.2022.106081",
-      "autores_texto": "Paula Sayeko Souza Oda, Diego Pereira Enoré, Enrique Vieira Mattos, Weber Andrade Gonçalves, Rachel I. Albrecht",
+      "autores_texto": "Paula Sayeko Souza Oda, Diego Pereira Enoré, Enrique Vieira Mattos, Weber Andrade Gonçalves, Rachel Ifanger Albrecht",
       "autores": [
         "4fbebb8e-7542-467b-9867-0fbf900c7c8e"
       ],
@@ -1642,7 +1642,7 @@
       "ano": 2022,
       "data": "2022-01-07",
       "tipo": "artigo",
-      "veiculo": "Disaster Prevention and Management An International Journal",
+      "veiculo": "Disaster Prevention and Management: An International Journal",
       "url": "https://doi.org/10.1108/dpm-03-2021-0100",
       "autores_texto": "Miguel Angel Trejo-Rangel, Adriano Mota Ferreira, Víctor Marchezini, Daniel Andrés Rodríguez, Melissa da Silva Oliveira, Daniel Messias dos Santos",
       "autores": [
@@ -1762,7 +1762,7 @@
       "ano": 2021,
       "data": "2021-04-30",
       "tipo": "artigo",
-      "veiculo": "Disaster Prevention and Management An International Journal",
+      "veiculo": "Disaster Prevention and Management: An International Journal",
       "url": "https://doi.org/10.1108/dpm-08-2020-0262",
       "autores_texto": "Miguel Angel Trejo-Rangel, Víctor Marchezini, Daniel Adres Rodriguez, Melissa da Silva Oliveira",
       "autores": [
@@ -1779,7 +1779,7 @@
       "tipo": "artigo",
       "veiculo": "Current Opinion in Environmental Sustainability",
       "url": "https://doi.org/10.1016/j.cosust.2021.06.009",
-      "autores_texto": "João Porto de Albuquerque, Liana O. Anderson, Nerea Calvillo, Jon Coaffee, Maria Alexandra Cunha, Lívia Castro Degrossi et al.",
+      "autores_texto": "João Porto de Albuquerque, Liana Oighenstein Anderson, Nerea Calvillo, Jon Coaffee, Maria Alexandra Cunha, Lívia Castro Degrossi et al.",
       "autores": [
         "victor-marchezini"
       ],
@@ -1839,7 +1839,7 @@
       "tipo": "artigo",
       "veiculo": "UÁQUIRI - Revista do Programa de Pós Graduação em Geografia da Universidade Federal do Acre",
       "url": "https://doi.org/10.47418/uaquiri.vol2.n2.2020.4359",
-      "autores_texto": "Liana O. Anderson, Gleiciane de Oliveira Pismel, Yara Araújo Pereira de Paula, Galia Selaya, João Reis, Eddy Mendoza Rojas et al.",
+      "autores_texto": "Liana Oighenstein Anderson, Gleiciane de Oliveira Pismel, Yara Araújo Pereira de Paula, Galia Selaya, João Reis, Eddy Mendoza Rojas et al.",
       "autores": [
         "victor-marchezini"
       ],
@@ -1914,7 +1914,7 @@
       "tipo": "artigo",
       "veiculo": "Saúde em Debate",
       "url": "https://doi.org/10.1590/0103-11042020e220",
-      "autores_texto": "Liana O. Anderson, Víctor Marchezini",
+      "autores_texto": "Liana Oighenstein Anderson, Víctor Marchezini",
       "autores": [
         "victor-marchezini"
       ],
@@ -1959,7 +1959,7 @@
       "tipo": "outro",
       "veiculo": "",
       "url": "https://doi.org/10.5194/egusphere-egu2020-6175",
-      "autores_texto": "Ana Carolina Moreira Pessôa, Liana O. Anderson, Rafael Suertegaray Rossato, Víctor Marchezini, Bruna Maria Pechini Bento, Sacha M. O. Siani et al.",
+      "autores_texto": "Ana Carolina Moreira Pessôa, Liana Oighenstein Anderson, Rafael Suertegaray Rossato, Víctor Marchezini, Bruna Maria Pechini Bento, Sacha M. O. Siani et al.",
       "autores": [
         "victor-marchezini"
       ],
@@ -2049,7 +2049,7 @@
       "tipo": "artigo",
       "veiculo": "Biodiversidade Brasileira",
       "url": "https://doi.org/10.37002/biodiversidadebrasileira.v9i1.1199",
-      "autores_texto": "Liana O. Anderson, Luiz E. O. C. Aragão, Víctor Marchezini, Sonaira Souza da Silva, Marisa Gesteira Fonseca, Galia Selaya Garvizu et al.",
+      "autores_texto": "Liana Oighenstein Anderson, Luiz E. O. C. Aragão, Víctor Marchezini, Sonaira Souza da Silva, Marisa Gesteira Fonseca, Galia Selaya Garvizu et al.",
       "autores": [
         "victor-marchezini"
       ],
@@ -2062,7 +2062,7 @@
       "ano": 2019,
       "data": "2019-05-07",
       "tipo": "artigo",
-      "veiculo": "Disaster Prevention and Management An International Journal",
+      "veiculo": "Disaster Prevention and Management: An International Journal",
       "url": "https://doi.org/10.1108/dpm-07-2018-0227",
       "autores_texto": "Víctor Marchezini, Allan Yu Iwama, Danilo Celso Pereira, Rodrigo Silva da Conceição, Rachel Trajber, Débora Olivato",
       "autores": [
@@ -2109,7 +2109,7 @@
       "tipo": "artigo",
       "veiculo": "Territorium",
       "url": "https://doi.org/10.14195/1647-7723_26-1_4",
-      "autores_texto": "Liana O. Anderson, Víctor Marchezini, Thiago Fonseca Morello, Christopher Cunningham",
+      "autores_texto": "Liana Oighenstein Anderson, Víctor Marchezini, Thiago Fonseca Morello, Christopher Cunningham",
       "autores": [
         "victor-marchezini"
       ],
@@ -2154,7 +2154,7 @@
       "tipo": "outro",
       "veiculo": "AGU Fall Meeting Abstracts",
       "url": "http://ui.adsabs.harvard.edu/abs/2018AGUFMED51D0693P/abstract",
-      "autores_texto": "Ana Carolina Moreira Pessôa, Liana O. Anderson, Víctor Marchezini, Rafael Suertegaray Rossato, Bruna Maria Pechini Bento, Sacha M. O. Siani et al.",
+      "autores_texto": "Ana Carolina Moreira Pessôa, Liana Oighenstein Anderson, Víctor Marchezini, Rafael Suertegaray Rossato, Bruna Maria Pechini Bento, Sacha M. O. Siani et al.",
       "autores": [
         "victor-marchezini"
       ],
@@ -2184,7 +2184,7 @@
       "tipo": "artigo",
       "veiculo": "Frontiers in Earth Science",
       "url": "https://doi.org/10.3389/feart.2018.00184",
-      "autores_texto": "Víctor Marchezini, Flávio Horita, Patrícia Mie Matsuo, Rachel Trajber, Miguel Angel Trejo-Rangel, Débora Olivato",
+      "autores_texto": "Víctor Marchezini, Flávio Eduardo Aoki Horita, Patrícia Mie Matsuo, Rachel Trajber, Miguel Angel Trejo-Rangel, Débora Olivato",
       "autores": [
         "victor-marchezini"
       ],
@@ -2212,7 +2212,7 @@
       "ano": 2018,
       "data": "2018-09-05",
       "tipo": "artigo",
-      "veiculo": "Disaster Prevention and Management An International Journal",
+      "veiculo": "Disaster Prevention and Management: An International Journal",
       "url": "https://doi.org/10.1108/dpm-05-2018-0150",
       "autores_texto": "Víctor Marchezini",
       "autores": [
@@ -2244,7 +2244,7 @@
       "tipo": "artigo",
       "veiculo": "International Journal of Disaster Risk Reduction",
       "url": "https://doi.org/10.1016/j.ijdrr.2018.04.024",
-      "autores_texto": "Dorien Irene Dolman, Foster Brown, Liana O. Anderson, Jeroen Frank Warner, Víctor Marchezini, George Luiz Perreira Santos",
+      "autores_texto": "Dorien Irene Dolman, Foster Brown, Liana Oighenstein Anderson, Jeroen Frank Warner, Víctor Marchezini, George Luiz Perreira Santos",
       "autores": [
         "victor-marchezini"
       ],
@@ -2274,7 +2274,7 @@
       "tipo": "artigo",
       "veiculo": "International Journal of Disaster Risk Reduction",
       "url": "https://doi.org/10.1016/j.ijdrr.2018.01.034",
-      "autores_texto": "Flávio Horita, João Porto de Albuquerque, Víctor Marchezini",
+      "autores_texto": "Flávio Eduardo Aoki Horita, João Porto de Albuquerque, Víctor Marchezini",
       "autores": [
         "victor-marchezini"
       ],
@@ -2319,7 +2319,7 @@
       "tipo": "artigo",
       "veiculo": "IEEE Geoscience and Remote Sensing Letters",
       "url": "https://doi.org/10.1109/lgrs.2017.2726524",
-      "autores_texto": "Leonardo Bacelar Lima Santos, Tiago Carvalho, Liana O. Anderson, Conrado M. Rudorff, Víctor Marchezini, Luciana R. Londe et al.",
+      "autores_texto": "Leonardo Bacelar Lima Santos, Tiago Carvalho, Liana Oighenstein Anderson, Conrado M. Rudorff, Víctor Marchezini, Luciana R. Londe et al.",
       "autores": [
         "victor-marchezini"
       ],
@@ -2349,7 +2349,7 @@
       "tipo": "artigo",
       "veiculo": "Decision Support Systems",
       "url": "https://doi.org/10.1016/j.dss.2017.03.001",
-      "autores_texto": "Flávio Horita, João Porto de Albuquerque, Víctor Marchezini, Eduardo Mário Mendiondo",
+      "autores_texto": "Flávio Eduardo Aoki Horita, João Porto de Albuquerque, Víctor Marchezini, Eduardo Mário Mendiondo",
       "autores": [
         "victor-marchezini"
       ],
@@ -2424,7 +2424,7 @@
       "tipo": "outro",
       "veiculo": "University of Warwick",
       "url": "https://doi.org/10.82444/warw.33716083",
-      "autores_texto": "Flávio Horita, João Porto de Albuquerque, Víctor Marchezini, Eduardo Mário Mendiondo",
+      "autores_texto": "Flávio Eduardo Aoki Horita, João Porto de Albuquerque, Víctor Marchezini, Eduardo Mário Mendiondo",
       "autores": [
         "victor-marchezini"
       ],
@@ -2439,7 +2439,7 @@
       "tipo": "outro",
       "veiculo": "ISCRAM",
       "url": "https://dblp.uni-trier.de/db/conf/iscram/iscram2016.html#HoritaAMM16",
-      "autores_texto": "Flávio Horita, João Porto de Albuquerque, Víctor Marchezini, Eduardo Mário Mendiondo",
+      "autores_texto": "Flávio Eduardo Aoki Horita, João Porto de Albuquerque, Víctor Marchezini, Eduardo Mário Mendiondo",
       "autores": [
         "victor-marchezini"
       ],
