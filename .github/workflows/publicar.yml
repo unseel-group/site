@@ -62,11 +62,20 @@ jobs:
       - name: Buscar compromissos da Agenda Google
         run: python3 scripts/agenda.py
  
+      - name: Buscar vídeos do canal do YouTube
+        run: python3 scripts/youtube.py
+ 
       - name: Buscar publicações (OpenAlex) e notícias
         if: github.event_name != 'schedule' || github.event.schedule == '17 9 * * 1'
         env:
           OPENALEX_EMAIL: ${{ vars.OPENALEX_EMAIL }}
         run: python3 scripts/atualizar.py
+ 
+      - name: Contar citações dos materiais com DOI (OpenAlex)
+        if: github.event_name != 'schedule' || github.event.schedule == '17 9 * * 1'
+        env:
+          OPENALEX_EMAIL: ${{ vars.OPENALEX_EMAIL }}
+        run: python3 scripts/citacoes.py
  
       - name: Salvar dados atualizados no repositório
         run: |
@@ -76,7 +85,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "Sem novidades."
           else
-            git commit -m "Atualização automática (agenda, publicações e mídia)"
+            git commit -m "Atualização automática (agenda, publicações, mídia, vídeos e citações)"
             git push
           fi
  
