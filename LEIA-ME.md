@@ -217,3 +217,18 @@ A animação de abertura foi retirada.
 - **Cores:** a faixa com as cores da logo (água, petróleo, verde, aço, laranja) aparece no topo, no rodapé e nos títulos de seção; o laranja marca a aba ativa, os destaques e o botão principal.
 - **Logo:** uma logo enviada em JPG (sem transparência) é ignorada e o site usa a logo padrão sem fundo. O editor agora guarda PNG/WebP com transparência.
 - O botão flutuante "Fale conosco" foi retirado (a página Contato continua no menu).
+
+## 19. Vídeos do YouTube no Audiovisual
+
+- `scripts/youtube.py` roda junto com a publicação (a cada 3 h) e grava `data/youtube.json` com os vídeos do canal informado em Editar o site → Página inicial → Contato e redes sociais → YouTube. Usa o feed público do YouTube: sem senha nem chave.
+- No mesmo lugar, "Vídeos e playlists extras do YouTube" aceita links de vídeos de outros canais (colaborações) ou playlists, um por linha.
+- Na Biblioteca → Audiovisual, cada vídeo abre no player oficial do YouTube dentro do site (as visualizações contam no YouTube) e tem o link "Ver no YouTube".
+- O feed só mostra os 15 vídeos mais recentes; o arquivo guarda tudo o que já apareceu. Vídeos mais antigos: cole os links em "extras".
+- `data/youtube.json` é atualizado pelo robô: não envie esse arquivo pelo upload.
+
+## 20. Contadores de acessos, downloads e citações (etapa 9)
+
+- Rodar `supabase/etapa9.sql`. Cada arquivo ou link do site passa a ter **acessos** (abriu/viu/assistiu) e **downloads** (baixou), contados uma vez por dia por navegador, na tabela `contadores` (só a função `contar` soma; ninguém edita os números).
+- Aparecem na Biblioteca, no Banco de dados e nos downloads dos Dashboards. Em Editar o site → Biblioteca dá para esconder do público (membros sempre veem).
+- **Citações:** `scripts/citacoes.py` (toda segunda, no publicar.yml) consulta o OpenAlex para os itens com DOI (publicações e Biblioteca, campo "DOI") e grava `data/citacoes.json` (arquivo do robô: não enviar pelo upload).
+- `scripts/avisos.py` ficou tolerante a falhas: um aviso ou convite com problema é pulado sem travar os outros, e o erro de login do Gmail aparece com mensagem clara no registro do GitHub.

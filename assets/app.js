@@ -276,11 +276,73 @@
     }
     copiarTexto(l).then(function () { avisoRapido(b.getAttribute('data-partilha') === 'ig' ? t('ig_copiado') : t('link_copiado')); }, function () { window.prompt(t('copie_aqui'), l); });
   });
+  /* ---------- contadores (acessos e downloads) e citações ---------- */
+  var CONT = null;   // { chave: {a: acessos, d: downloads} } — null até carregar
+  function chaveArq(u) {
+    if (!u) return '';
+    try {
+      var x = new URL(u, location.href);
+      if (x.origin === location.origin) { var base = location.pathname.replace(/[^/]*$/, ''); return decodeURIComponent(x.pathname.indexOf(base) === 0 ? x.pathname.slice(base.length) : x.pathname); }
+      var k = x.origin + x.pathname; if (/youtube\.com$/.test(x.hostname) && x.searchParams.get('v')) k += '?v=' + x.searchParams.get('v');
+      return k.slice(0, 600);
+    } catch (e) { return String(u).slice(0, 600); }
+  }
+  function carregarContadores() {
+    var cfg = D.membros || {};
+    if (!/^https:\/\//.test(cfg.supabase_url || '') || !cfg.supabase_anon_key || !window.fetch) return Promise.resolve();
+    var tempo = new Promise(function (ok) { setTimeout(function () { ok(null); }, 4000); });
+    var busca = fetch(cfg.supabase_url.replace(/\/$/, '') + '/rest/v1/contadores?select=chave,acessos,downloads', { headers: { apikey: cfg.supabase_anon_key } })
+      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    return Promise.race([busca, tempo]).then(function (lista) {
+      if (!Array.isArray(lista)) return;   // tabela ainda não criada: contadores ficam escondidos
+      CONT = {}; lista.forEach(function (x) { CONT[x.chave] = { a: +x.acessos || 0, d: +x.downloads || 0 }; });
+    });
+  }
+  function contar(u, tipo) {
+    var k = chaveArq(u), cfg = D.membros || {};
+    if (!k || CONT === null || !cfg.supabase_url) return;
+    var hoje = new Date().toISOString().slice(0, 10), marca = {};
+    try { marca = JSON.parse(localStorage.getItem('unseel-contou') || '{}'); } catch (e) {}
+    if (marca[tipo + '|' + k] === hoje) return;   // uma vez por dia por navegador
+    marca[tipo + '|' + k] = hoje;
+    Object.keys(marca).forEach(function (m) { if (marca[m] !== hoje) delete marca[m]; });
+    try { localStorage.setItem('unseel-contou', JSON.stringify(marca)); } catch (e) {}
+    var c = CONT[k] || (CONT[k] = { a: 0, d: 0 }); if (tipo === 'download') c.d++; else c.a++;
+    document.querySelectorAll('[data-cont]').forEach(function (el) { if (el.getAttribute('data-cont') === k) el.outerHTML = contadorHtml(u, el.hasAttribute('data-arq')); });
+    fetch(cfg.supabase_url.replace(/\/$/, '') + '/rest/v1/rpc/contar', { method: 'POST', keepalive: true,
+      headers: { apikey: cfg.supabase_anon_key, 'Content-Type': 'application/json' }, body: JSON.stringify({ c: k, tipo: tipo }) }).catch(function () {});
+  }
+  function contadoresPublicos() { return (D.biblioteca || {}).mostrar_contadores !== false || !!perfilAtual; }
+  function num(n) { return Number(n || 0).toLocaleString(lang === 'en' ? 'en-US' : 'pt-BR'); }
+  // comArquivo: mostra downloads (só faz sentido para arquivos do site)
+  function contadorHtml(u, comArquivo) {
+    var k = chaveArq(u); if (!k || CONT === null || !contadoresPublicos()) return '';
+    var c = CONT[k] || { a: 0, d: 0 };
+    if (!comArquivo && !c.a) return '';   // link externo que ninguém abriu ainda: não mostra "0 acessos"
+    return '<span class="contador" data-cont="' + esc(k) + '"' + (comArquivo ? ' data-arq' : '') + ' title="' + esc(L('Contado uma vez por dia por visitante', 'Counted once a day per visitor')) + '">' +
+      '<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>' + num(c.a) + ' ' + (c.a === 1 ? L('acesso', 'view') : L('acessos', 'views')) + '</span>' +
+      (comArquivo ? '<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>' + num(c.d) + ' ' + (c.d === 1 ? 'download' : 'downloads') + '</span>' : '') + '</span>';
+  }
+  var DOI_RE = /10\.\d{4,9}\/[^\s"'<>]+/i;
+  function doiDe() { for (var i = 0; i < arguments.length; i++) { var m = DOI_RE.exec(decodeURIComponent(String(arguments[i] || ''))); if (m) return m[0].replace(/[.,;)]+$/, '').toLowerCase(); } return ''; }
+  function citacoesHtml(doi) {
+    var n = doi && D.citacoes && D.citacoes.citacoes ? D.citacoes.citacoes[doi] : undefined;
+    if (n === undefined) return '';
+    return '<span class="citacoes" title="' + esc(L('Citações registradas no OpenAlex', 'Citations recorded in OpenAlex')) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v4c0 3-2 5-4 6M15 7h4v4c0 3-2 5-4 6"/></svg>' +
+      num(n) + ' ' + (n === 1 ? L('citação', 'citation') : L('citações', 'citations')) + '</span>';
+  }
+  // cliques em links de download e de acesso, em qualquer página
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+    if (a.hasAttribute('download')) contar(a.getAttribute('href'), 'download');
+    else if (a.hasAttribute('data-acesso')) contar(a.getAttribute('href'), 'acesso');
+  }, true);
+
   function itemPub(p, partilha) {
     var tit = url(p.url) ? '<a class="tit" href="' + url(p.url) + '" target="_blank" rel="noopener">' + esc(p.titulo) + '</a>' : '<span class="tit">' + esc(p.titulo) + '</span>';
     var sub = [autoresDe(p), esc(p.veiculo), esc(p.ano)].filter(Boolean).join(' · ');
     return '<li>' + tit + '<p class="sub">' + sub + '</p><ul class="chips"><li><span class="chip tipo t-' + esc(p.tipo || 'outro') + '">' + esc(t('tipos')[p.tipo] || p.tipo || '') + '</span></li>' +
-      (p.projetos || []).map(chipProjeto).join('') + '</ul>' + (partilha ? botoesPartilha(p.titulo, p.url) : '') + '</li>';
+      (p.projetos || []).map(chipProjeto).join('') + '</ul>' + citacoesHtml(doiDe(p.doi, p.url)) + (partilha ? botoesPartilha(p.titulo, p.url) : '') + '</li>';
   }
   function listaPubs(lista, vazio) {
     return lista.length ? '<ul class="lista">' + lista.map(itemPub).join('') + '</ul>' : '<p class="vazio">' + esc(vazio || t('sem_pubs')) + '</p>';
@@ -865,7 +927,7 @@
       DOWNLOADS_EXTRA.map(function (d) {
         return '<article class="dl-cartao"><div><span class="olho">' + L('Base de dados', 'Dataset') + ' · ' + esc(d.ano) + '</span><h3>' + esc(L(d.titulo[0], d.titulo[1])) + '</h3><p>' + esc(L(d.desc[0], d.desc[1])) + '</p>' +
           '<p class="meta">' + L('Autoria: ', 'By ') + esc(d.autor) + ' · ' + L('Fonte: MUNIC/IBGE', 'Source: MUNIC/IBGE') + (d.ref ? ' · ' + L('Metodologia: ', 'Methodology: ') + '<a href="' + esc(d.ref[1]) + '" target="_blank" rel="noopener">' + esc(d.ref[0]) + '</a>' : '') + '</p></div><div class="dl-arquivos">' +
-          d.arquivos.map(function (a) { return '<a class="botao contorno" href="' + esc(a[0]) + '" download>↓ ' + esc(L(a[1], a[2])) + ' <small>' + esc(a[3]) + '</small></a>'; }).join('') +
+          d.arquivos.map(function (a) { return '<span class="dl-com-cont"><a class="botao contorno" href="' + esc(a[0]) + '" download>↓ ' + esc(L(a[1], a[2])) + ' <small>' + esc(a[3]) + '</small></a>' + contadorHtml(a[0], true) + '</span>'; }).join('') +
           (d.dashboard ? '<a class="m-link" href="' + d.dashboard + '">' + L('Ver no dashboard →', 'See in dashboard →') + '</a>' : '') + '</div></article>';
       }).join('') +
       '<div class="pesq-lista">' + pqs.map(linhaPesquisa).join('') + '</div>' +
@@ -962,8 +1024,8 @@
   }
   function capDownloads() {
     return '<div class="bloco"><h2>' + L('Baixar os dados', 'Download the data') + '</h2><div class="grade g2">' +
-      '<a class="cartao cap-dl" href="' + CAP_DIR + 'capacidade_institucional_municipios.csv" download><strong>' + L('Tabela com todos os municípios (CSV)', 'All municipalities (CSV)') + '</strong><span class="meta">' + L('5.570 municípios · índices dos três temas nas quatro edições, tendências e agrupamentos · abre no Excel', '5,570 rows · opens in Excel') + ' · 1,1 MB</span></a>' +
-      '<a class="cartao cap-dl" href="' + CAP_DIR + 'Shapefile_Capacidade_Institucional.zip" download><strong>' + L('Mapa para QGIS/ArcGIS (Shapefile e GeoJSON)', 'GIS files (Shapefile and GeoJSON)') + '</strong><span class="meta">' + L('Malha municipal com os 32 indicadores · SIRGAS 2000 (EPSG:4674)', 'Municipal mesh with 32 indicators · SIRGAS 2000') + ' · 8,8 MB</span></a>' +
+      '<a class="cartao cap-dl" href="' + CAP_DIR + 'capacidade_institucional_municipios.csv" download><strong>' + L('Tabela com todos os municípios (CSV)', 'All municipalities (CSV)') + '</strong><span class="meta">' + L('5.570 municípios · índices dos três temas nas quatro edições, tendências e agrupamentos · abre no Excel', '5,570 rows · opens in Excel') + ' · 1,1 MB</span>' + contadorHtml(CAP_DIR + 'capacidade_institucional_municipios.csv', true) + '</a>' +
+      '<a class="cartao cap-dl" href="' + CAP_DIR + 'Shapefile_Capacidade_Institucional.zip" download><strong>' + L('Mapa para QGIS/ArcGIS (Shapefile e GeoJSON)', 'GIS files (Shapefile and GeoJSON)') + '</strong><span class="meta">' + L('Malha municipal com os 32 indicadores · SIRGAS 2000 (EPSG:4674)', 'Municipal mesh with 32 indicators · SIRGAS 2000') + ' · 8,8 MB</span>' + contadorHtml(CAP_DIR + 'Shapefile_Capacidade_Institucional.zip', true) + '</a>' +
       '</div></div>' + capFonte();
   }
   function capFonte() {
@@ -1245,7 +1307,7 @@
       '<div class="conj-cabeca"><div><h3>' + esc(loc(c, 'titulo')) + '</h3><p>' + txt(loc(c, 'descricao')) + '</p>' +
       '<p class="meta">' + [esc(c.formato), c.atualizado ? t('atualizado') + ' ' + dataFmt(c.atualizado) : '', c.licenca ? txt(c.licenca) : ''].filter(Boolean).join(' · ') + '</p></div>' +
       '<div class="conj-acoes">' + (arq ? '<button type="button" class="botao" data-ver="' + i + '" aria-expanded="false" aria-controls="vis-' + i + '">' + t('visualizar') + '</button>' +
-      '<a class="botao contorno" href="' + arq + '" download>' + t('baixar') + ' ' + esc(c.formato || '') + '</a>' : '') + '</div></div>' +
+      '<a class="botao contorno" href="' + arq + '" download>' + t('baixar') + ' ' + esc(c.formato || '') + '</a>' + contadorHtml(arq, true) : '') + '</div></div>' +
       (vars.length ? '<details class="dicionario"><summary>' + t('dicionario') + ' (' + vars.length + ')</summary><div class="scroll"><table><thead><tr><th>' + t('variavel') + '</th><th>' + t('descricao') + '</th></tr></thead><tbody>' +
         vars.map(function (v) { return '<tr><td><code>' + esc(v.nome) + '</code></td><td>' + txt(loc(v, 'descricao')) + '</td></tr>'; }).join('') + '</tbody></table></div></details>' : '') +
       '<div class="vis" id="vis-' + i + '" hidden></div></article>';
@@ -1479,17 +1541,27 @@
     if (/^(mp3|m4a|wav|ogg)$/.test(e)) return 'audio';
     return e ? e.toUpperCase() : '';
   }
+  function ytId(u) { var m = /(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/.exec(String(u || '')); return m && /youtu/.test(u) ? m[1] : ''; }
+  function ytCapa(id) { return 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'; }
   function itensBiblioteca() {
     var b = D.biblioteca || {};
     var man = (b.itens || []).filter(function (x) { return x.titulo && (x.arquivo || x.link); }).map(function (x, i) {
       return { id: 'b' + i, cat: x.categoria || 'publicacao', titulo: loc(x, 'titulo'), data: String(x.data || ''), autores: x.autores || '', desc: loc(x, 'descricao') || '',
-        arquivo: caminho(x.arquivo), link: url(x.link), capa: caminho(x.capa), projeto: x.projeto || '', tags: x.tags || [] };
+        arquivo: caminho(x.arquivo), link: url(x.link), capa: caminho(x.capa), projeto: x.projeto || '', tags: x.tags || [], yt: x.arquivo ? '' : ytId(x.link), doi: doiDe(x.doi, x.link) };
+    });
+    man.forEach(function (x) { if (x.yt && !x.capa) x.capa = ytCapa(x.yt); });
+    // vídeos do canal do YouTube (e extras), buscados sozinhos pelo GitHub
+    var jaTem = {}; man.forEach(function (x) { if (x.yt) jaTem[x.yt] = 1; });
+    ((D.youtube && D.youtube.videos) || []).forEach(function (v, i) {
+      if (!v.id || jaTem[v.id]) return; jaTem[v.id] = 1;
+      man.push({ id: 'y' + i, cat: 'audiovisual', titulo: v.titulo || 'YouTube', data: String(v.data || ''), autores: v.canal || '', desc: v.descricao || '',
+        arquivo: '', link: 'https://www.youtube.com/watch?v=' + v.id, capa: ytCapa(v.id), projeto: '', tags: ['YouTube'], yt: v.id });
     });
     if (b.incluir_publicacoes_automaticas !== false) {
       publicacoes().forEach(function (p, i) {
         if (!url(p.url)) return;
         man.push({ id: 'p' + i, cat: 'publicacao', titulo: p.titulo, data: String(p.data || p.ano || ''), autores: p.autores_texto || (p.autores || []).map(function (id) { var m = pessoa(id); return m ? m.nome : ''; }).filter(Boolean).join(', '),
-          desc: [p.veiculo, t('tipos')[p.tipo]].filter(Boolean).join(' · '), arquivo: '', link: url(p.url), capa: '', projeto: (p.projetos || [])[0] || '', tags: [] });
+          desc: [p.veiculo, t('tipos')[p.tipo]].filter(Boolean).join(' · '), arquivo: '', link: url(p.url), capa: '', projeto: (p.projetos || [])[0] || '', tags: [], doi: doiDe(p.doi, p.url) });
       });
     }
     return man;
@@ -1563,28 +1635,31 @@
   function cartaoBib(x, i) {
     var tipo = tipoArquivo(x.arquivo);
     var capa = x.capa || (tipo === 'imagem' ? x.arquivo : '');
-    var visivel = tipo === 'imagem' || tipo === 'video' || tipo === 'audio';
+    var visivel = tipo === 'imagem' || tipo === 'video' || tipo === 'audio' || !!x.yt;
     var alvo = x.arquivo || x.link;
     var ano = (x.data || '').slice(0, 4);
     var topo = capa
-      ? '<span class="bib-capa"><img src="' + capa + '" alt="" loading="lazy"></span>'
+      ? '<span class="bib-capa' + (x.yt ? ' bib-yt' : '') + '"><img src="' + capa + '" alt="" loading="lazy">' + (x.yt ? '<span class="bib-play" aria-hidden="true"></span>' : '') + '</span>'
       : '<span class="bib-capa bib-icone" style="--cor:' + CORES_CAT[x.cat] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONES[x.cat] || ICONES.publicacao) + '</svg></span>';
     var acao = visivel
       ? '<button type="button" class="bib-acao" data-abrir="' + i + '">' + (tipo === 'imagem' ? t('ver_foto') : t('assistir')) + '</button>'
-      : '<a class="bib-acao" href="' + alvo + '" target="_blank" rel="noopener"' + (x.arquivo ? ' download' : '') + '>' + (x.arquivo ? t('baixar') + (tipo ? ' ' + esc(tipo) : '') : t('abrir')) + '</a>';
+      : x.arquivo ? '<span class="bib-acoes">' + (/^(PDF|TXT|HTML?)$/.test(tipo) ? '<a class="bib-acao" href="' + alvo + '" target="_blank" rel="noopener" data-acesso>' + L('Ver', 'View') + '</a>' : '') +
+          '<a class="bib-acao" href="' + alvo + '" download>' + t('baixar') + (tipo ? ' ' + esc(tipo) : '') + '</a></span>'
+        : '<a class="bib-acao" href="' + alvo + '" target="_blank" rel="noopener" data-acesso>' + t('abrir') + '</a>';
+    var numeros = contadorHtml(alvo, !!x.arquivo) + citacoesHtml(x.doi);
     return '<article class="bib-item surge">' +
       (visivel ? '<button type="button" class="bib-capa-bt" data-abrir="' + i + '" aria-label="' + esc(x.titulo) + '">' + topo + '</button>' : topo) +
       '<div class="bib-corpo"><span class="bib-cat" style="--cor:' + CORES_CAT[x.cat] + '">' + esc(t('c1_' + x.cat)) + (ano ? ' · ' + esc(ano) : '') + '</span>' +
       '<h3>' + esc(x.titulo) + '</h3>' + (x.autores ? '<p class="meta">' + esc(x.autores) + '</p>' : '') +
       (x.desc ? '<p class="bib-desc">' + txt(x.desc) + '</p>' : '') +
-      chipsProjetos(x.projeto ? [x.projeto] : []) + acao + botoesPartilha(x.titulo, alvo) + '</div></article>';
+      chipsProjetos(x.projeto ? [x.projeto] : []) + acao + (numeros ? '<div class="numeros-item">' + numeros + '</div>' : '') + botoesPartilha(x.titulo, alvo) + '</div></article>';
   }
   function abrirVisor(i) {
     var visor = document.getElementById('visor');
     posVisor = i; mostrarVisor();
     if (!visor.open) { if (visor.showModal) visor.showModal(); else visor.setAttribute('open', ''); }
   }
-  function visiveis() { return listaAtual.map(function (x, i) { return [x, i]; }).filter(function (p) { return /^(imagem|video|audio)$/.test(tipoArquivo(p[0].arquivo)); }); }
+  function visiveis() { return listaAtual.map(function (x, i) { return [x, i]; }).filter(function (p) { return p[0].yt || /^(imagem|video|audio)$/.test(tipoArquivo(p[0].arquivo)); }); }
   function moverVisor(d) {
     var vs = visiveis(); if (!vs.length) return;
     var k = vs.findIndex(function (p) { return p[1] === posVisor; });
@@ -1593,11 +1668,13 @@
   function mostrarVisor() {
     var x = listaAtual[posVisor]; if (!x) return;
     var tipo = tipoArquivo(x.arquivo), m = document.getElementById('visor-midia');
-    m.innerHTML = tipo === 'imagem' ? '<img src="' + x.arquivo + '" alt="' + esc(x.titulo) + '">'
+    contar(x.arquivo || x.link, 'acesso');
+    m.innerHTML = x.yt ? '<div class="visor-yt"><iframe src="https://www.youtube.com/embed/' + x.yt + '?rel=0&modestbranding=1&playsinline=1" title="' + esc(x.titulo) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>'
+      : tipo === 'imagem' ? '<img src="' + x.arquivo + '" alt="' + esc(x.titulo) + '">'
       : tipo === 'video' ? '<video src="' + x.arquivo + '" controls autoplay playsinline></video>'
       : '<audio src="' + x.arquivo + '" controls autoplay></audio>';
     document.getElementById('visor-leg').innerHTML = '<strong>' + esc(x.titulo) + '</strong>' + (x.data ? ' · ' + dataFmt(x.data) : '') +
-      (x.desc ? '<br>' + txt(x.desc) : '') + ' <a href="' + x.arquivo + '" download>' + t('baixar') + '</a>';
+      (x.desc && !x.yt ? '<br>' + txt(x.desc) : '') + (x.yt ? ' · <a href="' + esc(x.link) + '" target="_blank" rel="noopener">' + L('Ver no YouTube', 'Watch on YouTube') + ' ↗</a>' : ' <a href="' + x.arquivo + '" download>' + t('baixar') + '</a>');
     var n = visiveis().length;
     document.getElementById('visor-ant').hidden = n < 2; document.getElementById('visor-prox').hidden = n < 2;
   }
@@ -2969,7 +3046,7 @@
   function telaEditar() {
     var alvo = document.getElementById('m-corpo'), partes = partesEditaveis();
     if (!partes.some(function (p) { return p[0] === abaEditar; })) abaEditar = partes[0][0];
-    alvo.innerHTML = (souCoord() ? guiaCoord(['editor_site', 'editar_site', 'editar_carrossel', 'editar_biblioteca', 'editar_listas', 'instagram', 'historico']) : '') +
+    alvo.innerHTML = (souCoord() ? guiaCoord(['editor_site', 'editar_site', 'editar_carrossel', 'editar_biblioteca', 'contadores', 'editar_listas', 'instagram', 'historico']) : '') +
       '<div class="ed-partes" role="tablist">' + partes.map(function (p) { return '<button type="button" role="tab" data-parte="' + p[0] + '" aria-selected="' + (abaEditar === p[0]) + '">' + p[1] + '</button>'; }).join('') + '</div>' +
       '<div id="ed-corpo"></div>';
     alvo.querySelectorAll('[data-parte]').forEach(function (b) { b.addEventListener('click', function () { abaEditar = b.getAttribute('data-parte'); telaEditar(); }); });
@@ -3037,7 +3114,10 @@
       '<div class="ed-grade">' + ['Instagram', 'LinkedIn', 'YouTube'].map(function (n) {
         var r = (s.redes || []).find(function (x) { return x.nome === n; }) || {};
         return campoEd('ei-rede-' + n, n + ' (link)', r.url, 'url');
-      }).join('') + '</div></fieldset>' + rodapeEd('site', '#/');
+      }).join('') + '</div>' +
+      campoEd('ei-ytx', L('Vídeos e playlists extras do YouTube (um link por linha)', 'Extra YouTube videos and playlists (one link per line)'), (s.youtube_extras || []).join('\n'), 'area',
+        L('Os vídeos do canal do YouTube acima entram sozinhos no Audiovisual da Biblioteca. Cole aqui vídeos que estão em outros canais (colaborações, lives do Cemaden…) ou uma playlist inteira. Os vídeos aparecem no site em até 3 horas.', 'Videos from the channel above appear automatically. Paste videos from other channels or playlists here.'), 4) +
+      '</fieldset>' + rodapeEd('site', '#/');
     var valores = (s.valores || []).slice();
     function desenharValores() {
       document.getElementById('ei-valores').innerHTML = valores.map(function (v, i) {
@@ -3070,6 +3150,7 @@
       if (ing) s.linhas_de_pesquisa_en = valorEd('ei-linhas_en').split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
       s.contato = Object.assign({}, s.contato, { email: valorEd('ei-email'), endereco: valorEd('ei-end'), faca_parte: valorEd('ei-faca') });
       s.redes = ['Instagram', 'LinkedIn', 'YouTube'].map(function (n) { return { nome: n, url: valorEd('ei-rede-' + n) }; });
+      s.youtube_extras = String(valorEd('ei-ytx') || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
       salvarConteudo('site', s).then(function () { aplicarIdioma(); aplicarLogo(); edInicio(); }).catch(function () {});
     });
     ligarHistorico(function () { aplicarIdioma(); edInicio(); });
@@ -3138,16 +3219,19 @@
       .sort(function (a, z) { return String(z[0].data || '').localeCompare(String(a[0].data || '')); });
     c.innerHTML = '<div class="ed-bib-topo"><button type="button" class="botao" id="eb-novo">+ ' + L('Novo item na Biblioteca', 'New library item') + '</button>' +
       '<label class="atv-filtro">' + L('Mostrar', 'Show') + '<select id="eb-filtro"><option value="">' + t('todos') + '</option>' + CATS_ED.map(function (k) { return '<option value="' + k + '"' + (filtro === k ? ' selected' : '') + '>' + t('c_' + k) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="m-check"><input type="checkbox" id="eb-cont"' + (b.mostrar_contadores !== false ? ' checked' : '') + '> ' + L('Mostrar para o público quantos acessos, downloads e citações cada item tem (os membros sempre veem)', 'Show view, download and citation counts to the public') + '</label>' +
       '<label class="m-check"><input type="checkbox" id="eb-auto"' + (b.incluir_publicacoes_automaticas !== false ? ' checked' : '') + '> ' + L('Incluir também as publicações que o site busca sozinho no ORCID', 'Also include publications found automatically') + '</label></div>' +
       (lista.length ? '<ul class="ed-bib">' + lista.map(function (p) {
         var x = p[0];
         return '<li><span class="atv-tipo">' + esc(t('c_' + (x.categoria || 'publicacao'))) + '</span><div><strong>' + esc(x.titulo || L('(sem título)', '(untitled)')) + '</strong><span class="meta">' + esc([x.data, x.autores].filter(Boolean).join(' · ')) + (x.arquivo ? ' · 📎 ' + L('arquivo', 'file') : '') + (x.link ? ' · 🔗 link' : '') + '</span></div>' +
+          contadorHtml(caminho(x.arquivo) || url(x.link), !!x.arquivo) + citacoesHtml(doiDe(x.doi, x.link)) +
           '<button type="button" class="botao contorno" data-editar-bib="' + p[1] + '">' + L('Editar', 'Edit') + '</button></li>';
       }).join('') + '</ul>' : '<p class="atv-vazio">' + L('Nenhum item cadastrado ainda. Clique em "+ Novo item na Biblioteca".', 'No items yet.') + '</p>') +
       '<p class="meta">' + L('Cada item é publicado assim que você clica em Salvar dentro dele.', 'Each item is published as soon as you save it.') + ' <a href="#/biblioteca" target="_blank" rel="noopener">' + L('Ver a Biblioteca no site', 'View the Library') + '</a></p>' +
       '<details class="ed-hist" id="ed-hist" data-chave="biblioteca"><summary>' + L('Versões anteriores (para desfazer uma mudança)', 'Previous versions (to undo a change)') + '</summary><div class="ed-hist-corpo"></div></details>';
     document.getElementById('eb-novo').addEventListener('click', function () { formBib(b, -1); });
     document.getElementById('eb-filtro').addEventListener('change', function (e) { edBiblioteca.filtro = e.target.value; edBiblioteca(); });
+    document.getElementById('eb-cont').addEventListener('change', function (e) { b.mostrar_contadores = e.target.checked; salvarConteudo('biblioteca', b).catch(function () {}); });
     document.getElementById('eb-auto').addEventListener('change', function (e) { b.incluir_publicacoes_automaticas = e.target.checked; salvarConteudo('biblioteca', b).catch(function () {}); });
     c.querySelectorAll('[data-editar-bib]').forEach(function (x) { x.addEventListener('click', function () { formBib(b, +x.getAttribute('data-editar-bib')); }); });
     ligarHistorico(function () { edBiblioteca(); });
@@ -3167,6 +3251,7 @@
       '<div class="ed-arquivo"><span class="ed-rot">' + L('Imagem de capa (opcional)', 'Cover image (optional)') + '</span><div id="eb-capa-atual">' + (x.capa ? '<img class="ed-capa" src="' + caminho(x.capa) + '" alt="">' : '') + '</div><label class="botao contorno m-arquivo">' + L('Escolher imagem', 'Choose image') + '<input type="file" accept="image/*" id="eb-capa"></label></div>' +
       '<div class="ed-grade"><label class="ed-campo">' + L('Projeto (opcional)', 'Project (optional)') + '<select id="eb-proj"><option value="">—</option>' + projs.map(function (p) { return '<option value="' + esc(p.id) + '"' + (x.projeto === p.id ? ' selected' : '') + '>' + esc(p.nome || p.sigla || p.id) + '</option>'; }).join('') + '</select></label>' +
       campoEd('eb-tags', L('Palavras-chave (separe por vírgula)', 'Keywords (comma separated)'), (x.tags || []).join(', ')) + '</div>' +
+      campoEd('eb-doi', L('DOI (opcional, para contar citações)', 'DOI (optional, to count citations)'), x.doi, 'text', L('Ex.: 10.1590/2236-9996.2023-5803.e. Com o DOI, o site mostra quantas vezes o material foi citado (dados do OpenAlex, atualizados toda segunda). Relatórios e materiais sem DOI podem ganhar um de graça no Zenodo (zenodo.org).', 'With a DOI the site shows how many times it was cited.')) +
       '<details class="ed-en-det"><summary>' + L('Versão em inglês (opcional)', 'English version') + '</summary>' + campoEd('eb-titulo-en', 'Title', x.titulo_en) + campoEd('eb-desc-en', 'Description', x.descricao_en, 'area', '', 3) + '</details>' +
       '<p class="m-aviso" hidden></p><div class="m-acoes"><button type="submit" class="botao">' + L('Salvar e publicar', 'Save and publish') + '</button><button type="button" class="botao contorno" data-fechar>' + tm('cancelar') + '</button>' +
       (i >= 0 ? '<button type="button" class="m-link m-perigo" id="eb-apagar">' + L('Apagar este item', 'Delete this item') + '</button>' : '') + '</div></form>', true);
@@ -3192,7 +3277,7 @@
     document.getElementById('eb-form').addEventListener('submit', function (e) {
       e.preventDefault();
       Object.assign(x, { categoria: valorEd('eb-cat'), titulo: valorEd('eb-titulo'), data: valorEd('eb-data'), autores: valorEd('eb-autores'), descricao: valorEd('eb-desc'),
-        link: valorEd('eb-link'), projeto: valorEd('eb-proj'), tags: valorEd('eb-tags').split(',').map(function (s) { return s.trim(); }).filter(Boolean), titulo_en: valorEd('eb-titulo-en'), descricao_en: valorEd('eb-desc-en') });
+        link: valorEd('eb-link'), doi: doiDe(valorEd('eb-doi')) || valorEd('eb-doi'), projeto: valorEd('eb-proj'), tags: valorEd('eb-tags').split(',').map(function (s) { return s.trim(); }).filter(Boolean), titulo_en: valorEd('eb-titulo-en'), descricao_en: valorEd('eb-desc-en') });
       if (x.link && !/^https?:\/\//.test(x.link)) x.link = 'https://' + x.link;
       if (!x.titulo) return aviso(L('Escreva o título.', 'Please add a title.'), 'erro', dentro);
       if (!x.arquivo && !x.link) return aviso(L('Envie um arquivo ou cole um link.', 'Upload a file or paste a link.'), 'erro', dentro);
@@ -3561,6 +3646,13 @@
       'Depois, clique em <b>Editar</b> ao lado do nome e preencha <b>Defesa realizada (mês/ano)</b>. Clique em <b>Salvar</b>. A defesa passa a aparecer na linha do tempo.',
       'A <b>defesa prevista</b> só você e a própria pessoa veem. Ela nunca aparece no site nem na linha do tempo.'
     ]],
+    contadores: ['Ver quantos acessos, downloads e citações cada material teve', [
+      'Os números aparecem embaixo de cada item da <b>Biblioteca</b> e dos arquivos do <b>Banco de dados</b> e dos <b>Dashboards</b>.',
+      '<b>Acessos</b> = quantas vezes alguém abriu, viu ou assistiu. <b>Downloads</b> = quantas vezes alguém baixou. Cada visitante conta uma vez por dia, para recarregar a página não inflar o número.',
+      '<b>Citações</b> aparecem nos itens que têm DOI (artigos, ou materiais com DOI do Zenodo). O número vem do OpenAlex e é atualizado toda segunda-feira.',
+      'Para colocar o DOI num item: <b>Editar o site → Biblioteca → Editar</b> o item → campo <b>DOI</b>.',
+      'Para esconder os números do público (os membros continuam vendo): <b>Editar o site → Biblioteca</b> → desmarque <b>Mostrar para o público…</b>.'
+    ]],
     convidar: ['Convidar alguém para criar conta', [
       'Vá em <b>Área de membros → Pessoas sem conta</b>.',
       'Se a pessoa já está na lista, clique em <b>✉ Convidar</b> ao lado do nome. Se não está, clique em <b>✉ Convidar alguém por e-mail</b> lá em cima.',
@@ -3671,7 +3763,7 @@
     document.getElementById('m-corpo').innerHTML = '<div class="guia-pagina"><p class="lead">' + tm('guia_lead') + '</p>' +
       '<h2>' + tm('guia_pessoas') + '</h2>' + guiaCoord(['aprovar', 'permissoes', 'concluir', 'externas', 'convidar', 'editar', 'coord', 'senha']) +
       '<h2>' + tm('guia_atv') + '</h2>' + guiaCoord(['atividades', 'comentar', 'publicar', 'google']) +
-      '<h2>' + L('Editar o site', 'Edit the website') + '</h2>' + guiaCoord(['editor_site', 'editar_site', 'editar_carrossel', 'editar_biblioteca', 'editar_listas', 'instagram', 'historico']) + '</div>';
+      '<h2>' + L('Editar o site', 'Edit the website') + '</h2>' + guiaCoord(['editor_site', 'editar_site', 'editar_carrossel', 'editar_biblioteca', 'contadores', 'editar_listas', 'instagram', 'historico']) + '</div>';
   }
 
   P.contato = function () {
@@ -3778,7 +3870,7 @@
 
   /* ---------- carga ---------- */
   var arquivos = { site: 'site', coordenador: 'coordenador', equipe: 'equipe', projetos: 'projetos',
-    publicacoes: 'publicacoes', manuais: 'publicacoes-manuais', midia: 'midia', dados: 'dados', galeria: 'galeria', pesquisas: 'pesquisas', biblioteca: 'biblioteca', agenda: 'agenda', agendaGoogle: 'agenda-google', membros: 'membros', orcidFormacao: 'orcid-formacao', metricas: 'metricas' };
+    publicacoes: 'publicacoes', manuais: 'publicacoes-manuais', midia: 'midia', dados: 'dados', galeria: 'galeria', pesquisas: 'pesquisas', biblioteca: 'biblioteca', youtube: 'youtube', citacoes: 'citacoes', agenda: 'agenda', agendaGoogle: 'agenda-google', membros: 'membros', orcidFormacao: 'orcid-formacao', metricas: 'metricas' };
   Promise.all(Object.keys(arquivos).map(function (k) {
     return fetch('data/' + arquivos[k] + '.json', { cache: 'no-cache' })
       .then(function (r) { return r.ok ? r.json() : {}; })
@@ -3786,7 +3878,7 @@
       .then(function (j) { D[k] = j || {}; });
   })).then(function () {
     aplicarIdioma();
-    Promise.all([carregarEquipePublica(), carregarAgendaSite(), carregarConteudo()]).then(function () { aplicarLogo(); return carregarInstagram(); }).then(function () {
+    Promise.all([carregarEquipePublica(), carregarAgendaSite(), carregarConteudo(), carregarContadores()]).then(function () { aplicarLogo(); return carregarInstagram(); }).then(function () {
       aplicarIdioma();
       window.addEventListener('hashchange', function () { rota(); });
       rota();

@@ -76,7 +76,7 @@
     },
     {
       "nome": "YouTube",
-      "url": ""
+      "url": "https://www.youtube.com/@group.UNSEEL"
     }
   ],
   "_como_editar": "Campos terminados em _en são a versão em inglês. Se um campo _en estiver vazio, o site mostra o texto em português.",
@@ -92,5 +92,6 @@
     "Temporary shelter management in disasters",
     "People-centred early warning systems",
     "Municipal capacities in civil protection and defence"
-  ]
+  ],
+  "youtube_canal_id": "UCOlkYLF4Pu5w43Ohd8PQJag"
 }

@@ -997,3 +997,25 @@ nav#nav>a.ativo::after{background:var(--laranja)}
 .m-sub{margin:28px 0 10px;font-size:1.1rem}
 .m-convite{border-left:4px solid var(--laranja);background:var(--laranja-suave);padding:12px 16px;border-radius:4px;margin-bottom:18px;font-size:.95rem}
 .m-convite b{color:var(--marinho)}
+
+/* ---------- vídeos do YouTube na Biblioteca ---------- */
+.bib-yt{position:relative}
+.bib-play{position:absolute;left:50%;top:50%;width:62px;height:44px;margin:-22px 0 0 -31px;border-radius:12px;background:rgba(19,41,75,.82);transition:background .2s,transform .2s}
+.bib-play::after{content:"";position:absolute;left:25px;top:13px;border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent #fff}
+.bib-capa-bt:hover .bib-play{background:var(--laranja-escuro);transform:scale(1.06)}
+.visor-yt{width:min(92vw,1000px);aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden}
+.visor-yt iframe{width:100%;height:100%;border:0;display:block}
+
+/* ---------- contadores de acessos/downloads e citações ---------- */
+.numeros-item{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 2px}
+.contador{display:inline-flex;flex-wrap:wrap;gap:4px 12px;font-size:.8rem;color:var(--cinza-texto,#5B6B7C)}
+.contador>span,.citacoes{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.contador svg,.citacoes svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.contador>span:first-child svg{color:var(--petroleo)} .contador>span+span svg{color:var(--verde)}
+.citacoes{font-size:.8rem;font-weight:600;color:#8A3D05;background:var(--laranja-suave);padding:2px 9px;border-radius:3px}
+.lista .citacoes{margin:8px 0 0}
+.bib-acoes{display:inline-flex;gap:8px;flex-wrap:wrap}
+.conj-acoes .contador,.dl-com-cont .contador{width:100%;margin-top:4px}
+.dl-com-cont{display:inline-flex;flex-direction:column;gap:2px}
+.cap-dl .contador{display:flex;margin-top:8px}
+.ed-bib .contador,.ed-bib .citacoes{margin-right:10px}

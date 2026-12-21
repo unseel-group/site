@@ -32,7 +32,27 @@ def api(metodo, caminho, corpo=None):
         return json.loads(txt)
 
 def em(ids):
-    return "in.(" + ",".join(str(i) for i in ids) + ")"
+    return "in.(" + ",".join(str(i) for i in ids if i) + ")"
+
+def lista(caminho, ids):
+    """Busca vários registros por id; nunca quebra (devolve [] se der erro)."""
+    ids = [i for i in ids if i]
+    if not ids:
+        return []
+    try:
+        return api("GET", caminho + em(ids)) or []
+    except Exception as e:
+        print("aviso: não consegui ler", caminho.split("?")[0], "-", e)
+        return []
+
+def conectar_gmail():
+    smtp = smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ssl.create_default_context(), timeout=60)
+    try:
+        smtp.login(GUSER, GSENHA)
+    except smtplib.SMTPAuthenticationError as e:
+        print("ERRO: o Gmail recusou o login de", GUSER, "- a senha de app (segredo GMAIL_APP_PASSWORD) está errada ou foi revogada.", e)
+        raise
+    return smtp
 
 # ---------- convites para quem ainda não tem conta ----------
 def enviar_convites():
@@ -42,91 +62,103 @@ def enviar_convites():
         print("convites: tabela ainda não existe (rode o etapa8.sql)", e); return
     if not convites:
         print("Nenhum convite pendente."); return
-    autores = {p["id"]: p for p in api("GET", "perfis?select=id,nome&id=" + em({c["criado_por"] for c in convites if c["criado_por"]}))} if any(c["criado_por"] for c in convites) else {}
+    autores = {p["id"]: p for p in lista("perfis?select=id,nome&id=", {c.get("criado_por") for c in convites})}
     logo = SITE + "assets/logo/carcara/carcara-240.png"
-    ok, ctx2 = [], ssl.create_default_context()
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ctx2) as smtp:
-        smtp.login(GUSER, GSENHA)
+    ok = []
+    with conectar_gmail() as smtp:
         for c in convites:
-            primeiro = (c.get("nome") or "").split(" ")[0]
-            quem = (autores.get(c.get("criado_por")) or {}).get("nome") or "A coordenação do UNSEEL"
-            link = SITE + "#/membros?convite=" + c["id"]
-            recado = " ".join((c.get("mensagem") or "").split())
-            txt = [f"Olá{', ' + primeiro if primeiro else ''}!", "",
-                   f"{quem} convidou você para fazer parte da Área de membros do site do UNSEEL – Understanding Socioenvironmental Extremes Lab (Cemaden/INPE/Unesp).",
-                   "", f"Recado: “{recado}”" if recado else None, "" if recado else None,
-                   "Com a sua conta você mantém o seu perfil atualizado na página da Equipe (foto, tema de pesquisa, Lattes, ORCID), acompanha as atividades e a agenda do grupo e recebe avisos quando for marcado(a).",
-                   "", "Para criar a sua conta, abra o link abaixo e use este mesmo e-mail (" + c["email"] + "):", link, "",
-                   "Depois de criar a conta, confirme o e-mail que o site vai mandar. Pronto: você já entra aprovado(a).", "", "Até já!", "Equipe UNSEEL",
-                   "", "—", "Se você não esperava este convite, é só ignorar este e-mail."]
-            html = (
-                '<div style="background:#EEF3F4;padding:24px 0;font-family:Arial,Helvetica,sans-serif">'
-                '<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:8px;overflow:hidden;border:1px solid #D9E2E6">'
-                '<div style="background:#13294B;padding:22px 28px;text-align:left">'
-                f'<img src="{escape(logo)}" alt="UNSEEL" width="96" style="display:inline-block;vertical-align:middle;border:0">'
-                '<span style="display:inline-block;vertical-align:middle;margin-left:14px;color:#ffffff;font-size:22px;font-weight:bold;letter-spacing:1px">'
-                '<span style="color:#8FD0DC">UN</span>SEEL</span></div>'
-                '<div style="height:4px;background:linear-gradient(90deg,#8FD0DC 0 20%,#176F80 20% 40%,#427568 40% 60%,#2F5E86 60% 80%,#EF7A0A 80%)"></div>'
-                '<div style="padding:28px;color:#16202E;font-size:15px;line-height:1.6">'
-                f'<p style="margin:0 0 14px;font-size:18px;color:#13294B"><b>Olá{", " + escape(primeiro) if primeiro else ""}!</b></p>'
-                f'<p style="margin:0 0 14px"><b>{escape(quem)}</b> convidou você para fazer parte da <b>Área de membros</b> do site do UNSEEL – Understanding Socioenvironmental Extremes Lab (Cemaden/INPE/Unesp).</p>'
-                + (f'<div style="border-left:4px solid #EF7A0A;background:#FFF6EE;padding:10px 14px;margin:0 0 16px;font-style:italic">“{escape(recado)}”</div>' if recado else "")
-                + '<p style="margin:0 0 18px">Com a sua conta você mantém o seu perfil atualizado na página da Equipe (foto, tema de pesquisa, Lattes, ORCID), acompanha as atividades e a agenda do grupo e recebe avisos quando for marcado(a).</p>'
-                f'<p style="text-align:center;margin:26px 0"><a href="{escape(link)}" style="background:#176F80;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 28px;border-radius:6px;display:inline-block">Criar minha conta</a></p>'
-                f'<p style="margin:0 0 8px;font-size:14px;color:#4A5568">Use este mesmo e-mail no cadastro: <b>{escape(c["email"])}</b>. Depois, confirme o e-mail que o site vai mandar e pronto: você já entra aprovado(a).</p>'
-                f'<p style="margin:0;font-size:12px;color:#6B7A8C">Se o botão não abrir, copie este link: {escape(link)}</p>'
-                '</div><div style="padding:14px 28px;background:#F4F8F9;color:#6B7A8C;font-size:12px">Se você não esperava este convite, é só ignorar este e-mail.</div>'
-                '</div></div>')
-            msg = EmailMessage()
-            msg["Subject"] = "Convite para a Área de membros do UNSEEL"
-            msg["From"] = formataddr(("UNSEEL", GUSER))
-            msg["To"] = c["email"]
-            msg.set_content("\n".join(x for x in txt if x is not None))
-            msg.add_alternative(html, subtype="html")
-            try:
-                smtp.send_message(msg); ok.append(c["id"]); print("convite enviado para", c["email"])
-            except Exception as e:
-                print("convite falhou para", c["email"], e)
+          try:
+              primeiro = (c.get("nome") or "").split(" ")[0]
+              quem = (autores.get(c.get("criado_por")) or {}).get("nome") or "A coordenação do UNSEEL"
+              link = SITE + "#/membros?convite=" + c["id"]
+              recado = " ".join((c.get("mensagem") or "").split())
+              txt = [f"Olá{', ' + primeiro if primeiro else ''}!", "",
+                     f"{quem} convidou você para fazer parte da Área de membros do site do UNSEEL – Understanding Socioenvironmental Extremes Lab (Cemaden/INPE/Unesp).",
+                     "", f"Recado: “{recado}”" if recado else None, "" if recado else None,
+                     "Com a sua conta você mantém o seu perfil atualizado na página da Equipe (foto, tema de pesquisa, Lattes, ORCID), acompanha as atividades e a agenda do grupo e recebe avisos quando for marcado(a).",
+                     "", "Para criar a sua conta, abra o link abaixo e use este mesmo e-mail (" + c["email"] + "):", link, "",
+                     "Depois de criar a conta, confirme o e-mail que o site vai mandar. Pronto: você já entra aprovado(a).", "", "Até já!", "Equipe UNSEEL",
+                     "", "—", "Se você não esperava este convite, é só ignorar este e-mail."]
+              html = (
+                  '<div style="background:#EEF3F4;padding:24px 0;font-family:Arial,Helvetica,sans-serif">'
+                  '<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:8px;overflow:hidden;border:1px solid #D9E2E6">'
+                  '<div style="background:#13294B;padding:22px 28px;text-align:left">'
+                  f'<img src="{escape(logo)}" alt="UNSEEL" width="96" style="display:inline-block;vertical-align:middle;border:0">'
+                  '<span style="display:inline-block;vertical-align:middle;margin-left:14px;color:#ffffff;font-size:22px;font-weight:bold;letter-spacing:1px">'
+                  '<span style="color:#8FD0DC">UN</span>SEEL</span></div>'
+                  '<div style="height:4px;background:linear-gradient(90deg,#8FD0DC 0 20%,#176F80 20% 40%,#427568 40% 60%,#2F5E86 60% 80%,#EF7A0A 80%)"></div>'
+                  '<div style="padding:28px;color:#16202E;font-size:15px;line-height:1.6">'
+                  f'<p style="margin:0 0 14px;font-size:18px;color:#13294B"><b>Olá{", " + escape(primeiro) if primeiro else ""}!</b></p>'
+                  f'<p style="margin:0 0 14px"><b>{escape(quem)}</b> convidou você para fazer parte da <b>Área de membros</b> do site do UNSEEL – Understanding Socioenvironmental Extremes Lab (Cemaden/INPE/Unesp).</p>'
+                  + (f'<div style="border-left:4px solid #EF7A0A;background:#FFF6EE;padding:10px 14px;margin:0 0 16px;font-style:italic">“{escape(recado)}”</div>' if recado else "")
+                  + '<p style="margin:0 0 18px">Com a sua conta você mantém o seu perfil atualizado na página da Equipe (foto, tema de pesquisa, Lattes, ORCID), acompanha as atividades e a agenda do grupo e recebe avisos quando for marcado(a).</p>'
+                  f'<p style="text-align:center;margin:26px 0"><a href="{escape(link)}" style="background:#176F80;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 28px;border-radius:6px;display:inline-block">Criar minha conta</a></p>'
+                  f'<p style="margin:0 0 8px;font-size:14px;color:#4A5568">Use este mesmo e-mail no cadastro: <b>{escape(c["email"])}</b>. Depois, confirme o e-mail que o site vai mandar e pronto: você já entra aprovado(a).</p>'
+                  f'<p style="margin:0;font-size:12px;color:#6B7A8C">Se o botão não abrir, copie este link: {escape(link)}</p>'
+                  '</div><div style="padding:14px 28px;background:#F4F8F9;color:#6B7A8C;font-size:12px">Se você não esperava este convite, é só ignorar este e-mail.</div>'
+                  '</div></div>')
+              msg = EmailMessage()
+              msg["Subject"] = "Convite para a Área de membros do UNSEEL"
+              msg["From"] = formataddr(("UNSEEL", GUSER))
+              msg["To"] = c["email"]
+              msg.set_content("\n".join(x for x in txt if x is not None))
+              msg.add_alternative(html, subtype="html")
+              try:
+                  smtp.send_message(msg); ok.append(c["id"]); print("convite enviado para", c["email"])
+              except Exception as e:
+                  print("convite falhou para", c["email"], e)
+          except Exception as e:
+              print("convite com problema, pulei:", c.get("email"), e)
     if ok:
         api("PATCH", "convites?id=in.(" + ",".join(ok) + ")", {"enviado_em": datetime.now(timezone.utc).isoformat()})
 
-enviar_convites()
+try:
+    enviar_convites()
+except Exception as e:
+    print("convites: erro", e)
 
 # ---------- avisos das atividades ----------
-print("lembretes novos:", api("POST", "rpc/gerar_lembretes", {}))
+try:
+    print("lembretes novos:", api("POST", "rpc/gerar_lembretes", {}))
+except Exception as e:
+    print("aviso: lembretes não gerados -", e)
 fila = api("GET", "notificacoes?enviado_em=is.null&order=id&limit=300&select=*")
 if not fila:
     print("Nenhum aviso pendente.")
     sys.exit(0)
 
-pessoas = {p["id"]: p for p in api("GET", "perfis?select=id,nome,email,avisos_email&id=" + em({n["para"] for n in fila} | {n["de"] for n in fila if n["de"]}))}
-ativs = {a["id"]: a for a in api("GET", "atividades?select=id,titulo,descricao,inicio,fim,hora_inicio,hora_fim,local,link_meet&id=" + em({n["atividade_id"] for n in fila if n["atividade_id"]}))}
-coms_ids = {n["comentario_id"] for n in fila if n["comentario_id"]}
-coms = {c["id"]: c for c in api("GET", "atividade_comentarios?select=id,texto&id=" + em(coms_ids))} if coms_ids else {}
+pessoas = {p["id"]: p for p in lista("perfis?select=id,nome,email,avisos_email&id=", {n.get("para") for n in fila} | {n.get("de") for n in fila})}
+ativs = {a["id"]: a for a in lista("atividades?select=id,titulo,descricao,inicio,fim,hora_inicio,hora_fim,local,link_meet&id=", {n.get("atividade_id") for n in fila})}
+coms = {c["id"]: c for c in lista("atividade_comentarios?select=id,texto&id=", {n.get("comentario_id") for n in fila})}
 
 MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
 def quando(a):
     def d(s):
-        y, m, dd = s.split("-"); return f"{int(dd)} {MESES[int(m) - 1]} {y}"
+        try:
+            y, m, dd = str(s)[:10].split("-"); return f"{int(dd)} {MESES[int(m) - 1]} {y}"
+        except Exception:
+            return ""
+    if not a.get("inicio"):
+        return "sem data marcada"
     t = d(a["inicio"])
     if a.get("fim") and a["fim"] != a["inicio"]: t += " a " + d(a["fim"])
-    if a.get("hora_inicio"): t += ", " + a["hora_inicio"][:5] + (("–" + a["hora_fim"][:5]) if a.get("hora_fim") else "")
+    if a.get("hora_inicio"): t += ", " + str(a["hora_inicio"])[:5] + (("–" + a["hora_fim"][:5]) if a.get("hora_fim") else "")
     return t
 
 def item(n):
     a = ativs.get(n["atividade_id"]) or {}
     quem = (pessoas.get(n["de"]) or {}).get("nome") or "Alguém"
-    tit = a.get("titulo", "(atividade)")
+    tit = a.get("titulo") or "(atividade)"
     frase = {
         "participante": f"{quem} marcou você na atividade",
         "responsavel": f"{quem} colocou você como responsável pela atividade",
         "mencao": f"{quem} mencionou você num comentário em",
         "lembrete": "Lembrete: amanhã tem",
-    }[n["tipo"]]
+    }.get(n.get("tipo"), f"{quem} atualizou a atividade")
     link = SITE + "#/membros?atv=" + urllib.parse.quote(n["atividade_id"] or "")
     extra = ""
-    if n["tipo"] == "mencao" and n["comentario_id"] in coms:
-        extra = coms[n["comentario_id"]]["texto"]
+    if n.get("tipo") == "mencao" and n.get("comentario_id") in coms:
+        extra = coms[n["comentario_id"]].get("texto") or ""
     det = quando(a) if a else ""
     if a.get("local"): det += " · " + a["local"]
     sobre = " ".join((a.get("descricao") or "").split())
@@ -135,46 +167,50 @@ def item(n):
 
 por_pessoa = {}
 for n in fila:
-    por_pessoa.setdefault(n["para"], []).append(n)
+    por_pessoa.setdefault(n.get("para"), []).append(n)
 
-enviados, ctx = [], ssl.create_default_context()
-with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ctx) as smtp:
-    smtp.login(GUSER, GSENHA)
+enviados = []
+with conectar_gmail() as smtp:
     for pid, ns in por_pessoa.items():
-        p = pessoas.get(pid) or {}
-        ids = [n["id"] for n in ns]
-        if not p.get("email") or p.get("avisos_email") is False:
-            enviados += ids; continue
-        itens = [item(n) for n in ns]
-        if len(itens) == 1:
-            assunto = f"[UNSEEL] {itens[0][0]} “{itens[0][1]}”"
-        else:
-            assunto = f"[UNSEEL] Você tem {len(itens)} avisos nas atividades"
-        txt = [f"Olá, {p.get('nome', '').split(' ')[0] or 'tudo bem'}!", ""]
-        html = [f"<p>Olá, {escape(p.get('nome', '').split(' ')[0])}!</p>"]
-        for frase, tit, det, extra, link, meet, sobre in itens:
-            txt += [f"• {frase} “{tit}”", f"  {det}" if det else None, f"  Sobre: {sobre}" if sobre else None, f"  “{extra}”" if extra else None, f"  Abrir: {link}", f"  Meet: {meet}" if meet else None, ""]
-            html.append('<div style="border-left:4px solid #176F80;padding:8px 14px;margin:14px 0;background:#F4F8F9">'
-                        f'<p style="margin:0 0 4px">{escape(frase)} <b>“{escape(tit)}”</b></p>'
-                        + (f'<p style="margin:0 0 4px;color:#4A5A6A">{escape(det)}</p>' if det else "")
-                        + (f'<p style="margin:0 0 4px"><b>Sobre:</b> {escape(sobre)}</p>' if sobre else "")
-                        + (f'<p style="margin:0 0 6px;font-style:italic">“{escape(extra)}”</p>' if extra else "")
-                        + f'<p style="margin:6px 0 0"><a href="{escape(link)}" style="color:#13294B;font-weight:bold">Abrir no site</a>'
-                        + (f' · <a href="{escape(meet)}">Entrar no Meet</a>' if meet else "") + "</p></div>")
-        rod = "Você recebe este e-mail porque participa das atividades do UNSEEL. Para não receber mais, desmarque “Receber avisos por e-mail” em Área de membros → Meu perfil."
-        txt += ["—", rod]
-        html.append(f'<p style="color:#6B7A8C;font-size:12px;margin-top:24px">{escape(rod)}</p>')
-        msg = EmailMessage()
-        msg["Subject"] = assunto
-        msg["From"] = formataddr(("UNSEEL", GUSER))
-        msg["To"] = p["email"]
-        msg.set_content("\n".join(x for x in txt if x is not None))
-        msg.add_alternative('<div style="font-family:Arial,sans-serif;font-size:15px;color:#1B2733;max-width:560px">' + "".join(html) + "</div>", subtype="html")
-        try:
-            smtp.send_message(msg); enviados += ids
-            print("enviado para", p["email"], len(ids), "aviso(s)")
-        except Exception as e:
-            print("falhou para", p.get("email"), e)
+      try:
+          p = pessoas.get(pid) or {}
+          ids = [n["id"] for n in ns]
+          if not p.get("email") or p.get("avisos_email") is False:
+              enviados += ids; continue
+          itens = [item(n) for n in ns]
+          if len(itens) == 1:
+              assunto = f"[UNSEEL] {itens[0][0]} “{itens[0][1]}”"
+          else:
+              assunto = f"[UNSEEL] Você tem {len(itens)} avisos nas atividades"
+          txt = [f"Olá, {p.get('nome', '').split(' ')[0] or 'tudo bem'}!", ""]
+          html = [f"<p>Olá, {escape(p.get('nome', '').split(' ')[0])}!</p>"]
+          for frase, tit, det, extra, link, meet, sobre in itens:
+              txt += [f"• {frase} “{tit}”", f"  {det}" if det else None, f"  Sobre: {sobre}" if sobre else None, f"  “{extra}”" if extra else None, f"  Abrir: {link}", f"  Meet: {meet}" if meet else None, ""]
+              html.append('<div style="border-left:4px solid #176F80;padding:8px 14px;margin:14px 0;background:#F4F8F9">'
+                          f'<p style="margin:0 0 4px">{escape(frase)} <b>“{escape(tit)}”</b></p>'
+                          + (f'<p style="margin:0 0 4px;color:#4A5A6A">{escape(det)}</p>' if det else "")
+                          + (f'<p style="margin:0 0 4px"><b>Sobre:</b> {escape(sobre)}</p>' if sobre else "")
+                          + (f'<p style="margin:0 0 6px;font-style:italic">“{escape(extra)}”</p>' if extra else "")
+                          + f'<p style="margin:6px 0 0"><a href="{escape(link)}" style="color:#13294B;font-weight:bold">Abrir no site</a>'
+                          + (f' · <a href="{escape(meet)}">Entrar no Meet</a>' if meet else "") + "</p></div>")
+          rod = "Você recebe este e-mail porque participa das atividades do UNSEEL. Para não receber mais, desmarque “Receber avisos por e-mail” em Área de membros → Meu perfil."
+          txt += ["—", rod]
+          html.append(f'<p style="color:#6B7A8C;font-size:12px;margin-top:24px">{escape(rod)}</p>')
+          msg = EmailMessage()
+          msg["Subject"] = assunto
+          msg["From"] = formataddr(("UNSEEL", GUSER))
+          msg["To"] = p["email"]
+          msg.set_content("\n".join(x for x in txt if x is not None))
+          msg.add_alternative('<div style="font-family:Arial,sans-serif;font-size:15px;color:#1B2733;max-width:560px">' + "".join(html) + "</div>", subtype="html")
+          try:
+              smtp.send_message(msg); enviados += ids
+              print("enviado para", p["email"], len(ids), "aviso(s)")
+          except Exception as e:
+              print("falhou para", p.get("email"), e)
+      except Exception as e:
+          # um aviso com problema não pode travar os outros: marca como tratado e segue
+          print("aviso com problema, pulei:", pid, e)
+          enviados += [n["id"] for n in ns]
 
 if enviados:
     agora = datetime.now(timezone.utc).isoformat()
