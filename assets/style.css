@@ -1019,3 +1019,32 @@ nav#nav>a.ativo::after{background:var(--laranja)}
 .dl-com-cont{display:inline-flex;flex-direction:column;gap:2px}
 .cap-dl .contador{display:flex;margin-top:8px}
 .ed-bib .contador,.ed-bib .citacoes{margin-right:10px}
+
+/* ---------- itens com várias versões para baixar (ex.: e-book) ---------- */
+.bib-capa img{object-position:center top}
+.bib-ler{margin-bottom:10px}
+.bib-versoes{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.bib-versoes-tit{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--petroleo)}
+.bib-versao{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--linha,#D9E2E6);border-radius:4px;color:var(--marinho);text-decoration:none;font-size:.88rem;font-weight:600;transition:border-color .2s,background .2s}
+.bib-versao:hover{border-color:var(--laranja);background:var(--laranja-suave)}
+.bib-versao svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--laranja-escuro);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.bib-versao span{flex:1}
+.bib-versao small{color:#5B6B7C;font-weight:500;white-space:nowrap}
+
+/* ---------- slide com capa de livro (destaque da Biblioteca) ---------- */
+.slide[data-livro]{background:linear-gradient(120deg,var(--marinho) 0%,#163a63 55%,var(--petroleo) 100%);align-items:center}
+.slide[data-livro] .arte-livro{position:absolute;inset:0;background:radial-gradient(circle at 78% 50%,rgba(143,208,220,.28),transparent 55%)}
+.slide[data-livro]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--faixa-logo)}
+.slide[data-livro] .capa-livro{position:absolute;inset:auto;right:clamp(18px,6%,64px);top:50%;width:auto;height:84%;max-width:40%;object-fit:contain;transform:translateY(-50%) rotate(-3deg);border-radius:3px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.slide[data-livro].atual .capa-livro{transform:translateY(-50%) rotate(-2deg) scale(1.02)}
+.slide[data-livro] .txt{max-width:min(56%,520px)}
+.slide[data-livro] .tag{background:var(--laranja-escuro);border-color:var(--laranja-escuro)}
+.slide-chamada{display:inline-block;margin-top:16px;font-weight:700;color:var(--agua)}
+.slide:hover .slide-chamada{color:#FFB56B}
+@media (max-width:640px){
+  .slide[data-livro]{flex-direction:column;align-items:stretch}
+  .slide[data-livro] .capa-livro{position:relative;top:auto;right:auto;align-self:center;height:190px;max-width:none;margin-top:26px;transform:rotate(-3deg)}
+  .slide[data-livro].atual .capa-livro{transform:rotate(-2deg)}
+  .slide[data-livro] .txt{max-width:100%;padding-top:18px}
+  .slide[data-livro] h3{font-size:1.3rem}
+}

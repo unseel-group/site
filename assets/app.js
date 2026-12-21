@@ -308,7 +308,7 @@
     Object.keys(marca).forEach(function (m) { if (marca[m] !== hoje) delete marca[m]; });
     try { localStorage.setItem('unseel-contou', JSON.stringify(marca)); } catch (e) {}
     var c = CONT[k] || (CONT[k] = { a: 0, d: 0 }); if (tipo === 'download') c.d++; else c.a++;
-    document.querySelectorAll('[data-cont]').forEach(function (el) { if (el.getAttribute('data-cont') === k) el.outerHTML = contadorHtml(u, el.hasAttribute('data-arq')); });
+    document.querySelectorAll('[data-cont]').forEach(function (el) { var ks = el.getAttribute('data-cont').split('|'); if (ks.indexOf(k) >= 0) el.outerHTML = contadorChaves(ks, el.hasAttribute('data-arq')); });
     fetch(cfg.supabase_url.replace(/\/$/, '') + '/rest/v1/rpc/contar', { method: 'POST', keepalive: true,
       headers: { apikey: cfg.supabase_anon_key, 'Content-Type': 'application/json' }, body: JSON.stringify({ c: k, tipo: tipo }) }).catch(function () {});
   }
@@ -316,8 +316,13 @@
   function num(n) { return Number(n || 0).toLocaleString(lang === 'en' ? 'en-US' : 'pt-BR'); }
   // comArquivo: mostra downloads (só faz sentido para arquivos do site)
   function contadorHtml(u, comArquivo) {
-    var k = chaveArq(u); if (!k || CONT === null || !contadoresPublicos()) return '';
-    var c = CONT[k] || { a: 0, d: 0 };
+    var ks = (Array.isArray(u) ? u : [u]).map(chaveArq).filter(function (k, i, l) { return k && l.indexOf(k) === i; });
+    return contadorChaves(ks, comArquivo);
+  }
+  function contadorChaves(ks, comArquivo) {
+    if (!ks.length || CONT === null || !contadoresPublicos()) return '';
+    var k = ks.join('|'), c = { a: 0, d: 0 };
+    ks.forEach(function (x) { var y = CONT[x]; if (y) { c.a += y.a; c.d += y.d; } });
     if (!comArquivo && !c.a) return '';   // link externo que ninguém abriu ainda: não mostra "0 acessos"
     return '<span class="contador" data-cont="' + esc(k) + '"' + (comArquivo ? ' data-arq' : '') + ' title="' + esc(L('Contado uma vez por dia por visitante', 'Counted once a day per visitor')) + '">' +
       '<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>' + num(c.a) + ' ' + (c.a === 1 ? L('acesso', 'view') : L('acessos', 'views')) + '</span>' +
@@ -403,6 +408,12 @@
     var fotos = ((D.galeria && D.galeria.itens) || []).filter(function (g) { return caminho(g.imagem); }).map(function (g) {
       return { img: caminho(g.imagem), alt: g.alt || '', tag: g.data ? dataFmt(g.data) : t('tag_foto'), titulo: loc(g, 'titulo'), texto: loc(g, 'legenda'), link: g.link, cor: '#13294B' };
     });
+    // itens da Biblioteca marcados como destaque entram primeiro (ex.: e-book novo)
+    var livros = ((D.biblioteca && D.biblioteca.itens) || []).filter(function (x) { return x.destaque_inicio && x.titulo; }).map(function (x) {
+      return { livro: caminho(x.capa), img: '', tag: loc(x, 'destaque_tag') || L('Novidade na Biblioteca', 'New in the Library'), titulo: loc(x, 'titulo'),
+        texto: loc(x, 'destaque_texto') || loc(x, 'descricao'), link: '#/biblioteca?busca=' + encodeURIComponent(loc(x, 'titulo')), cor: '#13294B', chamada: L('Ler e baixar →', 'Read and download →') };
+    });
+    fotos = livros.concat(fotos);
     if (fotos.length >= 3) return fotos;
     var extra = [];
     noticias().slice(0, 2).forEach(function (n) { extra.push({ tag: t('tag_midia'), titulo: n.titulo, texto: [n.fonte, dataFmt(n.data)].filter(Boolean).join(' · '), link: n.url, cor: '#13294B' }); });
@@ -420,9 +431,10 @@
       var interno = s.link && String(s.link).charAt(0) === '#';
       var href = interno ? esc(s.link) : url(s.link);
       var abre = href ? '<a class="slide" href="' + href + '"' + (interno ? '' : ' target="_blank" rel="noopener"') : '<div class="slide"';
-      return abre + ' style="--cor:' + cor(s.cor) + '" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + ' / ' + ss.length + '">' +
+      return abre + (s.livro ? ' data-livro' : '') + ' style="--cor:' + cor(s.cor) + '" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + ' / ' + ss.length + '">' +
+        (s.livro ? '<span class="arte-livro" aria-hidden="true"></span><img class="capa-livro" src="' + s.livro + '" alt="" loading="' + (i ? 'lazy' : 'eager') + '">' : '') +
         (s.img ? '<img src="' + s.img + '" alt="' + esc(s.alt) + '" loading="' + (i ? 'lazy' : 'eager') + '"><span class="vela"></span>' : '') +
-        '<span class="txt"><span class="tag">' + esc(s.tag) + '</span><h3>' + esc(s.titulo) + '</h3>' + (s.texto ? '<p>' + txt(s.texto) + '</p>' : '') + '</span>' +
+        '<span class="txt"><span class="tag">' + esc(s.tag) + '</span><h3>' + esc(s.titulo) + '</h3>' + (s.texto ? '<p>' + txt(s.texto) + '</p>' : '') + (s.chamada ? '<span class="slide-chamada">' + esc(s.chamada) + '</span>' : '') + '</span>' +
         (href ? '</a>' : '</div>');
     }).join('');
     return '<div class="carrossel" aria-roledescription="carousel" aria-label="' + esc(t('destaques')) + '">' +
@@ -1545,9 +1557,10 @@
   function ytCapa(id) { return 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'; }
   function itensBiblioteca() {
     var b = D.biblioteca || {};
-    var man = (b.itens || []).filter(function (x) { return x.titulo && (x.arquivo || x.link); }).map(function (x, i) {
+    var man = (b.itens || []).filter(function (x) { return x.titulo && (x.arquivo || x.link || (x.arquivos || []).length); }).map(function (x, i) {
       return { id: 'b' + i, cat: x.categoria || 'publicacao', titulo: loc(x, 'titulo'), data: String(x.data || ''), autores: x.autores || '', desc: loc(x, 'descricao') || '',
-        arquivo: caminho(x.arquivo), link: url(x.link), capa: caminho(x.capa), projeto: x.projeto || '', tags: x.tags || [], yt: x.arquivo ? '' : ytId(x.link), doi: doiDe(x.doi, x.link) };
+        arquivo: caminho(x.arquivo), link: url(x.link), capa: caminho(x.capa), projeto: x.projeto || '', tags: x.tags || [], yt: x.arquivo ? '' : ytId(x.link), doi: doiDe(x.doi, x.link), ler: caminho(x.ler_online),
+        versoes: (x.arquivos || []).filter(function (v) { return v && v.url; }).map(function (v) { return { rotulo: loc(v, 'rotulo') || t('baixar'), url: caminho(v.url), tamanho: v.tamanho || '' }; }) };
     });
     man.forEach(function (x) { if (x.yt && !x.capa) x.capa = ytCapa(x.yt); });
     // vídeos do canal do YouTube (e extras), buscados sozinhos pelo GitHub
@@ -1569,7 +1582,7 @@
   var estadoBib = { cat: '', q: '', ordem: 'recentes' };
   P.biblioteca = function () {
     var q = params();
-    estadoBib = { cat: q.categoria || '', q: '', ordem: 'recentes' };
+    estadoBib = { cat: q.categoria || '', q: q.busca || '', ordem: 'recentes' };
     setTimeout(ligarBiblioteca, 0);
     return '<section class="secao"><p class="olho">' + t('ciencia') + '</p><h1>' + t('biblioteca') + '</h1>' + abasBiblioteca('acervo') +
       '<p class="lead">' + t('bib_lead') + '</p>' +
@@ -1587,6 +1600,7 @@
   };
   function ligarBiblioteca() {
     var busca = document.getElementById('bib-busca'); if (!busca) return;
+    if (estadoBib.q) busca.value = estadoBib.q;
     busca.addEventListener('input', function () { estadoBib.q = busca.value; desenharBiblioteca(); });
     document.getElementById('bib-ordem').addEventListener('change', function (e) { estadoBib.ordem = e.target.value; desenharBiblioteca(); });
     document.getElementById('bib-cats').addEventListener('click', function (e) {
@@ -1636,17 +1650,23 @@
     var tipo = tipoArquivo(x.arquivo);
     var capa = x.capa || (tipo === 'imagem' ? x.arquivo : '');
     var visivel = tipo === 'imagem' || tipo === 'video' || tipo === 'audio' || !!x.yt;
-    var alvo = x.arquivo || x.link;
+    var versoes = x.versoes || [];
+    var alvo = x.arquivo || x.link || x.ler || (versoes[0] || {}).url;
     var ano = (x.data || '').slice(0, 4);
     var topo = capa
       ? '<span class="bib-capa' + (x.yt ? ' bib-yt' : '') + '"><img src="' + capa + '" alt="" loading="lazy">' + (x.yt ? '<span class="bib-play" aria-hidden="true"></span>' : '') + '</span>'
       : '<span class="bib-capa bib-icone" style="--cor:' + CORES_CAT[x.cat] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONES[x.cat] || ICONES.publicacao) + '</svg></span>';
-    var acao = visivel
+    var acao = versoes.length
+      ? (x.ler ? '<a class="bib-acao bib-ler" href="' + x.ler + '" target="_blank" rel="noopener" data-acesso>' + L('Ler online', 'Read online') + '</a>' : '') +
+        '<div class="bib-versoes"><span class="bib-versoes-tit">' + L('Baixar', 'Download') + '</span>' + versoes.map(function (v) {
+          return '<a class="bib-versao" href="' + v.url + '" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg><span>' + esc(v.rotulo) + '</span>' + (v.tamanho ? '<small>' + esc(v.tamanho) + '</small>' : '') + '</a>';
+        }).join('') + '</div>'
+      : visivel
       ? '<button type="button" class="bib-acao" data-abrir="' + i + '">' + (tipo === 'imagem' ? t('ver_foto') : t('assistir')) + '</button>'
       : x.arquivo ? '<span class="bib-acoes">' + (/^(PDF|TXT|HTML?)$/.test(tipo) ? '<a class="bib-acao" href="' + alvo + '" target="_blank" rel="noopener" data-acesso>' + L('Ver', 'View') + '</a>' : '') +
           '<a class="bib-acao" href="' + alvo + '" download>' + t('baixar') + (tipo ? ' ' + esc(tipo) : '') + '</a></span>'
         : '<a class="bib-acao" href="' + alvo + '" target="_blank" rel="noopener" data-acesso>' + t('abrir') + '</a>';
-    var numeros = contadorHtml(alvo, !!x.arquivo) + citacoesHtml(x.doi);
+    var numeros = (versoes.length ? contadorHtml([x.ler].concat(versoes.map(function (v) { return v.url; })), true) : contadorHtml(alvo, !!x.arquivo)) + citacoesHtml(x.doi);
     return '<article class="bib-item surge">' +
       (visivel ? '<button type="button" class="bib-capa-bt" data-abrir="' + i + '" aria-label="' + esc(x.titulo) + '">' + topo + '</button>' : topo) +
       '<div class="bib-corpo"><span class="bib-cat" style="--cor:' + CORES_CAT[x.cat] + '">' + esc(t('c1_' + x.cat)) + (ano ? ' · ' + esc(ano) : '') + '</span>' +
@@ -3224,7 +3244,7 @@
       (lista.length ? '<ul class="ed-bib">' + lista.map(function (p) {
         var x = p[0];
         return '<li><span class="atv-tipo">' + esc(t('c_' + (x.categoria || 'publicacao'))) + '</span><div><strong>' + esc(x.titulo || L('(sem título)', '(untitled)')) + '</strong><span class="meta">' + esc([x.data, x.autores].filter(Boolean).join(' · ')) + (x.arquivo ? ' · 📎 ' + L('arquivo', 'file') : '') + (x.link ? ' · 🔗 link' : '') + '</span></div>' +
-          contadorHtml(caminho(x.arquivo) || url(x.link), !!x.arquivo) + citacoesHtml(doiDe(x.doi, x.link)) +
+          contadorHtml((x.arquivos || []).length ? [caminho(x.ler_online)].concat(x.arquivos.map(function (v) { return caminho(v.url); })) : caminho(x.arquivo) || url(x.link), !!x.arquivo || !!(x.arquivos || []).length) + citacoesHtml(doiDe(x.doi, x.link)) +
           '<button type="button" class="botao contorno" data-editar-bib="' + p[1] + '">' + L('Editar', 'Edit') + '</button></li>';
       }).join('') + '</ul>' : '<p class="atv-vazio">' + L('Nenhum item cadastrado ainda. Clique em "+ Novo item na Biblioteca".', 'No items yet.') + '</p>') +
       '<p class="meta">' + L('Cada item é publicado assim que você clica em Salvar dentro dele.', 'Each item is published as soon as you save it.') + ' <a href="#/biblioteca" target="_blank" rel="noopener">' + L('Ver a Biblioteca no site', 'View the Library') + '</a></p>' +
@@ -3247,10 +3267,18 @@
       '<fieldset class="ed-bloco"><legend>' + L('O material', 'The material') + '</legend>' +
       '<div class="ed-arquivo"><span class="ed-rot">' + L('Arquivo (PDF, apresentação, foto, áudio, vídeo curto — até 50 MB)', 'File (up to 50 MB)') + '</span><div id="eb-arq-atual">' + (x.arquivo ? '<a href="' + caminho(x.arquivo) + '" target="_blank" rel="noopener">' + L('Arquivo atual', 'Current file') + '</a>' : '<span class="meta">' + L('Nenhum arquivo.', 'No file.') + '</span>') + '</div>' +
       '<label class="botao contorno m-arquivo">' + (x.arquivo ? L('Trocar arquivo', 'Replace file') : L('Escolher arquivo', 'Choose file')) + '<input type="file" id="eb-arq"></label></div>' +
+      '<details class="ed-en-det"' + ((x.arquivos || []).length ? ' open' : '') + '><summary>' + L('Várias versões para baixar (ex.: e-book para impressão, digital compacta, alta resolução)', 'Several versions to download') + '</summary>' +
+      '<p class="meta">' + L('Uma linha por versão: nome que aparece no botão | link do arquivo | tamanho (opcional). Para arquivos acima de 50 MB, use um link (Releases do GitHub ou Google Drive).', 'One line per version: label | link | size.') + '</p>' +
+      campoEd('eb-versoes', L('Versões', 'Versions'), (x.arquivos || []).map(function (v) { return [v.rotulo, v.url, v.tamanho].filter(function (z) { return z !== undefined; }).join(' | '); }).join('\n'), 'area', L('Ex.: Digital compacta | https://…/compacta.pdf | 16 MB', 'e.g. Compact | https://…/file.pdf | 16 MB'), 4) +
+      campoEd('eb-ler', L('Link para ler online (opcional)', 'Read-online link (optional)'), x.ler_online, 'url') + '</details>' +
       '<p class="ed-ou">' + L('ou', 'or') + '</p>' + campoEd('eb-link', L('Link (YouTube, Google Drive, site da revista…)', 'Link'), x.link, 'url', L('Para vídeos e arquivos grandes, prefira o link.', 'For videos and large files, use a link.')) + '</fieldset>' +
       '<div class="ed-arquivo"><span class="ed-rot">' + L('Imagem de capa (opcional)', 'Cover image (optional)') + '</span><div id="eb-capa-atual">' + (x.capa ? '<img class="ed-capa" src="' + caminho(x.capa) + '" alt="">' : '') + '</div><label class="botao contorno m-arquivo">' + L('Escolher imagem', 'Choose image') + '<input type="file" accept="image/*" id="eb-capa"></label></div>' +
       '<div class="ed-grade"><label class="ed-campo">' + L('Projeto (opcional)', 'Project (optional)') + '<select id="eb-proj"><option value="">—</option>' + projs.map(function (p) { return '<option value="' + esc(p.id) + '"' + (x.projeto === p.id ? ' selected' : '') + '>' + esc(p.nome || p.sigla || p.id) + '</option>'; }).join('') + '</select></label>' +
       campoEd('eb-tags', L('Palavras-chave (separe por vírgula)', 'Keywords (comma separated)'), (x.tags || []).join(', ')) + '</div>' +
+      '<fieldset class="ed-bloco"><legend>' + L('Destaque na página inicial', 'Home page highlight') + '</legend>' +
+      '<label class="m-check"><input type="checkbox" id="eb-dest"' + (x.destaque_inicio ? ' checked' : '') + '> ' + L('Mostrar este item no carrossel de destaques da página inicial (com a capa)', 'Show in the home page carousel') + '</label>' +
+      campoEd('eb-dest-tag', L('Etiqueta do destaque', 'Highlight label'), x.destaque_tag, 'text', L('Ex.: Novo e-book, Lançamento. Se ficar vazio: "Novidade na Biblioteca".', 'e.g. New e-book')) +
+      campoEd('eb-dest-txt', L('Texto curto do destaque (opcional)', 'Short highlight text'), x.destaque_texto, 'area', L('Se ficar vazio, usa a descrição do item.', 'Defaults to the description.'), 2) + '</fieldset>' +
       campoEd('eb-doi', L('DOI (opcional, para contar citações)', 'DOI (optional, to count citations)'), x.doi, 'text', L('Ex.: 10.1590/2236-9996.2023-5803.e. Com o DOI, o site mostra quantas vezes o material foi citado (dados do OpenAlex, atualizados toda segunda). Relatórios e materiais sem DOI podem ganhar um de graça no Zenodo (zenodo.org).', 'With a DOI the site shows how many times it was cited.')) +
       '<details class="ed-en-det"><summary>' + L('Versão em inglês (opcional)', 'English version') + '</summary>' + campoEd('eb-titulo-en', 'Title', x.titulo_en) + campoEd('eb-desc-en', 'Description', x.descricao_en, 'area', '', 3) + '</details>' +
       '<p class="m-aviso" hidden></p><div class="m-acoes"><button type="submit" class="botao">' + L('Salvar e publicar', 'Save and publish') + '</button><button type="button" class="botao contorno" data-fechar>' + tm('cancelar') + '</button>' +
@@ -3277,10 +3305,11 @@
     document.getElementById('eb-form').addEventListener('submit', function (e) {
       e.preventDefault();
       Object.assign(x, { categoria: valorEd('eb-cat'), titulo: valorEd('eb-titulo'), data: valorEd('eb-data'), autores: valorEd('eb-autores'), descricao: valorEd('eb-desc'),
-        link: valorEd('eb-link'), doi: doiDe(valorEd('eb-doi')) || valorEd('eb-doi'), projeto: valorEd('eb-proj'), tags: valorEd('eb-tags').split(',').map(function (s) { return s.trim(); }).filter(Boolean), titulo_en: valorEd('eb-titulo-en'), descricao_en: valorEd('eb-desc-en') });
+        link: valorEd('eb-link'), doi: doiDe(valorEd('eb-doi')) || valorEd('eb-doi'), ler_online: valorEd('eb-ler'), destaque_inicio: document.getElementById('eb-dest').checked, destaque_tag: valorEd('eb-dest-tag'), destaque_texto: valorEd('eb-dest-txt'),
+        arquivos: valorEd('eb-versoes').split('\n').map(function (l) { var c = l.split('|').map(function (z) { return z.trim(); }); return c[1] ? { rotulo: c[0] || t('baixar'), url: c[1], tamanho: c[2] || '' } : null; }).filter(Boolean), projeto: valorEd('eb-proj'), tags: valorEd('eb-tags').split(',').map(function (s) { return s.trim(); }).filter(Boolean), titulo_en: valorEd('eb-titulo-en'), descricao_en: valorEd('eb-desc-en') });
       if (x.link && !/^https?:\/\//.test(x.link)) x.link = 'https://' + x.link;
       if (!x.titulo) return aviso(L('Escreva o título.', 'Please add a title.'), 'erro', dentro);
-      if (!x.arquivo && !x.link) return aviso(L('Envie um arquivo ou cole um link.', 'Upload a file or paste a link.'), 'erro', dentro);
+      if (!x.arquivo && !x.link && !x.arquivos.length) return aviso(L('Envie um arquivo, cole um link ou preencha as versões.', 'Upload a file or paste a link.'), 'erro', dentro);
       if (i >= 0) b.itens[i] = x; else b.itens.push(x);
       aviso(tm('salvando'), '', dentro);
       salvarConteudo('biblioteca', b).then(function () { dlgAtv().close(); edBiblioteca(); }).catch(function (er) { aviso(tm('erro') + (er.message || er), 'erro', dentro); });

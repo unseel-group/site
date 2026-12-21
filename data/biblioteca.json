@@ -3,18 +3,52 @@
   "incluir_publicacoes_automaticas": true,
   "itens": [
     {
-      "categoria": "didatico",
-      "titulo": "",
-      "titulo_en": "",
-      "data": "",
-      "autores": "",
-      "descricao": "",
-      "descricao_en": "",
+      "categoria": "publicacao",
+      "titulo": "Pesquisa Nacional: Preparação Municipal para Eventos Extremos de Tempo e Clima (MUPE) – Volume Brasil",
+      "titulo_en": "National Survey: Municipal Preparedness for Extreme Weather and Climate Events (MUPE) – Brazil Volume",
+      "data": "2026-12",
+      "autores": "Victor Marchezini, Paula Oda, Karolina Gameiro, André Cotting, Adriano Mota Ferreira, Silvia Midori Saito, Gabriela Lotta",
+      "descricao": "E-book com os resultados nacionais da pesquisa MUPE, feita pelo Cemaden no primeiro semestre de 2025 com 2.289 municípios das cinco regiões do país, no Projeto COPE (FAPESP 2022/02891-9). Mostra como os municípios se preparam para ondas de calor, secas e chuvas intensas, em cinco partes: perfil dos respondentes, estrutura dos órgãos municipais de defesa civil, capacidades, comunicação e governança. ISBN 978-65-02-59753-8.",
+      "descricao_en": "E-book with the national results of the MUPE survey, carried out by Cemaden in the first half of 2025 with 2,289 municipalities across Brazil's five regions, within the COPE project (FAPESP 2022/02891-9). It shows how municipalities prepare for heatwaves, droughts and heavy rainfall, in five parts: respondent profile, structure of municipal civil defence agencies, capacities, communication and governance. ISBN 978-65-02-59753-8.",
       "arquivo": "",
       "link": "",
-      "capa": "",
-      "projeto": "",
-      "tags": []
+      "ler_online": "assets/biblioteca/MUPE-Brasil-2026-digital-compacta.pdf",
+      "arquivos": [
+        {
+          "rotulo": "Versão digital compacta",
+          "rotulo_en": "Compact digital version",
+          "url": "assets/biblioteca/MUPE-Brasil-2026-digital-compacta.pdf",
+          "tamanho": "17 MB"
+        },
+        {
+          "rotulo": "Versão digital em alta resolução",
+          "rotulo_en": "High-resolution digital version",
+          "url": "https://github.com/unseel-group/site/releases/download/ebook-mupe-brasil-2026/MUPE-Brasil-2026-digital-alta-resolucao.pdf",
+          "tamanho": "31 MB"
+        },
+        {
+          "rotulo": "Versão para impressão profissional",
+          "rotulo_en": "Professional print version",
+          "url": "https://github.com/unseel-group/site/releases/download/ebook-mupe-brasil-2026/MUPE-Brasil-2026-impressao-profissional.pdf",
+          "tamanho": "80 MB"
+        }
+      ],
+      "capa": "assets/biblioteca/mupe-brasil-2026-capa.webp",
+      "projeto": "cope",
+      "tags": [
+        "MUPE",
+        "COPE",
+        "Cemaden",
+        "defesa civil",
+        "preparação",
+        "eventos extremos",
+        "e-book"
+      ],
+      "destaque_inicio": true,
+      "destaque_tag": "Novo e-book",
+      "destaque_tag_en": "New e-book",
+      "destaque_texto": "Os resultados nacionais da pesquisa MUPE: como 2.289 municípios brasileiros estão se preparando para ondas de calor, secas e chuvas intensas. Leia online ou baixe grátis.",
+      "destaque_texto_en": "National results of the MUPE survey: how 2,289 Brazilian municipalities are preparing for heatwaves, droughts and heavy rainfall. Read online or download for free."
     }
   ]
 }
