@@ -1,6 +1,6 @@
 {
   "_como_editar": "Atualizado automaticamente toda semana pela busca de notícias. Para esconder uma notícia errada, mude \"oculto\" para true (não apague: senão ela volta na próxima busca). Você também pode acrescentar itens à mão com origem \"manual\".",
-  "atualizado_em": "2026-12-18",
+  "atualizado_em": "2026-12-21",
   "itens": [
     {
       "titulo": "Pesquisadores do Brasil e da África do Sul realizam atividades de campo sobre riscos climáticos em São Sebastião",
@@ -59,6 +59,19 @@
       "fonte": "EurekAlert!",
       "data": "2026-12-02",
       "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE9hMl9ISWJQS2NjRVRyY3NjMjR6Qi15T21KakV4NG9zZUpRWE9xdkpNX28yTzVmbXY5eXRjWlZ2bTRYZ0piUlNKX2Y1bjNjTzFRelNXems2RkFvckNXR1NIRVZ3M2lQaExuNjE4LTE2bWhlNlU?oc=5",
+      "tipo": "noticia",
+      "pessoas": [
+        "victor-marchezini"
+      ],
+      "projetos": [],
+      "origem": "google-noticias",
+      "oculto": false
+    },
+    {
+      "titulo": "Three in 10 Brazilian municipalities lack a contingency plan for climate disasters",
+      "fonte": "EurekAlert!",
+      "data": "2026-12-02",
+      "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE16WE9zNl96dHVQODJNdUN4RXI0bG14TVY0Tk5YZl9NeUNfRGpkVEo1OHdlVGpfRmtadzJRRGdTT3BGRmMtTWc1SWpHMWpWNXJTd1k4ampVbGQ0R2lv?oc=5",
       "tipo": "noticia",
       "pessoas": [
         "victor-marchezini"
@@ -490,6 +503,19 @@
       "oculto": false
     },
     {
+      "titulo": "A Review of Studies on Participatory Early Warning Systems (P-EWS): Pathways to Support Citizen Science Initiatives",
+      "fonte": "Frontiers",
+      "data": "2018-11-05",
+      "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQd1NST19JQkluVXNrUzBXX1RZMF9DZEVCYVFUTDhRanlrNjE1UEV5a3UtX21xRjNkQUJFR2V2eGQxcG4xTEdsUk1oQTZOYUJMWTZxOWU3ZUZVcHdtWHdpdHlLbUZrZzlqd1ZwNy1aQkhxSUlkQS1fVmMyTHZ2NWlRX3hJb3NyaWFxcmEtVjA3T1FmbGc?oc=5",
+      "tipo": "noticia",
+      "pessoas": [
+        "victor-marchezini"
+      ],
+      "projetos": [],
+      "origem": "google-noticias",
+      "oculto": false
+    },
+    {
       "titulo": "Artigo: Participação social nos sistemas de alerta de risco de desastres",
       "fonte": "MundoGEO",
       "data": "2018-09-13",
@@ -520,6 +546,19 @@
       "fonte": "www.gov.br",
       "data": "2017-11-24",
       "url": "https://news.google.com/rss/articles/CBMi8wFBVV95cUxPS0lHU0VfbkpyUFY4SFBJWW5OWVp1TWpOWHdnLXRIMU5GclFZR2VGUG0ySXluRDNEMHliX2huYlhkUjU5b0NHaUh6cjBpSi1HX3NfVFZnNV9BVm1GaHRCVUliTHBpY1B4d3hmT05vYkFQRDRBYnJwN2NLeWpUTHM5MUFoc25PZUpmZnM5NmZkRVN3NDdVRkVhVzg3RXBxXzY3eFFNY01zNjVMSDZ0NDRWMGZINkpmZ1pwMHVhOUYtbTM2d3ZBX0F6SW41ak4zUFphVmdKZXZuM3lFZ2hBTXoxakdMT01nSkktbURlb00temZsSkU?oc=5",
+      "tipo": "noticia",
+      "pessoas": [
+        "victor-marchezini"
+      ],
+      "projetos": [],
+      "origem": "google-noticias",
+      "oculto": false
+    },
+    {
+      "titulo": "How Ant Slaves Overthrow Their Masters",
+      "fonte": "Discover Magazine",
+      "data": "2013-04-10",
+      "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNVkdJdUN5cnMtNkV0TlRxbWhTMEhVNDU1T3lhdjVFcVZhMUJldEFlbEFkaWVkdVhVOVp0aFUzVUtzLWFxSjEwTFJmM21fYmppNnpaa3BsN0dwME5Yc2hmQlgxS0M3LVlwY2pPakMybXg2MnNhVW1UQ19VTGxteGxWM2xDVQ?oc=5",
       "tipo": "noticia",
       "pessoas": [
         "victor-marchezini"
