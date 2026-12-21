@@ -54,6 +54,38 @@ def conectar_gmail():
         raise
     return smtp
 
+# ---------- diagnóstico: o motivo de qualquer erro aparece como "anotação" no GitHub ----------
+import urllib.error
+def falha(msg):
+    print("::error title=Avisos por e-mail::" + " ".join(str(msg).split()))
+    sys.exit(1)
+def _gancho(tipo, valor, tb):
+    import traceback
+    traceback.print_exception(tipo, valor, tb)
+    print("::error title=Avisos por e-mail (erro inesperado)::" + " ".join((tipo.__name__ + ": " + str(valor)).split())[:600])
+sys.excepthook = _gancho
+
+try:
+    api("GET", "perfis?select=id&limit=1")
+    print("Supabase: chave aceita.")
+except urllib.error.HTTPError as e:
+    corpo = ""
+    try: corpo = e.read().decode()[:200]
+    except Exception: pass
+    falha(f"O Supabase recusou a chave secreta (HTTP {e.code}) {corpo}. Crie uma chave nova em Supabase → Project Settings → API Keys → Secret keys e cole no segredo SUPABASE_SECRET_KEY do GitHub.")
+except Exception as e:
+    falha(f"Não consegui falar com o Supabase ({BASE}): {e}")
+
+try:
+    _s = smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ssl.create_default_context(), timeout=60)
+    _s.login(GUSER, GSENHA); _s.quit()
+    print("Gmail: login aceito.")
+except smtplib.SMTPAuthenticationError as e:
+    texto = e.smtp_error.decode(errors="replace") if isinstance(e.smtp_error, bytes) else str(e.smtp_error)
+    falha(f"O Gmail recusou o login de '{GUSER}' (código {e.smtp_code}): {texto[:250]} | A senha precisa ser uma SENHA DE APP de 16 letras (myaccount.google.com/apppasswords), com a verificação em duas etapas ativada, e o segredo GMAIL_USER precisa ser exatamente o e-mail da conta.")
+except Exception as e:
+    falha(f"Não consegui conectar no Gmail: {e}")
+
 # ---------- convites para quem ainda não tem conta ----------
 def enviar_convites():
     try:
