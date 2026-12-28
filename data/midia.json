@@ -1,6 +1,6 @@
 {
   "_como_editar": "Atualizado automaticamente toda semana pela busca de notícias. Para esconder uma notícia errada, mude \"oculto\" para true (não apague: senão ela volta na próxima busca). Você também pode acrescentar itens à mão com origem \"manual\".",
-  "atualizado_em": "2026-12-21",
+  "atualizado_em": "2026-12-28",
   "itens": [
     {
       "titulo": "Pesquisadores do Brasil e da África do Sul realizam atividades de campo sobre riscos climáticos em São Sebastião",
@@ -187,6 +187,19 @@
       "oculto": false
     },
     {
+      "titulo": "Pesquisador do Cemaden recebe o Prêmio de 2025 da Sociedade de Antropologia Aplicada (EUA)",
+      "fonte": "www.gov.br",
+      "data": "2026-07-08",
+      "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxPbEI3WnhQUml2cVloN3hmaGlrZHBNUG5CMjFhQ2J4d2steFJPVHhObTJxLUNtUGQwOF9MVXJZTUkzQkM4WXVIUHNkY0N1X0FlVXl1RktZeC1ZNnZJSzZ4eHQzQm95YkNKdWYxbnBROWFOQnBpbG9TQm1qY0d5N0kybUZNaHdDTUFUcnNNM2J3aXVrSVBsRTRVa2ZjZEtJTng2WVFSbml5dG1KcmpHRmw1YjlfSlhoZE9nS2ZYcUVudzVVbVF3LXBObkY3U1ljUlR3bkUzYTlZbXRnREo4WGtOYg?oc=5",
+      "tipo": "noticia",
+      "pessoas": [
+        "victor-marchezini"
+      ],
+      "projetos": [],
+      "origem": "google-noticias",
+      "oculto": false
+    },
+    {
       "titulo": "El cambio climático tiene efectos sobre la vida de los niños y refuerza las desigualdades sociales",
       "fonte": "Revista Pesquisa FAPESP",
       "data": "2026-06-05",
@@ -209,6 +222,21 @@
         "victor-marchezini"
       ],
       "projetos": [],
+      "origem": "google-noticias",
+      "oculto": false
+    },
+    {
+      "titulo": "Cemaden e Projeto COPE lançam chamada sobre experiências municipais e estaduais em sistemas de alerta",
+      "fonte": "www.gov.br",
+      "data": "2026-03-24",
+      "url": "https://news.google.com/rss/articles/CBMi8gFBVV95cUxQdWVmcGw0UVFTRXRWUUVMb1NfV2gzTmN3M1VnUTR2UEdWTzZfV2hqX0xGRkZ2dUM3NzVpMzE4WkNYdG1XTE5qYVJDUUNlVFp4Z0tmWlBnU0VQTFIySTRoQVQzU2VCeFBBY1k1TUdIcjFpTXd6QVQzTW5CaEVlcTM5WnVIalNkUFp5RE90ME9LZkIzSGJsWDBQdU1vWFZyNk82dEFwRVJCel9BWFJGay0yUENJbUZISDJJRlMwQkN5UEpVM0MzTmY0MmRsaUxEWmIycW5rZ214dkU0M1didHFXb3NaekdlVUItSXkyWFZ0TGRMdw?oc=5",
+      "tipo": "noticia",
+      "pessoas": [
+        "victor-marchezini"
+      ],
+      "projetos": [
+        "cope"
+      ],
       "origem": "google-noticias",
       "oculto": false
     },
@@ -384,6 +412,19 @@
       "oculto": false
     },
     {
+      "titulo": "Advierten falta de políticas en Brasil, Perú y Bolivia para controlar la deforestación del Amazonas",
+      "fonte": "periferia.com.ar",
+      "data": "2023-03-22",
+      "url": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxQS05fQXlENmtnQ3BVY1k1bGlMUUNPVk9ZMlpLUmNGUWVmVC1SWlBpdUxicl9sR1dXWU9UeklhTjUxSVF4ellVQ1RQTUZONlY4TlVuT2VQZDlpZUEtUXlHYS1oMmVWZ1hKa0hMV0w5Mms0em9wYjhnOF9FNm9wMXpnM3gwc09NVGhpX0swZEN2Q0poZGRxM3NzVjJSbzlRNW5mS0F0U3NXX3RYQW9oZEUzNVAwUlNnRW9mOXdIblhtdVkxLVVVbmE2S2tYRng3UlJDTHM4N3djQQ?oc=5",
+      "tipo": "noticia",
+      "pessoas": [
+        "victor-marchezini"
+      ],
+      "projetos": [],
+      "origem": "google-noticias",
+      "oculto": false
+    },
+    {
       "titulo": "Falta de pessoal e de verba é desafio para defesas civis municipais",
       "fonte": "Agência Brasil",
       "data": "2023-03-05",
@@ -414,6 +455,19 @@
       "fonte": "Jornal da Unesp",
       "data": "2023-03-02",
       "url": "https://news.google.com/rss/articles/CBMijwJBVV95cUxNUEdpbkI5c0NQTUR3M1RqQXhZX096djU2cEFWM2dxRDJObVhWeEU5Q0plT2NHOHR6OThITUZLWmF4N2w2V3pTZWpKWUFJT2VvVEYwZTdkNVJqcWI2YXJ4akJvTFZZUXItaHNvbWtPNmRidm9oV2VtTW95UzJRZnlKd0lkUTh5RnUzUG1aUWNKdWJleGVHenBXdGM2bC1EekxJRGlHbjdxSHp5bjhxR2dNeWVZbEpZSDZRaERVOGRkWTVTRmxaX0c4Nm1Td0NnbkVFNUNoU2hpQnZEYVctbzBYaUNPMFBtVWY0eHB5RUdNUkpMaHQxeW94RDNMYi1ab3J4Ylc5RzhZeGxKY3JHMjJR?oc=5",
+      "tipo": "noticia",
+      "pessoas": [
+        "victor-marchezini"
+      ],
+      "projetos": [],
+      "origem": "google-noticias",
+      "oculto": false
+    },
+    {
+      "titulo": "Social innovations to enhance disaster risk reduction in São Luiz do Paraitinga, Brazil",
+      "fonte": "PreventionWeb.net",
+      "data": "2022-05-24",
+      "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNWk1nVDUwRWRXaUgwLXptNWdWanJkZk5jckZlM2tXdWphajVZOUdpQ0RacXZWelRURzNJYlp1RndSWG9RWFVTa0t0TlFYMlRYWTRHY1RGcDF5NFRkeWVlUnpUS2ZXMHZIR2xRM2xfaEF4cUNkY0JQZjdPTm11a0ZkTmJSU3JTNE91WVZIV0JHVGlZTzVpanlXNWZxVjZHZ0xuVzBXSHZtT05vY05uSlJqUDNJRmtzS05iQ0s0ZGQ3c2VvQQ?oc=5",
       "tipo": "noticia",
       "pessoas": [
         "victor-marchezini"
@@ -468,6 +522,19 @@
       "fonte": "O GLOBO",
       "data": "2020-12-14",
       "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxObm5tQlUzek83SGszc0ViTlBGOW5IaExNRjJRZk9wOHR6MnU5c2QtT3NoN21NVHZSTTBBckprcXFZN0Rqanowd1VzQUR1UkRBRUIyeHoteHUxcGd1cGpkY3pOTjlFZmRnXzFTa0FtY2JJanBzcWZ5dXZxMmxKLUNTMEZ1QUh0T2xTcFAtYnZSQTdDUE1aVV9jNW1VQUdIWWk4NWJ2ZExqYkFHVi1jTEZwZDNxTmhyNGlH0gHHAUFVX3lxTE14Vzh5dEMxN2F1V19mcXlkLVRwZnRiQ290Q1piLUJ2cndRR2JBcE5ZN2UzVnJqLWlmTWVwNTF5YnEtTEpwbTB4bDRnOWJ5ZVpnN2xnYmtwYlE2YkRRZ1pjNXlFYnZZenpKaUU4X1VSaXluOFA2UWFHSi1jUk8taWZrSk5kVkc3Y0kyM3NSVVhpek5zMVYxRndRYXBCai1KX0FycDdZNU5MQ1pxcDlEb2VxcExWS0EzOWJXU0JVR1lKS0ZlUi1OUUU?oc=5",
+      "tipo": "noticia",
+      "pessoas": [
+        "victor-marchezini"
+      ],
+      "projetos": [],
+      "origem": "google-noticias",
+      "oculto": false
+    },
+    {
+      "titulo": "Educação é a chave para se evitar desastres, afirma Cemaden",
+      "fonte": "Notícias - Canção Nova",
+      "data": "2020-11-20",
+      "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOdVA2WFQ5dEtrVXRSNjNCTm5DNURyZ0g1RFRTQU5BU0VMLUdCSF9ZUDd2TFNHRWZUZWxtSWwtN1FLNkVxekdRWFpsV1I5UXo1RUg3MXlKRGpJd0JKdGV4WWFxS3RZVW1QM3dfSmZrODBDUmgzeDVxWm5mQUVrTDJ1bmxyMWlvUjVyeDZWVWhwM1NOYjRYeW5IYXAyeVJuWVE?oc=5",
       "tipo": "noticia",
       "pessoas": [
         "victor-marchezini"
